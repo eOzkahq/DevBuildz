@@ -30,7 +30,7 @@ This repository collects ideas from a chat discussion and a handwritten page. Ea
 | 12 | Git Weather | Unclear / Developer Tools | Needs clarification | [`12-git-weather/README.md`](12-git-weather/README.md) |
 | 13 | GitHub Profile / Activity Project | Developer Tools | Needs scope definition | [`13-github-profile-activity-project/README.md`](13-github-profile-activity-project/README.md) |
 | 14 | Amicare | Communication | Needs clarification | [`14-amicare/README.md`](14-amicare/README.md) |
-| 15 | Xyrun | Unclear | Needs clarification | [`15-xyrun/README.md`](15-xyrun/README.md) |
+| 15 | XyRun | Blockchain & Cybersecurity | Idea / Future Project (SIH26149) | [`15-xyrun/README.md`](15-xyrun/README.md) |
 | 16 | Hetty… | Unclear | Needs clarification | [`16-hetty/README.md`](16-hetty/README.md) |
 | 17 | Network Download Speed Improvement | Networking | Partially clear concept | [`17-network-download-speed-improvement/README.md`](17-network-download-speed-improvement/README.md) |
 | 18 | Vishnu — OS / AI | Operating Systems / AI | Needs clarification | [`18-vishnu-os-ai/README.md`](18-vishnu-os-ai/README.md) |
