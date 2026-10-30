@@ -29,7 +29,7 @@ This repository collects ideas from a chat discussion and a handwritten page. Ea
 | 11 | Local AI Knowledge Assistant | AI / Productivity | Derived extension | [`11-local-ai-knowledge-assistant/README.md`](11-local-ai-knowledge-assistant/README.md) |
 | 12 | Git Watcher | Developer Tools | Concept | [`12-git-watcher/README.md`](12-git-watcher/README.md) |
 | 13 | GitHub Profile / Activity Project | Developer Tools | Needs scope definition | [`13-github-profile-activity-project/README.md`](13-github-profile-activity-project/README.md) |
-| 14 | Amicare | Communication | Needs clarification | [`14-amicare/README.md`](14-amicare/README.md) |
+| 14 | AmiCare | Student Well-Being / Digital Support | Existing Prototype / Future Development | [`14-amicare/README.md`](14-amicare/README.md) |
 | 15 | Xyrun | Unclear | Needs clarification | [`15-xyrun/README.md`](15-xyrun/README.md) |
 | 16 | Hetty… | Unclear | Needs clarification | [`16-hetty/README.md`](16-hetty/README.md) |
 | 17 | Network Download Speed Improvement | Networking | Partially clear concept | [`17-network-download-speed-improvement/README.md`](17-network-download-speed-improvement/README.md) |
