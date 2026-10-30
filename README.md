@@ -32,7 +32,7 @@ This repository collects ideas from a chat discussion and a handwritten page. Ea
 | 14 | AmiCare | Student Well-Being / Digital Support | Existing Prototype / Future Development | [`14-amicare/README.md`](14-amicare/README.md) |
 | 15 | Xyrun | Unclear | Needs clarification | [`15-xyrun/README.md`](15-xyrun/README.md) |
 | 16 | Hetty… | Unclear | Needs clarification | [`16-hetty/README.md`](16-hetty/README.md) |
-| 17 | Network Download Speed Improvement | Networking | Partially clear concept | [`17-network-download-speed-improvement/README.md`](17-network-download-speed-improvement/README.md) |
+| 17 | Adaptive Multipath Networking | Networking | Research / Proposed Development | [`17-network-download-speed-improvement/README.md`](17-network-download-speed-improvement/README.md) |
 | 18 | Vishnu — OS / AI | Operating Systems / AI | Needs clarification | [`18-vishnu-os-ai/README.md`](18-vishnu-os-ai/README.md) |
 | 19 | Entbs / Ent… | Unclear / AI / ML | Needs clarification | [`19-entbs-ent/README.md`](19-entbs-ent/README.md) |
 | 20 | Manual OS / OS Interface | Operating Systems | Needs clarification | [`20-manual-os-os-interface/README.md`](20-manual-os-os-interface/README.md) |
@@ -57,7 +57,7 @@ This repository collects ideas from a chat discussion and a handwritten page. Ea
 | 39 | GitHub Activity Dashboard | Developer Tools | Possible consolidation | [`39-github-activity-dashboard/README.md`](39-github-activity-dashboard/README.md) |
 | 40 | Spatial Computing Prototype | Spatial Computing | Possible consolidation | [`40-spatial-computing-prototype/README.md`](40-spatial-computing-prototype/README.md) |
 | 41 | Local Model Workbench | AI / Local LLMs | Possible consolidation | [`41-local-model-workbench/README.md`](41-local-model-workbench/README.md) |
-| 42 | Network Download Tool | Networking | Possible consolidation | [`42-network-download-tool/README.md`](42-network-download-tool/README.md) |
+| 42 | Network Download Tool | Networking | Merged into Project #17 | [`42-network-download-tool/README.md`](42-network-download-tool/README.md) |
 
 ## Suggested workflow
 
