@@ -55,7 +55,7 @@ This repository collects ideas from a chat discussion and a handwritten page. Ea
 | 37 | AR Project | Augmented Reality | Needs clarification | [`37-ar-project/README.md`](37-ar-project/README.md) |
 | 38 | Zeroy… / Issue-PR Project | Developer Tools / Unclear | Needs clarification | [`38-zeroy-issue-pr-project/README.md`](38-zeroy-issue-pr-project/README.md) |
 | 39 | GitHub Activity Dashboard | Developer Tools | Possible consolidation | [`39-github-activity-dashboard/README.md`](39-github-activity-dashboard/README.md) |
-| 40 | Spatial Computing Prototype | Spatial Computing | Possible consolidation | [`40-spatial-computing-prototype/README.md`](40-spatial-computing-prototype/README.md) |
+| 40 | Spatial Computing Prototype | Spatial Computing | Component (VIBHU) | [`40-spatial-computing-prototype/README.md`](40-spatial-computing-prototype/README.md) |
 | 41 | Local Model Workbench | AI / Local LLMs | Concept and exploration | [`41-local-model-workbench/README.md`](41-local-model-workbench/README.md) |
 | 42 | Network Download Tool | Networking | Possible consolidation | [`42-network-download-tool/README.md`](42-network-download-tool/README.md) |
 | 43 | LIAM | AI / Personal Agent / Automation | Proposed / Part of VIBHU | [`43-liam/README.md`](43-liam/README.md) |
