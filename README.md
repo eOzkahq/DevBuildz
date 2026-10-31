@@ -52,7 +52,7 @@ This repository collects ideas from a chat discussion and a handwritten page. Ea
 | 34 | MyAnimeList-Related Project | Entertainment | Needs scope definition | [`34-myanimelist-related-project/README.md`](34-myanimelist-related-project/README.md) |
 | 35 | Music App | Music / Media | Needs scope definition | [`35-music-app/README.md`](35-music-app/README.md) |
 | 36 | AI Search Engine | Search / AI | Needs scope definition | [`36-ai-search-engine/README.md`](36-ai-search-engine/README.md) |
-| 37 | AR Project | Augmented Reality | Needs clarification | [`37-ar-project/README.md`](37-ar-project/README.md) |
+| 37 | AR Project | Augmented Reality | Concept pending | [`37-ar-project/README.md`](37-ar-project/README.md) |
 | 38 | Zeroy… / Issue-PR Project | Developer Tools / Unclear | Needs clarification | [`38-zeroy-issue-pr-project/README.md`](38-zeroy-issue-pr-project/README.md) |
 | 39 | GitHub Activity Dashboard | Developer Tools | Possible consolidation | [`39-github-activity-dashboard/README.md`](39-github-activity-dashboard/README.md) |
 | 40 | Spatial Computing Prototype | Spatial Computing | Possible consolidation | [`40-spatial-computing-prototype/README.md`](40-spatial-computing-prototype/README.md) |
