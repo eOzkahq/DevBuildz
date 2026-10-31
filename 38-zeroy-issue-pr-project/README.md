@@ -1,19 +1,41 @@
-# Zeroy… / Issue-PR Project
+# Zero-Issue PR Project
 
 - **Catalog number:** 38
-- **Category:** Developer Tools / Unclear
-- **Status:** Needs clarification
+- **Category:** Developer Tools / Code Quality
+- **Status:** Concept and scope under exploration
 
-## Summary
+### A CodeAtlas Component
 
-The first handwritten entry appears to have an unclear name and a note mentioning issues or pull requests.
+## Overview
 
-## Project information
+Zero-Issue PR Project is a component of **[CodeAtlas](../06-codeatlas/README.md)**, focused on exploring the concept of managing and maintaining pull requests with zero unresolved issues.
 
-This folder documents an idea only. No implementation is included here, and this description is not a claim that a working project exists.
+It is not intended to be documented as a standalone product.
 
-## Suggested next step
+## Objective
 
-Confirm the project name, target user, and problem to solve. Then define a small MVP and measurable acceptance criteria.
+Explore ways to identify, track, and address issues associated with pull requests, with the goal of supporting a cleaner and more reliable PR workflow.
+
+## Current Status
+
+**Concept and scope under exploration.**
+
+The exact functionality, workflow, technical approach, and integration details are yet to be defined.
+
+## Project Relationship
+
+- **Parent Project:** [CodeAtlas](../06-codeatlas/README.md)
+- **Component:** Zero-Issue PR Project
+- **Project Type:** Development / Research
+
+## Guiding Principle
+
+**Build cleaner pull requests. Improve code quality. Keep the development workflow reliable.**
+
+---
+
+## Project Information
+
+This folder documents a component concept only. No implementation is included here, and this description is not a claim that a working tool exists.
 
 [← Back to the master project list](../README.md)
