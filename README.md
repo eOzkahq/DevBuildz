@@ -46,7 +46,7 @@ This repository collects ideas from a chat discussion and a handwritten page. Ea
 | 28 | Novus Browser | Browsers | Concept | [`28-novus-browser/README.md`](28-novus-browser/README.md) |
 | 29 | Ethos — Desktop OS | Operating Systems | Concept | [`29-ethos-desktop-os/README.md`](29-ethos-desktop-os/README.md) |
 | 30 | Kratos — Phone OS | Operating Systems | Concept | [`30-kratos-phone-os/README.md`](30-kratos-phone-os/README.md) |
-| 31 | Ollama-Based AI Project | AI / Local LLMs | Needs clarification | [`31-ollama-based-ai-project/README.md`](31-ollama-based-ai-project/README.md) |
+| 31 | Ollama-Based AI Project | AI / Local LLMs | Research and exploration | [`31-ollama-based-ai-project/README.md`](31-ollama-based-ai-project/README.md) |
 | 32 | GitHub Events Project | Developer Tools | Needs clarification | [`32-github-events-project/README.md`](32-github-events-project/README.md) |
 | 33 | Anime Platform | Entertainment | Needs scope definition | [`33-anime-platform/README.md`](33-anime-platform/README.md) |
 | 34 | MyAnimeList-Related Project | Entertainment | Needs scope definition | [`34-myanimelist-related-project/README.md`](34-myanimelist-related-project/README.md) |
@@ -56,7 +56,7 @@ This repository collects ideas from a chat discussion and a handwritten page. Ea
 | 38 | Zeroy… / Issue-PR Project | Developer Tools / Unclear | Needs clarification | [`38-zeroy-issue-pr-project/README.md`](38-zeroy-issue-pr-project/README.md) |
 | 39 | GitHub Activity Dashboard | Developer Tools | Possible consolidation | [`39-github-activity-dashboard/README.md`](39-github-activity-dashboard/README.md) |
 | 40 | Spatial Computing Prototype | Spatial Computing | Possible consolidation | [`40-spatial-computing-prototype/README.md`](40-spatial-computing-prototype/README.md) |
-| 41 | Local Model Workbench | AI / Local LLMs | Possible consolidation | [`41-local-model-workbench/README.md`](41-local-model-workbench/README.md) |
+| 41 | Local Model Workbench | AI / Local LLMs | Concept and exploration | [`41-local-model-workbench/README.md`](41-local-model-workbench/README.md) |
 | 42 | Network Download Tool | Networking | Possible consolidation | [`42-network-download-tool/README.md`](42-network-download-tool/README.md) |
 | 44 | AMR-SHIELD | Veterinary / AI / Bio-Surveillance | Proposed / Pilot Stage | [`44-AMR/README.md`](44-AMR/README.md) |
 | 45 | Itemized Medical Billing & Insurance Claim Verification System | Healthcare / InsurTech / FinTech | Proposed / Concept | [`45-Itemized billing/README.md`](45-Itemized%20billing/README.md) |
