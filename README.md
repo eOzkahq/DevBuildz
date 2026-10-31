@@ -49,7 +49,7 @@ This repository collects ideas from a chat discussion and a handwritten page. Ea
 | 31 | Ollama-Based AI Project | AI / Local LLMs | Needs clarification | [`31-ollama-based-ai-project/README.md`](31-ollama-based-ai-project/README.md) |
 | 32 | GitHub Events Manager | Event Discovery and Management | Concept and exploration | [`32-github-events-project/README.md`](32-github-events-project/README.md) |
 | 33 | Anime Platform | Entertainment | Needs scope definition | [`33-anime-platform/README.md`](33-anime-platform/README.md) |
-| 34 | MyAnimeList-Related Project | Entertainment | Needs scope definition | [`34-myanimelist-related-project/README.md`](34-myanimelist-related-project/README.md) |
+| 34 | MyAnimeList Related Project | Entertainment Platform | Concept and exploration | [`34-myanimelist-related-project/README.md`](34-myanimelist-related-project/README.md) |
 | 35 | Music App | Music / Media | Needs scope definition | [`35-music-app/README.md`](35-music-app/README.md) |
 | 36 | AI Search Engine | Search / AI | Needs scope definition | [`36-ai-search-engine/README.md`](36-ai-search-engine/README.md) |
 | 37 | AR Project | Augmented Reality | Needs clarification | [`37-ar-project/README.md`](37-ar-project/README.md) |
