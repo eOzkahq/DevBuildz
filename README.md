@@ -48,14 +48,14 @@ This repository collects ideas from a chat discussion and a handwritten page. Ea
 | 30 | KratOS-Oska | Operating Systems / Mobile | Concept / Part of Zenoska | [`30-kratos-phone-os/README.md`](30-kratos-phone-os/README.md) |
 | 31 | Ollama-Based AI Project | AI / Local LLMs | Needs clarification | [`31-ollama-based-ai-project/README.md`](31-ollama-based-ai-project/README.md) |
 | 32 | GitHub Events Manager | Event Discovery and Management | Concept and exploration | [`32-github-events-project/README.md`](32-github-events-project/README.md) |
-| 33 | Anime Platform | Entertainment | Needs scope definition | [`33-anime-platform/README.md`](33-anime-platform/README.md) |
-| 34 | MyAnimeList Related Project | Entertainment Platform | Concept and exploration | [`34-myanimelist-related-project/README.md`](34-myanimelist-related-project/README.md) |
+| 33 | Anime Platform | Entertainment / Anime Streaming | Concept and exploration | [`33-anime-platform/README.md`](33-anime-platform/README.md) |
+| 34 | MyAnimeList-Related Project | Entertainment | Needs scope definition | [`34-myanimelist-related-project/README.md`](34-myanimelist-related-project/README.md) |
 | 35 | Music App | Music / Media | Needs scope definition | [`35-music-app/README.md`](35-music-app/README.md) |
-| 36 | AI Search Engine | Search / AI | Needs scope definition | [`36-ai-search-engine/README.md`](36-ai-search-engine/README.md) |
+| 36 | AI Search Engine | Artificial Intelligence / Search Technology | Research and exploration | [`36-ai-search-engine/README.md`](36-ai-search-engine/README.md) |
 | 37 | AR Project | Augmented Reality | Needs clarification | [`37-ar-project/README.md`](37-ar-project/README.md) |
 | 38 | Zeroy… / Issue-PR Project | Developer Tools / Unclear | Needs clarification | [`38-zeroy-issue-pr-project/README.md`](38-zeroy-issue-pr-project/README.md) |
 | 39 | GitHub Activity Dashboard | Developer Tools | Possible consolidation | [`39-github-activity-dashboard/README.md`](39-github-activity-dashboard/README.md) |
-| 40 | Spatial Computing Prototype | Spatial Computing | Possible consolidation | [`40-spatial-computing-prototype/README.md`](40-spatial-computing-prototype/README.md) |
+| 40 | Spatial Computing Prototype | Spatial Computing | Component (VIBHU) | [`40-spatial-computing-prototype/README.md`](40-spatial-computing-prototype/README.md) |
 | 41 | Local Model Workbench | AI / Local LLMs | Concept and exploration | [`41-local-model-workbench/README.md`](41-local-model-workbench/README.md) |
 | 42 | Network Download Tool | Networking | Possible consolidation | [`42-network-download-tool/README.md`](42-network-download-tool/README.md) |
 | 43 | LIAM | AI / Personal Agent / Automation | Proposed / Part of VIBHU | [`43-liam/README.md`](43-liam/README.md) |
