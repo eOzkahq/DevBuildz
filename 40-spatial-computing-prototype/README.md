@@ -2,18 +2,40 @@
 
 - **Catalog number:** 40
 - **Category:** Spatial Computing
-- **Status:** Possible consolidation
+- **Status:** Research and exploration phase
 
-## Summary
+### A VIBHU Component
 
-A manageable prototype exploring spatial interaction concepts associated with Elysian OS; likely a subproject rather than a separate idea.
+## Overview
 
-## Project information
+Spatial Computing Prototype is a component of **VIBHU**, focused on exploring and developing concepts related to Spatial Computing.
 
-This folder documents an idea only. No implementation is included here, and this description is not a claim that a working project exists.
+The project will investigate how digital experiences and interactions can extend into spatial environments.
 
-## Suggested next step
+## Objective
 
-Decide whether this is a distinct project or should be merged into a related entry before implementation.
+Explore spatial computing concepts, interaction possibilities, and potential applications as part of VIBHU.
+
+## Current Status
+
+**Research and exploration phase.**
+
+The exact functionality, technical direction, implementation approach, and scope are yet to be defined.
+
+## Project Relationship
+
+- **Parent Project:** VIBHU
+- **Component:** Spatial Computing Prototype
+- **Project Type:** Research / Prototype
+
+## Guiding Principle
+
+**Explore spatial possibilities. Define meaningful interactions. Build with purpose.**
+
+---
+
+## Project Information
+
+This folder documents a component concept only. No implementation is included here, and this description is not a claim that a working prototype exists.
 
 [← Back to the master project list](../README.md)
