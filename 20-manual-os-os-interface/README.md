@@ -35,31 +35,25 @@ These are research areas, not claims of completed implementation.
 
 ### 3. Zenoska Project Ecosystem
 
-Zenoska maps several existing projects within its broader research and development direction.
+Zenoska maps six specialized project areas within its broader research and development direction:
 
-**25. Elysian-Oska — Spatial Computing**
+**25. [Elysian-Oska](../25-elysian-os/README.md) — Spatial Computing** (25-elysian-os)
+A project exploring spatial computing environments, 3D application workspaces, and spatial interaction models.
 
-A project exploring the spatial computing domain.
+**26. [Lucent-Oska](../26-hucent/README.md) — Augmented Reality** (26-hucent)
+A project exploring augmented reality operating paradigms, context-aware visual overlays, and lightweight heads-up interaction.
 
-**26. Lucent-Oska — Augmented Reality**
+**27. [Eunoia-Oska](../27-eumain/README.md) — Search Engine** (27-eumain)
+A project exploring unified search, intelligent indexing, and knowledge retrieval paradigms across local and web sources.
 
-A project exploring augmented reality technologies and concepts.
+**28. [Novus Browser](../28-novus-browser/README.md) — Browser** (28-novus-browser)
+A project exploring modern web browser architecture, workspace-based tab management, privacy, and operating-system integration.
 
-**27. Eunoia-Oska — Search Engine**
+**29. [EthOS-Oska](../29-ethos-desktop-os/README.md) — Desktop Operating System** (29-ethos-desktop-os)
+A project exploring workstation desktop operating systems, dynamic window management, multitasking, and keyboard-centric workflows.
 
-A project exploring search-engine technologies and concepts.
-
-**28. Novus Browser — Browser**
-
-A project exploring browser-related technologies and development.
-
-**29. EthOS-Oska — Desktop Operating System**
-
-A project exploring desktop operating-system concepts and development.
-
-**30. KratOS-Oska — Phone Operating System**
-
-A project exploring mobile operating-system concepts and development.
+**30. [KratOS-Oska](../30-kratos-phone-os/README.md) — Phone Operating System** (30-kratos-phone-os)
+A project exploring handheld mobile operating systems, touch-first ergonomics, power-efficient app lifecycles, and gesture navigation.
 
 ### 4. Project Mapping
 
