@@ -58,6 +58,7 @@ This repository collects ideas from a chat discussion and a handwritten page. Ea
 | 40 | Spatial Computing Prototype | Spatial Computing | Possible consolidation | [`40-spatial-computing-prototype/README.md`](40-spatial-computing-prototype/README.md) |
 | 41 | Local Model Workbench | AI / Local LLMs | Possible consolidation | [`41-local-model-workbench/README.md`](41-local-model-workbench/README.md) |
 | 42 | Network Download Tool | Networking | Possible consolidation | [`42-network-download-tool/README.md`](42-network-download-tool/README.md) |
+| 43 | LIAM | AI / Personal Agent / Automation | Proposed / Part of VIBHU | [`43-liam/README.md`](43-liam/README.md) |
 | 44 | AMR-SHIELD | Veterinary / AI / Bio-Surveillance | Proposed / Pilot Stage | [`44-AMR/README.md`](44-AMR/README.md) |
 | 45 | Itemized Medical Billing & Insurance Claim Verification System | Healthcare / InsurTech / FinTech | Proposed / Concept | [`45-Itemized billing/README.md`](45-Itemized%20billing/README.md) |
 
