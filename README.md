@@ -36,8 +36,8 @@ This repository collects ideas from a chat discussion and a handwritten page. Ea
 | 18 | Vishnu — OS / AI | Operating Systems / AI | Needs clarification | [`18-vishnu-os-ai/README.md`](18-vishnu-os-ai/README.md) |
 | 19 | Entbs / Ent… | Unclear / AI / ML | Needs clarification | [`19-entbs-ent/README.md`](19-entbs-ent/README.md) |
 | 20 | Manual OS / OS Interface | Operating Systems | Needs clarification | [`20-manual-os-os-interface/README.md`](20-manual-os-os-interface/README.md) |
-| 21 | Qwillo | Screenshot Reader / OCR | Concept | [`21-qwillo/README.md`](21-qwillo/README.md) |
-| 22 | Libyro / Libyno | Unclear / Music / Media | Needs clarification | [`22-libyro-libyno/README.md`](22-libyro-libyno/README.md) |
+| 21 | Qwillo | Unclear | Needs clarification | [`21-qwillo/README.md`](21-qwillo/README.md) |
+| 22 | IBYNO | Music Application | Concept | [`22-libyro-libyno/README.md`](22-libyro-libyno/README.md) |
 | 23 | Deciden | Unclear / Game | Needs clarification | [`23-deciden/README.md`](23-deciden/README.md) |
 | 24 | OMU — Unified Entertainment Platform | Entertainment | Partially clear concept | [`24-omu-unified-entertainment-platform/README.md`](24-omu-unified-entertainment-platform/README.md) |
 | 25 | Elysian OS | Operating Systems / Spatial Computing | Concept | [`25-elysian-os/README.md`](25-elysian-os/README.md) |
