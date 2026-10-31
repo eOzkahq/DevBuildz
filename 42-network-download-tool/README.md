@@ -2,18 +2,12 @@
 
 - **Catalog number:** 42
 - **Category:** Networking
-- **Status:** Possible consolidation
+- **Status:** Merged into Project #17
 
-## Summary
+This project has been consolidated into [Adaptive Multipath Networking](../17-network-download-speed-improvement/README.md).
 
-A possible concrete tool for resumable downloads, progress reporting, retries, and throughput measurement; may merge with the network-speed idea.
+Its original focus—resumable parallel downloads, progress reporting, retries and throughput measurement—forms the initial client-side product experience and MVP of Project #17.
 
-## Project information
-
-This folder documents an idea only. No implementation is included here, and this description is not a claim that a working project exists.
-
-## Suggested next step
-
-Decide whether this is a distinct project or should be merged into a related entry before implementation.
+It is no longer maintained as an independent project.
 
 [← Back to the master project list](../README.md)
