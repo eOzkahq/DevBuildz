@@ -59,6 +59,7 @@ This repository collects ideas from a chat discussion and a handwritten page. Ea
 | 41 | Local Model Workbench | AI / Local LLMs | Possible consolidation | [`41-local-model-workbench/README.md`](41-local-model-workbench/README.md) |
 | 42 | Network Download Tool | Networking | Possible consolidation | [`42-network-download-tool/README.md`](42-network-download-tool/README.md) |
 | 44 | AMR-SHIELD | Veterinary / AI / Bio-Surveillance | Proposed / Pilot Stage | [`44-AMR/README.md`](44-AMR/README.md) |
+| 45 | Itemized Medical Billing & Insurance Claim Verification System | Healthcare / InsurTech / FinTech | Proposed / Concept | [`45-Itemized billing/README.md`](45-Itemized%20billing/README.md) |
 
 ## Suggested workflow
 
