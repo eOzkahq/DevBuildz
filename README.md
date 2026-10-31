@@ -57,7 +57,8 @@ This repository collects ideas from a chat discussion and a handwritten page. Ea
 | 39 | GitHub Activity Dashboard | Developer Tools | Possible consolidation | [`39-github-activity-dashboard/README.md`](39-github-activity-dashboard/README.md) |
 | 40 | Spatial Computing Prototype | Spatial Computing | Possible consolidation | [`40-spatial-computing-prototype/README.md`](40-spatial-computing-prototype/README.md) |
 | 41 | Local Model Workbench | AI / Local LLMs | Possible consolidation | [`41-local-model-workbench/README.md`](41-local-model-workbench/README.md) |
-| 42 | Network Download Tool | Networking | Merged into Project #17 | [`42-network-download-tool/README.md`](42-network-download-tool/README.md) |
+| 42 | Network Download Tool | Networking | Possible consolidation | [`42-network-download-tool/README.md`](42-network-download-tool/README.md) |
+| 45 | Itemized Medical Billing & Insurance Claim Verification System | Healthcare / InsurTech / FinTech | Proposed / Concept | [`45-Itemized billing/README.md`](45-Itemized%20billing/README.md) |
 
 ## Suggested workflow
 
