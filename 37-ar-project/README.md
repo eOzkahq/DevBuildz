@@ -2,18 +2,30 @@
 
 - **Catalog number:** 37
 - **Category:** Augmented Reality
-- **Status:** Needs clarification
+- **Status:** Concept pending
 
-## Summary
+### Augmented Reality — Research & Exploration
 
-An AR-related idea whose use case and target platform are unclear.
+## Overview
 
-## Project information
+AR Project is an early-stage concept intended for exploring Augmented Reality and its potential applications.
+
+The project's purpose, functionality, technical direction, and scope are yet to be defined.
+
+## Current Status
+
+**Concept pending — Research and exploration required.**
+
+Further discussions and research will determine the project's direction.
+
+## Guiding Principle
+
+**Explore first. Define the vision. Build with purpose.**
+
+---
+
+## Project Information
 
 This folder documents an idea only. No implementation is included here, and this description is not a claim that a working project exists.
-
-## Suggested next step
-
-Confirm the project name, target user, and problem to solve. Then define a small MVP and measurable acceptance criteria.
 
 [← Back to the master project list](../README.md)
