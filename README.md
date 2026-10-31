@@ -35,17 +35,17 @@ This repository collects ideas from a chat discussion and a handwritten page. Ea
 | 17 | Adaptive Multipath Networking | Networking | Research / Proposed Development | [`17-network-download-speed-improvement/README.md`](17-network-download-speed-improvement/README.md) |
 | 18 | Vishnu — OS / AI | Operating Systems / AI | Needs clarification | [`18-vishnu-os-ai/README.md`](18-vishnu-os-ai/README.md) |
 | 19 | Entbs / Ent… | Unclear / AI / ML | Needs clarification | [`19-entbs-ent/README.md`](19-entbs-ent/README.md) |
-| 20 | Manual OS / OS Interface | Operating Systems | Needs clarification | [`20-manual-os-os-interface/README.md`](20-manual-os-os-interface/README.md) |
+| 20 | Zenoska | Operating Systems / R&D | Research & Exploration | [`20-manual-os-os-interface/README.md`](20-manual-os-os-interface/README.md) |
 | 21 | Qwillo | Unclear | Needs clarification | [`21-qwillo/README.md`](21-qwillo/README.md) |
 | 22 | Libyro / Libyno | Unclear / Music / Media | Needs clarification | [`22-libyro-libyno/README.md`](22-libyro-libyno/README.md) |
 | 23 | Deciden | Unclear / Game | Needs clarification | [`23-deciden/README.md`](23-deciden/README.md) |
 | 24 | OMU — Unified Entertainment Platform | Entertainment | Partially clear concept | [`24-omu-unified-entertainment-platform/README.md`](24-omu-unified-entertainment-platform/README.md) |
-| 25 | Elysian OS | Operating Systems / Spatial Computing | Concept | [`25-elysian-os/README.md`](25-elysian-os/README.md) |
-| 26 | Hucent | Unclear / AR | Needs clarification | [`26-hucent/README.md`](26-hucent/README.md) |
-| 27 | Eumain | Unclear / Search | Needs clarification | [`27-eumain/README.md`](27-eumain/README.md) |
-| 28 | Novus Browser | Browsers | Concept | [`28-novus-browser/README.md`](28-novus-browser/README.md) |
-| 29 | Ethos — Desktop OS | Operating Systems | Concept | [`29-ethos-desktop-os/README.md`](29-ethos-desktop-os/README.md) |
-| 30 | Kratos — Phone OS | Operating Systems | Concept | [`30-kratos-phone-os/README.md`](30-kratos-phone-os/README.md) |
+| 25 | Elysian-Oska | Spatial Computing | Concept / Part of Zenoska | [`25-elysian-os/README.md`](25-elysian-os/README.md) |
+| 26 | Lucent-Oska | Augmented Reality | Concept / Part of Zenoska | [`26-hucent/README.md`](26-hucent/README.md) |
+| 27 | Eunoia-Oska | Search Engine | Concept / Part of Zenoska | [`27-eumain/README.md`](27-eumain/README.md) |
+| 28 | Novus Browser | Browsers | Concept / Part of Zenoska | [`28-novus-browser/README.md`](28-novus-browser/README.md) |
+| 29 | EthOS-Oska | Operating Systems / Desktop | Concept / Part of Zenoska | [`29-ethos-desktop-os/README.md`](29-ethos-desktop-os/README.md) |
+| 30 | KratOS-Oska | Operating Systems / Mobile | Concept / Part of Zenoska | [`30-kratos-phone-os/README.md`](30-kratos-phone-os/README.md) |
 | 31 | Ollama-Based AI Project | AI / Local LLMs | Needs clarification | [`31-ollama-based-ai-project/README.md`](31-ollama-based-ai-project/README.md) |
 | 32 | GitHub Events Project | Developer Tools | Needs clarification | [`32-github-events-project/README.md`](32-github-events-project/README.md) |
 | 33 | Anime Platform | Entertainment | Needs scope definition | [`33-anime-platform/README.md`](33-anime-platform/README.md) |
