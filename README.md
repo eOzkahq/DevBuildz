@@ -33,11 +33,11 @@ This repository collects ideas from a chat discussion and a handwritten page. Ea
 | 15 | Xyrun | Unclear | Needs clarification | [`15-xyrun/README.md`](15-xyrun/README.md) |
 | 16 | Hetty… | Unclear | Needs clarification | [`16-hetty/README.md`](16-hetty/README.md) |
 | 17 | Adaptive Multipath Networking | Networking | Research / Proposed Development | [`17-network-download-speed-improvement/README.md`](17-network-download-speed-improvement/README.md) |
-| 18 | Vishnu — OS / AI | Operating Systems / AI | Needs clarification | [`18-vishnu-os-ai/README.md`](18-vishnu-os-ai/README.md) |
-| 19 | ENTBS ENT | Software Extension | Conceptual / Part of ENTAB D | [`19-entbs-ent/README.md`](19-entbs-ent/README.md) |
+| 18 | Vishnu OS AI | Operating Systems / AI | Conceptual / Part of VIBHU | [`18-vishnu-os-ai/README.md`](18-vishnu-os-ai/README.md) |
+| 19 | Entbs / Ent… | Unclear / AI / ML | Needs clarification | [`19-entbs-ent/README.md`](19-entbs-ent/README.md) |
 | 20 | Manual OS / OS Interface | Operating Systems | Needs clarification | [`20-manual-os-os-interface/README.md`](20-manual-os-os-interface/README.md) |
 | 21 | Qwillo | Unclear | Needs clarification | [`21-qwillo/README.md`](21-qwillo/README.md) |
-| 22 | Libyro / Libyno | Unclear / Music / Media | Needs clarification | [`22-libyro-libyno/README.md`](22-libyro-libyno/README.md) |
+| 22 | IBYNO | Music Application | Concept | [`22-libyro-libyno/README.md`](22-libyro-libyno/README.md) |
 | 23 | Deciden | Unclear / Game | Needs clarification | [`23-deciden/README.md`](23-deciden/README.md) |
 | 24 | OMU — Unified Entertainment Platform | Entertainment | Partially clear concept | [`24-omu-unified-entertainment-platform/README.md`](24-omu-unified-entertainment-platform/README.md) |
 | 25 | Elysian OS | Operating Systems / Spatial Computing | Concept | [`25-elysian-os/README.md`](25-elysian-os/README.md) |
@@ -58,6 +58,7 @@ This repository collects ideas from a chat discussion and a handwritten page. Ea
 | 40 | Spatial Computing Prototype | Spatial Computing | Possible consolidation | [`40-spatial-computing-prototype/README.md`](40-spatial-computing-prototype/README.md) |
 | 41 | Local Model Workbench | AI / Local LLMs | Possible consolidation | [`41-local-model-workbench/README.md`](41-local-model-workbench/README.md) |
 | 42 | Network Download Tool | Networking | Possible consolidation | [`42-network-download-tool/README.md`](42-network-download-tool/README.md) |
+| 43 | LIAM | AI / Personal Agent / Automation | Proposed / Part of VIBHU | [`43-liam/README.md`](43-liam/README.md) |
 | 44 | AMR-SHIELD | Veterinary / AI / Bio-Surveillance | Proposed / Pilot Stage | [`44-AMR/README.md`](44-AMR/README.md) |
 | 45 | Itemized Medical Billing & Insurance Claim Verification System | Healthcare / InsurTech / FinTech | Proposed / Concept | [`45-Itemized billing/README.md`](45-Itemized%20billing/README.md) |
 
