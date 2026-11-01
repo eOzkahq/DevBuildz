@@ -667,5 +667,24 @@
       "Virtual Camera Automation"
     ],
     "readme": "# Project 48 — Meetingport\n\n### Virtual Camera Automation & Vanishing Mode\n\n## Overview\n\nMeetingport is an experimental project exploring programmable virtual-camera experiences, with a central concept called **Vanishing Mode**.\n\nThe idea is to let a user step away from a video meeting and switch their camera experience to an alternative scene, such as an empty-room view, virtual environment, or an away screen.\n\nThe project explores how camera feeds and meeting-related interactions can be controlled programmatically.\n\n## Core Concept — Vanishing Mode\n\nExplore possibilities such as:\n\n- Switching from a live camera to an alternative scene.\n- Empty-room and virtual-scene camera output.\n- User-controlled activation and deactivation.\n- Configurable away scenes and transitions.\n- Camera-feed automation.\n- Privacy-focused camera controls.\n- Optional integration with supported meeting applications.\n\n## Research Areas\n\n- Virtual camera technologies.\n- Real-time video processing.\n- Camera-feed switching and scene composition.\n- Video streaming and encoding.\n- Event-based automation.\n- Desktop application integration.\n- Camera permissions and privacy controls.\n\n## Technology Exploration\n\nPotential technologies include:\n\n- Python and OpenCV.\n- JavaScript and Electron.\n- OBS Virtual Camera.\n- FFmpeg.\n- Virtual camera drivers and APIs.\n\nThe final technology stack is yet to be decided.\n\n## Responsible Usage\n\nMeetingport should provide transparent, user-controlled camera automation.\n\nVanishing Mode should communicate that the user is away rather than simulate continued physical presence or misrepresent attendance.\n\n## Current Status\n\n**Concept and research phase.**\n\nThe product direction, technical architecture, supported meeting applications, and automation capabilities are yet to be defined.\n\n## Guiding Principle\n\nStep away without losing control. Make camera experiences programmable. Put privacy first.\n"
+  },
+  {
+    "number": 49,
+    "name": "apk-reverse-engineering-toolkit/",
+    "folder": "49-apk-reverse-engineering-toolkit",
+    "category": "Developer Tools",
+    "status": "Concept and exploration stage",
+    "parent": null,
+    "description": "Research and experimentation with Android APK reverse engineering, resource decoding, APK modification and rebuilding",
+    "tags": [
+      "Android",
+      "APK",
+      "Apktool",
+      "ReverseEngineering",
+      "Smali",
+      "Java",
+      "MobileDevelopment"
+    ],
+    "readme": "# APK Reverse Engineering Toolkit\n\n**Catalog Number:** 1  \n**Folder:** `49-apk-reverse-engineering-toolkit`  \n**Category:** Developer Tools  \n**Status:** Concept and Exploration Stage\n\n---\n\n## Overview\n\nA research and experimentation initiative focused on exploring Android APK reverse engineering workflows, including resource decoding, APK modification, Smali inspection, and rebuilding.\n\nThe project will explore relevant tools, techniques, and potential use cases before defining its implementation scope.\n\n## Current Status\n\n**Concept and exploration phase.**\n\nThe exact functionality, technical approach, and project scope are yet to be defined. No implementation or finalized technical architecture is currently established.\n\n## Guiding Principle\n\n**Build with purpose. Define meaningful outcomes. Move from concept to execution.**\n\n---\n\n## Project Information\n\nThis folder documents an idea and its initial concept only.\n\nNo implementation is included at this stage. This documentation does not imply that a working application or toolkit currently exists.\n\n---\n\n[← Back to the master project list](../README.md)"
   }
 ]
