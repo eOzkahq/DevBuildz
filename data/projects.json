@@ -736,5 +736,19 @@
       "Smali"
     ],
     "readme": "# APK Reverse Engineering Toolkit\n\n**Catalog Number:** 1  \n**Folder:** `49-apk-reverse-engineering-toolkit`  \n**Category:** Developer Tools  \n**Status:** Concept and Exploration Stage\n\n---\n\n## Overview\n\nA research and experimentation initiative focused on exploring Android APK reverse engineering workflows, including resource decoding, APK modification, Smali inspection, and rebuilding.\n\nThe project will explore relevant tools, techniques, and potential use cases before defining its implementation scope.\n\n## Current Status\n\n**Concept and exploration phase.**\n\nThe exact functionality, technical approach, and project scope are yet to be defined. No implementation or finalized technical architecture is currently established.\n\n## Guiding Principle\n\n**Build with purpose. Define meaningful outcomes. Move from concept to execution.**\n\n---\n\n## Project Information\n\nThis folder documents an idea and its initial concept only.\n\nNo implementation is included at this stage. This documentation does not imply that a working application or toolkit currently exists.\n\n---\n\n[← Back to the master project list](../README.md)"
+  },
+  {
+    "number": 50,
+    "name": "Shadow Git",
+    "folder": "50-shadow-git",
+    "category": "AI / Developer Tools",
+    "status": "Planned",
+    "progress": 0,
+    "parent": null,
+    "description": "An independent exploration of an alternative Git workflow focused on maintaining a separate, structured history of changes, snapshots and project states.",
+    "tags": [
+      "Developer Tools"
+    ],
+    "readme": "# Project 50 — Shadow Git\n\n- **Catalog number:** 50\n- **Category:** AI / Developer Tools\n- **Status:** Planned\n\n### AI / Developer Tools\n\n## Overview\n\nAn independent exploration of an alternative Git workflow focused on maintaining a separate, structured history of changes, snapshots and project states.\n\nInitial scope:\n- Explore the Shadow Git concept from bAI.\n- Understand how its shadow-based Git workflow operates.\n- Research snapshots, change tracking and history management.\n- Explore how it could complement or differ from conventional Git.\n- Define an independent implementation approach.\n\n\n##Source for research - https://bai.codeltix.com/\n\n\n\n[← Back to the master project list](../README.md)"
   }
 ]
