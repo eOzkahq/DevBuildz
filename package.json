@@ -1,14 +1,9 @@
 {
-  "name": "devbuildz-backend",
+  "name": "devbuildz",
   "version": "1.0.0",
-  "description": "DevBuildz Dashboard & Secure Shared Backend",
-  "type": "module",
-  "main": "server.js",
+  "description": "DevBuildz Project Catalogue and Visual Dashboard",
   "scripts": {
-    "start": "node server.js",
-    "build": "cd dashboard && npm install && npm run build"
-  },
-  "engines": {
-    "node": ">=18.0.0"
+    "dev": "cd dashboard && npm run dev",
+    "build": "cd dashboard && npm run build"
   }
 }

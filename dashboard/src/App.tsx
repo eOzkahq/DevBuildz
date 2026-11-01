@@ -87,45 +87,22 @@ export const App: React.FC = () => {
     }
   };
 
-  // Refresh & verify secure backend connection (.env.local)
-  const handleRefreshAuth = async (customBackendUrl?: string) => {
-    try {
-      const session = await initGitHubSession(customBackendUrl);
+  useEffect(() => {
+    fetchAllData();
+
+    // Automatically check for saved browser session or local environment
+    initGitHubSession().then((session) => {
       if (session.authenticated && session.username) {
         setAuth({
-          token: null, // Never expose token in React state or frontend code
+          token: session.token || null,
           username: session.username,
           avatarUrl: session.avatarUrl,
           authenticated: true,
-          configured: true,
           repo: 'Inkesk-Dozing/DevBuildz',
-          branch: 'main',
-          isBackend: session.isBackend,
-          backendUrl: session.backendUrl,
-          envExists: session.envExists
-        });
-      } else {
-        setAuth({
-          token: null,
-          username: null,
-          authenticated: false,
-          configured: session.configured ?? false,
-          repo: 'Inkesk-Dozing/DevBuildz',
-          branch: 'main',
-          isBackend: session.isBackend,
-          backendUrl: session.backendUrl,
-          envExists: session.envExists,
-          setupInstruction: session.setupInstruction
+          branch: 'main'
         });
       }
-    } catch (err) {
-      console.warn('Backend connection attempt failed:', err);
-    }
-  };
-
-  useEffect(() => {
-    fetchAllData();
-    handleRefreshAuth();
+    });
   }, []);
 
   // Hash route support for deep linking (#project=6, #create, #ecosystems)
@@ -226,6 +203,17 @@ export const App: React.FC = () => {
     fetchAllData(true);
   };
 
+  const handleDisconnect = () => {
+    setAuth({
+      token: null,
+      username: null,
+      authenticated: false,
+      repo: 'Inkesk-Dozing/DevBuildz',
+      branch: 'main'
+    });
+    fetchAllData(true);
+  };
+
   return (
     <div className="app-container">
       {/* Sidebar */}
@@ -239,6 +227,7 @@ export const App: React.FC = () => {
         onOpenEcosystemModal={() => setIsEcosystemOpen(true)}
         auth={auth}
         onOpenConnectModal={() => setIsConnectOpen(true)}
+        onDisconnectGitHub={handleDisconnect}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
       />
@@ -364,8 +353,8 @@ export const App: React.FC = () => {
         isOpen={isConnectOpen}
         onClose={() => setIsConnectOpen(false)}
         auth={auth}
-        onRefreshAuth={handleRefreshAuth}
         onSuccess={handleConnectSuccess}
+        onDisconnect={handleDisconnect}
       />
     </div>
   );

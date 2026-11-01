@@ -5,9 +5,11 @@ import {
   LayoutGrid,
   Layers,
   Network,
+  Github,
   CheckCircle2,
   X,
-  Settings
+  Settings,
+  LogOut
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -20,6 +22,7 @@ interface SidebarProps {
   onOpenEcosystemModal: () => void;
   auth: GitHubAuth;
   onOpenConnectModal: () => void;
+  onDisconnectGitHub: () => void;
   isOpen: boolean;
   onClose: () => void;
 }
@@ -34,6 +37,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onOpenEcosystemModal,
   auth,
   onOpenConnectModal,
+  onDisconnectGitHub,
   isOpen,
   onClose
 }) => {
@@ -55,7 +59,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <button
           className="btn btn-ghost btn-sm md:hidden"
           onClick={onClose}
-          style={{ display: 'none' }} // Handled via CSS media query
+          style={{ display: 'none' }}
           title="Close Sidebar"
         >
           <X size={18} />
@@ -206,36 +210,32 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 </span>
                 <span style={{ fontSize: '0.7rem', color: '#10b981', display: 'flex', alignItems: 'center', gap: '4px' }}>
                   <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10b981' }} />
-                  Connected (.env.local)
+                  Connected (read/write)
                 </span>
               </div>
             </div>
             <button
               className="btn btn-ghost btn-sm"
-              style={{ width: '100%', fontSize: '0.75rem', padding: '4px', color: '#94a3b8' }}
-              onClick={onOpenConnectModal}
+              style={{ width: '100%', fontSize: '0.75rem', padding: '4px', color: '#94a3b8', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
+              onClick={onDisconnectGitHub}
+              title="Disconnect GitHub Token"
             >
-              Connection Details
+              <LogOut size={13} />
+              <span>Disconnect</span>
             </button>
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#ef4444' }} />
-              <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#f87171' }}>
-                Backend Disconnected
-              </span>
-            </div>
+          <div>
             <button
-              className="btn btn-secondary btn-sm"
-              style={{ width: '100%', fontSize: '0.78rem' }}
+              className="btn btn-secondary"
+              style={{ width: '100%' }}
               onClick={onOpenConnectModal}
             >
-              <Settings size={14} />
-              <span>Backend Connection</span>
+              <Github size={16} />
+              <span>Connect GitHub</span>
             </button>
-            <span style={{ fontSize: '0.7rem', color: '#64748b', textAlign: 'center' }}>
-              Requires running local backend server
+            <span style={{ fontSize: '0.7rem', color: '#64748b', display: 'block', textAlign: 'center', marginTop: '6px' }}>
+              Read-only mode. Connect token to create/edit projects.
             </span>
           </div>
         )}
