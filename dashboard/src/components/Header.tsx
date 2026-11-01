@@ -1,10 +1,13 @@
 import React from 'react';
-import { Plus, Menu, Github } from 'lucide-react';
+import { Plus, Menu, Github, RefreshCw, Network } from 'lucide-react';
 import { GitHubAuth } from '../types/project';
 
 interface HeaderProps {
   onAddProject: () => void;
   onOpenConnectModal: () => void;
+  onOpenEcosystemModal: () => void;
+  onRefresh: () => void;
+  isRefreshing: boolean;
   auth: GitHubAuth;
   onToggleSidebar: () => void;
 }
@@ -12,6 +15,9 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({
   onAddProject,
   onOpenConnectModal,
+  onOpenEcosystemModal,
+  onRefresh,
+  isRefreshing,
   auth,
   onToggleSidebar
 }) => {
@@ -34,6 +40,27 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         <div className="header-actions">
+          {/* Refresh Data Button */}
+          <button
+            className="btn btn-secondary btn-sm"
+            onClick={onRefresh}
+            disabled={isRefreshing}
+            title="Reload latest repository data from GitHub"
+          >
+            <RefreshCw size={15} className={isRefreshing ? 'animate-spin' : ''} />
+            <span>{isRefreshing ? 'Syncing...' : 'Refresh'}</span>
+          </button>
+
+          {/* Ecosystem Management Button */}
+          <button
+            className="btn btn-secondary btn-sm"
+            onClick={onOpenEcosystemModal}
+            title="Manage Ecosystems"
+          >
+            <Network size={15} />
+            <span>Ecosystems</span>
+          </button>
+
           {!auth.authenticated && (
             <button
               className="btn btn-secondary btn-sm"

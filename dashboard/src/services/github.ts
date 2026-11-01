@@ -1,4 +1,4 @@
-import { Project } from '../types/project';
+import { Project, Ecosystem } from '../types/project';
 
 const REPO_OWNER = 'Inkesk-Dozing';
 const REPO_NAME = 'DevBuildz';
@@ -323,5 +323,77 @@ export async function persistProjectUpdateToGitHub(updatedProject: Project, allP
     JSON.stringify(updatedProjects, null, 2),
     `docs: update Project ${updatedProject.number} metadata`,
     projectsJsonSha
+  );
+}
+
+export async function persistNewEcosystemToGitHub(newEco: Ecosystem, allEcos: Ecosystem[]): Promise<void> {
+  const session = getGitHubSession();
+  if (!session.authenticated) {
+    throw new Error('GitHub token not connected. Please configure GITHUB_TOKEN in .env.local or connect your Personal Access Token.');
+  }
+
+  let ecosJsonSha: string | undefined;
+  try {
+    const currentJsonFile = await getFileFromRepo('data/ecosystems.json');
+    ecosJsonSha = currentJsonFile.sha;
+  } catch {
+    // If not found yet, no sha needed
+  }
+
+  const updatedEcos = [...allEcos.filter(e => e.id !== newEco.id), newEco].sort((a, b) => a.id - b.id);
+
+  await putFileToRepo(
+    'data/ecosystems.json',
+    JSON.stringify(updatedEcos, null, 2),
+    `feat(ecosystem): create ecosystem ${newEco.name} (ID: ${newEco.id})`,
+    ecosJsonSha
+  );
+}
+
+export async function persistEcosystemUpdateToGitHub(updatedEco: Ecosystem, allEcos: Ecosystem[]): Promise<void> {
+  const session = getGitHubSession();
+  if (!session.authenticated) {
+    throw new Error('GitHub token not connected. Please configure GITHUB_TOKEN in .env.local or connect your Personal Access Token.');
+  }
+
+  let ecosJsonSha: string | undefined;
+  try {
+    const currentJsonFile = await getFileFromRepo('data/ecosystems.json');
+    ecosJsonSha = currentJsonFile.sha;
+  } catch {
+    // Ignore
+  }
+
+  const updatedEcos = allEcos.map(e => (e.id === updatedEco.id ? updatedEco : e)).sort((a, b) => a.id - b.id);
+
+  await putFileToRepo(
+    'data/ecosystems.json',
+    JSON.stringify(updatedEcos, null, 2),
+    `feat(ecosystem): update ecosystem ${updatedEco.name} (ID: ${updatedEco.id})`,
+    ecosJsonSha
+  );
+}
+
+export async function persistEcosystemDeletionToGitHub(deletedId: number, allEcos: Ecosystem[]): Promise<void> {
+  const session = getGitHubSession();
+  if (!session.authenticated) {
+    throw new Error('GitHub token not connected. Please configure GITHUB_TOKEN in .env.local or connect your Personal Access Token.');
+  }
+
+  let ecosJsonSha: string | undefined;
+  try {
+    const currentJsonFile = await getFileFromRepo('data/ecosystems.json');
+    ecosJsonSha = currentJsonFile.sha;
+  } catch {
+    // Ignore
+  }
+
+  const updatedEcos = allEcos.filter(e => e.id !== deletedId).sort((a, b) => a.id - b.id);
+
+  await putFileToRepo(
+    'data/ecosystems.json',
+    JSON.stringify(updatedEcos, null, 2),
+    `feat(ecosystem): remove ecosystem ID ${deletedId}`,
+    ecosJsonSha
   );
 }

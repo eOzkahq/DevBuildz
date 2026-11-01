@@ -49,7 +49,6 @@ export function loadEnvConfig(baseDir: string = currentDir): EnvConfig {
 
   const token = config['GITHUB_TOKEN'] || process.env.GITHUB_TOKEN || '';
   let owner = config['GITHUB_OWNER'] || process.env.GITHUB_OWNER || 'Inkesk-Dozing';
-  // Common typo safeguard:
   if (owner.toLowerCase() === 'inksk-dozing') {
     owner = 'Inkesk-Dozing';
   }
@@ -64,6 +63,11 @@ export function createGithubApiMiddleware(baseDir: string = currentDir) {
     if (!rawUrl.includes('/api/github/')) {
       return next();
     }
+
+    // Always prevent caching of API responses
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
 
     // Parse URL path and query
     const parsedUrl = new URL(rawUrl, 'http://localhost');
@@ -190,6 +194,7 @@ export function createGithubApiMiddleware(baseDir: string = currentDir) {
           };
           if (sha) ghPayload.sha = sha;
 
+          // Commit to GitHub repository
           const ghRes = await fetch(
             `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`,
             {
@@ -211,6 +216,29 @@ export function createGithubApiMiddleware(baseDir: string = currentDir) {
           }
 
           const data = await ghRes.json();
+
+          // CRITICAL FIX: Synchronously mirror the updated file to local repository disk
+          // so local dashboard queries reflect the saved changes immediately!
+          try {
+            const rootDir = path.resolve(baseDir, '..');
+            const targetLocalPath = path.resolve(rootDir, filePath);
+            fs.mkdirSync(path.dirname(targetLocalPath), { recursive: true });
+            fs.writeFileSync(targetLocalPath, content, 'utf-8');
+
+            if (filePath.startsWith('data/')) {
+              const filename = path.basename(filePath);
+              const pubPath = path.resolve(baseDir, 'public', 'data', filename);
+              const distPath = path.resolve(baseDir, 'dist', 'data', filename);
+              fs.mkdirSync(path.dirname(pubPath), { recursive: true });
+              fs.writeFileSync(pubPath, content, 'utf-8');
+              if (fs.existsSync(path.dirname(distPath))) {
+                fs.writeFileSync(distPath, content, 'utf-8');
+              }
+            }
+          } catch (mirrorErr) {
+            console.warn('[Sync] Local disk mirror warning:', mirrorErr);
+          }
+
           res.writeHead(200, { 'Content-Type': 'application/json' });
           return res.end(JSON.stringify({ success: true, commit: data.commit, content: data.content }));
         } catch (err: any) {

@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Project } from '../types/project';
 import { MarkdownViewer } from './MarkdownViewer';
-import { X, Edit3, Folder, Layers, Tags, FileText, Code2, Network } from 'lucide-react';
+import { getStatusBadgeStyle } from './ProjectCard';
+import { X, Edit3, Folder, Layers, Tags, FileText, Code2, Network, Activity } from 'lucide-react';
 
 interface ProjectDetailModalProps {
   project: Project | null;
@@ -17,6 +18,9 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
   const [activeTab, setActiveTab] = useState<'readme' | 'raw'>('readme');
 
   if (!project) return null;
+
+  const statusStyle = getStatusBadgeStyle(project.status);
+  const progress = typeof project.progress === 'number' ? Math.max(0, Math.min(100, project.progress)) : 0;
 
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -49,7 +53,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
           {/* Metadata Grid */}
           <div style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
             gap: '12px',
             background: 'rgba(7, 11, 20, 0.6)',
             padding: '16px',
@@ -81,9 +85,74 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
               <span style={{ fontSize: '0.72rem', color: '#64748b', textTransform: 'uppercase', fontWeight: 700, display: 'block', marginBottom: '4px' }}>
                 Status
               </span>
-              <span style={{ fontSize: '0.88rem', color: '#94a3b8' }}>
-                {project.status || 'Concept'}
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  padding: '2px 8px',
+                  borderRadius: '9999px',
+                  fontSize: '0.78rem',
+                  fontWeight: 600,
+                  background: statusStyle.bg,
+                  color: statusStyle.color,
+                  border: `1px solid ${statusStyle.border}`
+                }}
+              >
+                <span
+                  style={{
+                    width: '6px',
+                    height: '6px',
+                    borderRadius: '50%',
+                    background: statusStyle.dot
+                  }}
+                />
+                {project.status || 'Planned'}
               </span>
+            </div>
+
+            <div>
+              <span style={{ fontSize: '0.72rem', color: '#64748b', textTransform: 'uppercase', fontWeight: 700, display: 'block', marginBottom: '4px' }}>
+                <Activity size={11} style={{ display: 'inline', marginRight: '4px' }} />
+                Progress
+              </span>
+              <span style={{ fontSize: '0.88rem', fontWeight: 700, color: progress === 100 ? '#34d399' : '#38bdf8' }}>
+                {progress}%
+              </span>
+            </div>
+          </div>
+
+          {/* Minimal Horizontal Progress Bar */}
+          <div style={{
+            background: 'rgba(7, 11, 20, 0.4)',
+            border: '1px solid rgba(255, 255, 255, 0.05)',
+            padding: '12px 16px',
+            borderRadius: '8px',
+            marginBottom: '20px'
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+              <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#94a3b8' }}>
+                Project Completion Progress
+              </span>
+              <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#f1f5f9' }}>
+                {progress}%
+              </span>
+            </div>
+            <div style={{
+              height: '6px',
+              background: 'rgba(30, 41, 59, 0.8)',
+              borderRadius: '9999px',
+              overflow: 'hidden'
+            }}>
+              <div
+                style={{
+                  height: '100%',
+                  width: `${progress}%`,
+                  background: progress === 100 ? '#10b981' : progress >= 50 ? '#38bdf8' : progress > 0 ? '#f59e0b' : 'transparent',
+                  borderRadius: '9999px',
+                  transition: 'width 0.3s ease'
+                }}
+              />
             </div>
           </div>
 

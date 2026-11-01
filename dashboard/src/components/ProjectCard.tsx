@@ -7,14 +7,53 @@ interface ProjectCardProps {
   onSelect: (project: Project) => void;
   onEdit: (project: Project) => void;
   onTagClick: (tag: string) => void;
+  onEcosystemClick?: (ecosystem: string) => void;
+}
+
+export function getStatusBadgeStyle(status: string): { bg: string; color: string; border: string; dot: string } {
+  switch (status) {
+    case 'In Progress':
+      return {
+        bg: 'rgba(245, 158, 11, 0.14)',
+        color: '#fbbf24',
+        border: 'rgba(245, 158, 11, 0.3)',
+        dot: '#f59e0b'
+      };
+    case 'On Hold':
+      return {
+        bg: 'rgba(148, 163, 184, 0.12)',
+        color: '#94a3b8',
+        border: 'rgba(148, 163, 184, 0.25)',
+        dot: '#64748b'
+      };
+    case 'Completed':
+      return {
+        bg: 'rgba(16, 185, 129, 0.14)',
+        color: '#34d399',
+        border: 'rgba(16, 185, 129, 0.3)',
+        dot: '#10b981'
+      };
+    case 'Planned':
+    default:
+      return {
+        bg: 'rgba(56, 189, 248, 0.12)',
+        color: '#38bdf8',
+        border: 'rgba(56, 189, 248, 0.25)',
+        dot: '#0ea5e9'
+      };
+  }
 }
 
 export const ProjectCard: React.FC<ProjectCardProps> = ({
   project,
   onSelect,
   onEdit,
-  onTagClick
+  onTagClick,
+  onEcosystemClick
 }) => {
+  const statusStyle = getStatusBadgeStyle(project.status);
+  const progress = typeof project.progress === 'number' ? Math.max(0, Math.min(100, project.progress)) : 0;
+
   return (
     <div
       className="project-card"
@@ -28,11 +67,47 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
       }}
     >
       <div className="card-top">
-        <span className="project-number-badge">
-          #{String(project.number).padStart(2, '0')}
-        </span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <span className="project-number-badge">
+            #{String(project.number).padStart(2, '0')}
+          </span>
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '5px',
+              padding: '2px 8px',
+              borderRadius: '9999px',
+              fontSize: '0.7rem',
+              fontWeight: 600,
+              background: statusStyle.bg,
+              color: statusStyle.color,
+              border: `1px solid ${statusStyle.border}`
+            }}
+          >
+            <span
+              style={{
+                width: '6px',
+                height: '6px',
+                borderRadius: '50%',
+                background: statusStyle.dot
+              }}
+            />
+            {project.status || 'Planned'}
+          </span>
+        </div>
+
         {project.parent && (
-          <span className="parent-badge" title={`Parent Ecosystem: ${project.parent}`}>
+          <span
+            className="parent-badge"
+            title={`Parent Ecosystem: ${project.parent}`}
+            onClick={(e) => {
+              if (onEcosystemClick) {
+                e.stopPropagation();
+                onEcosystemClick(project.parent!);
+              }
+            }}
+          >
             {project.parent}
           </span>
         )}
@@ -50,8 +125,45 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
         {project.description || 'No description provided.'}
       </p>
 
+      {/* Subtle Progress Bar */}
+      <div style={{ marginTop: 'auto', paddingTop: '10px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+          <span style={{ fontSize: '0.68rem', color: '#64748b', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+            Progress
+          </span>
+          <span style={{ fontSize: '0.72rem', color: '#94a3b8', fontFamily: 'monospace', fontWeight: 600 }}>
+            {progress}%
+          </span>
+        </div>
+        <div
+          style={{
+            height: '4px',
+            background: 'rgba(30, 41, 59, 0.8)',
+            borderRadius: '9999px',
+            overflow: 'hidden'
+          }}
+        >
+          <div
+            style={{
+              height: '100%',
+              width: `${progress}%`,
+              background:
+                progress === 100
+                  ? '#10b981'
+                  : progress >= 50
+                  ? '#38bdf8'
+                  : progress > 0
+                  ? '#f59e0b'
+                  : 'transparent',
+              borderRadius: '9999px',
+              transition: 'width 0.3s ease'
+            }}
+          />
+        </div>
+      </div>
+
       {project.tags && project.tags.length > 0 && (
-        <div className="tag-list" onClick={(e) => e.stopPropagation()}>
+        <div className="tag-list" onClick={(e) => e.stopPropagation()} style={{ marginTop: '10px' }}>
           {project.tags.slice(0, 4).map((tag) => (
             <span
               key={tag}

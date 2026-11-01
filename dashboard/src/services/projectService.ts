@@ -1,17 +1,58 @@
-import { Project, ProjectFilter, CategoryStats, TagStats, CreateProjectPayload, EditProjectPayload } from '../types/project';
-import { persistNewProjectToGitHub, persistProjectUpdateToGitHub, getGitHubSession } from './github';
+import {
+  Project,
+  ProjectStatus,
+  ProjectFilter,
+  CategoryStats,
+  TagStats,
+  Ecosystem,
+  EcosystemStats,
+  CreateProjectPayload,
+  EditProjectPayload,
+  CreateEcosystemPayload,
+  EditEcosystemPayload
+} from '../types/project';
+import {
+  persistNewProjectToGitHub,
+  persistProjectUpdateToGitHub,
+  persistNewEcosystemToGitHub,
+  persistEcosystemUpdateToGitHub,
+  persistEcosystemDeletionToGitHub,
+  getFileFromRepo,
+  getGitHubSession
+} from './github';
 
+/**
+ * Loads projects catalogue.
+ * Cache-busting headers and timestamps ensure changes on GitHub or local disk are never masked by stale caches.
+ */
 export async function loadInitialProjects(): Promise<Project[]> {
+  const timestamp = Date.now();
+  const session = getGitHubSession();
+
+  // If connected via GitHub, fetch fresh source of truth from repo if available
+  if (session.authenticated) {
+    try {
+      const fileData = await getFileFromRepo('data/projects.json');
+      if (fileData.content) {
+        const parsed: Project[] = JSON.parse(fileData.content);
+        return normalizeProjects(parsed);
+      }
+    } catch (ghErr) {
+      console.warn('[Sync] Could not fetch data/projects.json directly from GitHub API, falling back to HTTP:', ghErr);
+    }
+  }
+
+  // Attempt to load from relative public path with cache-busting
   try {
-    // Attempt to load from relative public path
-    const response = await fetch('./data/projects.json', {
+    const response = await fetch(`./data/projects.json?t=${timestamp}`, {
       headers: {
-        'Cache-Control': 'no-cache'
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'Pragma': 'no-cache'
       }
     });
     if (response.ok) {
       const data: Project[] = await response.json();
-      return data.sort((a, b) => a.number - b.number);
+      return normalizeProjects(data);
     }
   } catch (err) {
     console.warn('Could not load ./data/projects.json relative path:', err);
@@ -19,16 +60,119 @@ export async function loadInitialProjects(): Promise<Project[]> {
 
   // Fallback to fetch from root /data/projects.json
   try {
-    const response = await fetch('/data/projects.json');
+    const response = await fetch(`/data/projects.json?t=${timestamp}`, {
+      headers: {
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'Pragma': 'no-cache'
+      }
+    });
     if (response.ok) {
       const data: Project[] = await response.json();
-      return data.sort((a, b) => a.number - b.number);
+      return normalizeProjects(data);
     }
   } catch (err) {
     console.warn('Could not load /data/projects.json:', err);
   }
 
   return [];
+}
+
+/**
+ * Normalizes project statuses and progress to ensure clean rendering.
+ */
+function normalizeProjects(data: Project[]): Project[] {
+  return data.map(p => {
+    let status: ProjectStatus = 'Planned';
+    const rawStatus = (p.status || '').toLowerCase();
+    if (rawStatus === 'in progress' || rawStatus.includes('ongoing') || rawStatus.includes('development') || rawStatus.includes('active')) {
+      status = 'In Progress';
+    } else if (rawStatus === 'on hold' || rawStatus.includes('merged') || rawStatus.includes('clarification') || rawStatus.includes('scope definition') || rawStatus.includes('pending')) {
+      status = 'On Hold';
+    } else if (rawStatus === 'completed' || rawStatus.includes('done') || rawStatus.includes('finished')) {
+      status = 'Completed';
+    } else {
+      status = 'Planned';
+    }
+
+    const progress = typeof p.progress === 'number' ? Math.max(0, Math.min(100, Math.round(p.progress))) : 0;
+
+    return {
+      ...p,
+      status,
+      progress
+    };
+  }).sort((a, b) => a.number - b.number);
+}
+
+/**
+ * Loads ecosystems list with cache-busting.
+ */
+export async function loadInitialEcosystems(): Promise<Ecosystem[]> {
+  const timestamp = Date.now();
+  const session = getGitHubSession();
+
+  // If connected via GitHub, fetch fresh from repository
+  if (session.authenticated) {
+    try {
+      const fileData = await getFileFromRepo('data/ecosystems.json');
+      if (fileData.content) {
+        const parsed: Ecosystem[] = JSON.parse(fileData.content);
+        return parsed.sort((a, b) => a.id - b.id);
+      }
+    } catch {
+      // Fallback
+    }
+  }
+
+  try {
+    const response = await fetch(`./data/ecosystems.json?t=${timestamp}`, {
+      headers: {
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'Pragma': 'no-cache'
+      }
+    });
+    if (response.ok) {
+      const data: Ecosystem[] = await response.json();
+      return data.sort((a, b) => a.id - b.id);
+    }
+  } catch {
+    // ignore
+  }
+
+  try {
+    const response = await fetch(`/data/ecosystems.json?t=${timestamp}`);
+    if (response.ok) {
+      const data: Ecosystem[] = await response.json();
+      return data.sort((a, b) => a.id - b.id);
+    }
+  } catch {
+    // ignore
+  }
+
+  // Built-in default ecosystems if file not present
+  return [
+    {
+      id: 1,
+      name: 'VIBHU',
+      description: 'Virtual Interactive Boundaryless Human Universe - Spatial and AI operating ecosystem.',
+      createdAt: '2026-10-30T00:00:00Z',
+      updatedAt: '2026-10-30T00:00:00Z'
+    },
+    {
+      id: 2,
+      name: 'Zenoska',
+      description: 'Operating systems, hardware interfaces, and unified low-level platforms research initiative.',
+      createdAt: '2026-10-30T00:00:00Z',
+      updatedAt: '2026-10-30T00:00:00Z'
+    },
+    {
+      id: 3,
+      name: 'CodeAtlas',
+      description: 'Developer intelligence, codebase architecture mapping, and repository understanding suite.',
+      createdAt: '2026-10-30T00:00:00Z',
+      updatedAt: '2026-10-30T00:00:00Z'
+    }
+  ];
 }
 
 export function calculateCategories(projects: Project[]): CategoryStats[] {
@@ -57,6 +201,38 @@ export function calculateTags(projects: Project[]): TagStats[] {
     .sort((a, b) => b.count - a.count);
 }
 
+export function calculateStatusStats(projects: Project[]): Record<ProjectStatus, number> {
+  const counts: Record<ProjectStatus, number> = {
+    'Planned': 0,
+    'In Progress': 0,
+    'On Hold': 0,
+    'Completed': 0
+  };
+
+  for (const p of projects) {
+    const s = p.status as ProjectStatus;
+    if (s in counts) {
+      counts[s]++;
+    } else {
+      counts['Planned']++;
+    }
+  }
+
+  return counts;
+}
+
+export function calculateEcosystemStats(ecosystems: Ecosystem[], projects: Project[]): EcosystemStats[] {
+  return ecosystems.map(eco => {
+    const count = projects.filter(p => (p.parent || '').toLowerCase() === eco.name.toLowerCase()).length;
+    return {
+      id: eco.id,
+      name: eco.name,
+      description: eco.description,
+      count
+    };
+  });
+}
+
 export function filterProjects(projects: Project[], filter: ProjectFilter): Project[] {
   const searchLower = filter.search.trim().toLowerCase();
 
@@ -69,7 +245,8 @@ export function filterProjects(projects: Project[], filter: ProjectFilter): Proj
       const catMatch = (project.category || '').toLowerCase().includes(searchLower);
       const tagMatch = (project.tags || []).some(t => t.toLowerCase().includes(searchLower));
       const folderMatch = project.folder.toLowerCase().includes(searchLower);
-      if (!numMatch && !nameMatch && !descMatch && !catMatch && !tagMatch && !folderMatch) {
+      const parentMatch = (project.parent || '').toLowerCase().includes(searchLower);
+      if (!numMatch && !nameMatch && !descMatch && !catMatch && !tagMatch && !folderMatch && !parentMatch) {
         return false;
       }
     }
@@ -91,7 +268,7 @@ export function filterProjects(projects: Project[], filter: ProjectFilter): Proj
       }
     }
 
-    // Parent filter
+    // Parent / Ecosystem filter
     if (filter.parent && filter.parent !== 'all') {
       if (filter.parent === 'independent') {
         if (project.parent) return false;
@@ -99,6 +276,13 @@ export function filterProjects(projects: Project[], filter: ProjectFilter): Proj
         if ((project.parent || '').toLowerCase() !== filter.parent.toLowerCase()) {
           return false;
         }
+      }
+    }
+
+    // Status filter
+    if (filter.status && filter.status !== 'all') {
+      if (project.status !== filter.status) {
+        return false;
       }
     }
 
@@ -118,9 +302,22 @@ export function filterProjects(projects: Project[], filter: ProjectFilter): Proj
   });
 }
 
+/**
+ * Automatically assigns the next sequential project number from repository data.
+ * Never reuses numbers or manual entries.
+ */
 export function getNextAvailableNumber(projects: Project[]): number {
   if (!projects.length) return 1;
   const max = Math.max(...projects.map(p => p.number));
+  return max + 1;
+}
+
+/**
+ * Automatically assigns the next sequential ecosystem ID.
+ */
+export function getNextAvailableEcosystemId(ecosystems: Ecosystem[]): number {
+  if (!ecosystems.length) return 1;
+  const max = Math.max(...ecosystems.map(e => e.id));
   return max + 1;
 }
 
@@ -142,11 +339,18 @@ export function generateFolderName(num: number, name: string): string {
   return `${padNum}-${slug}`;
 }
 
-export function createDefaultReadme(num: number, name: string, category: string, description: string, parent?: string | null): string {
+export function createDefaultReadme(
+  num: number,
+  name: string,
+  category: string,
+  description: string,
+  parent?: string | null,
+  status: string = 'Planned'
+): string {
   let content = `# Project ${num} — ${name}\n\n`;
   content += `- **Catalog number:** ${num}\n`;
   content += `- **Category:** ${category}\n`;
-  content += `- **Status:** Concept and exploration stage\n\n`;
+  content += `- **Status:** ${status}\n\n`;
 
   if (parent) {
     content += `### A ${parent} Component\n\n`;
@@ -155,15 +359,15 @@ export function createDefaultReadme(num: number, name: string, category: string,
   }
 
   content += `## Overview\n\n${description || `Project ${num} is an exploratory initiative.`}\n\n`;
-  content += `## Current Status\n\n**Concept and exploration phase.**\n\nThe exact functionality, technical approach, and scope are yet to be defined.\n\n`;
-  
+  content += `## Current Status\n\n**${status}**\n\nThe exact functionality, technical approach, and scope are defined according to current project phase.\n\n`;
+
   if (parent) {
     content += `## Project Relationship\n\n- **Parent Project:** ${parent}\n- **Component:** ${name}\n- **Project Type:** Research / Prototype\n\n`;
   }
 
   content += `## Guiding Principle\n\n**Build with purpose. Define meaningful outcomes. Move from concept to execution.**\n\n`;
   content += `---\n\n## Project Information\n\nThis folder documents an idea and concept only. No implementation is included here, and this description is not a claim that a working project exists.\n\n[← Back to the master project list](../README.md)\n`;
-  
+
   return content;
 }
 
@@ -171,43 +375,39 @@ export async function createProject(
   payload: CreateProjectPayload,
   allProjects: Project[]
 ): Promise<{ project: Project; persistedToGitHub: boolean }> {
-  // Validate name
   const name = payload.name.trim();
   if (!name) {
     throw new Error('Project name cannot be empty.');
   }
 
-  // Validate number
-  const num = payload.number ?? getNextAvailableNumber(allProjects);
-  if (num <= 0) {
-    throw new Error('Project number must be greater than 0.');
-  }
-
-  if (allProjects.some(p => p.number === num)) {
-    throw new Error(`Project #${num} already exists. Please choose a different number.`);
-  }
-
+  // Automatic numbering: always assign next sequential number from existing repository projects
+  const num = getNextAvailableNumber(allProjects);
   const folder = generateFolderName(num, name);
-  if (allProjects.some(p => p.folder.toLowerCase() === folder.toLowerCase())) {
-    throw new Error(`Project folder "${folder}" already exists.`);
+
+  if (allProjects.some(p => p.number === num || p.folder.toLowerCase() === folder.toLowerCase())) {
+    throw new Error(`Project #${num} or folder "${folder}" already exists.`);
   }
 
   const category = payload.category.trim() || 'General';
   const description = payload.description.trim() || `${name} — ${category}`;
   const parent = payload.parent ? payload.parent.trim() : null;
+  const status: ProjectStatus = (payload.status as ProjectStatus) || 'Planned';
+  const progress = typeof payload.progress === 'number' ? Math.max(0, Math.min(100, Math.round(payload.progress))) : 0;
+
   const tags = Array.from(new Set(payload.tags.map(t => t.trim()).filter(Boolean)));
   if (parent && !tags.includes(parent)) {
     tags.push(parent);
   }
 
-  const readme = payload.readme?.trim() || createDefaultReadme(num, name, category, description, parent);
+  const readme = payload.readme?.trim() || createDefaultReadme(num, name, category, description, parent, status);
 
   const newProject: Project = {
     number: num,
     name,
     folder,
     category,
-    status: 'Concept and exploration stage',
+    status,
+    progress,
     parent,
     description,
     tags,
@@ -242,15 +442,21 @@ export async function updateProject(
   const category = payload.category.trim() || 'General';
   const description = payload.description.trim() || existing.description;
   const parent = payload.parent ? payload.parent.trim() : null;
+  const status: ProjectStatus = (payload.status as ProjectStatus) || (existing.status as ProjectStatus) || 'Planned';
+  const progress = typeof payload.progress === 'number' ? Math.max(0, Math.min(100, Math.round(payload.progress))) : (existing.progress || 0);
+
   const tags = Array.from(new Set(payload.tags.map(t => t.trim()).filter(Boolean)));
   if (parent && !tags.includes(parent)) {
     tags.push(parent);
   }
 
+  // Preserve existing number and folder name unchanged
   const updatedProject: Project = {
     ...existing,
     name,
     category,
+    status,
+    progress,
     parent,
     description,
     tags,
@@ -266,4 +472,131 @@ export async function updateProject(
   }
 
   return { project: updatedProject, persistedToGitHub };
+}
+
+/* =========================================================================
+   ECOSYSTEM CRUD OPERATIONS
+   ========================================================================= */
+
+export async function createEcosystem(
+  payload: CreateEcosystemPayload,
+  allEcosystems: Ecosystem[]
+): Promise<{ ecosystem: Ecosystem; persistedToGitHub: boolean }> {
+  const name = payload.name.trim();
+  if (!name) {
+    throw new Error('Ecosystem name cannot be empty.');
+  }
+
+  if (allEcosystems.some(e => e.name.toLowerCase() === name.toLowerCase())) {
+    throw new Error(`Ecosystem "${name}" already exists.`);
+  }
+
+  // Automatic ID assignment
+  const id = getNextAvailableEcosystemId(allEcosystems);
+  const now = new Date().toISOString();
+
+  const newEco: Ecosystem = {
+    id,
+    name,
+    description: payload.description.trim() || `${name} Ecosystem`,
+    icon: payload.icon?.trim() || undefined,
+    createdAt: now,
+    updatedAt: now
+  };
+
+  const session = getGitHubSession();
+  let persistedToGitHub = false;
+
+  if (session.authenticated) {
+    await persistNewEcosystemToGitHub(newEco, allEcosystems);
+    persistedToGitHub = true;
+  }
+
+  return { ecosystem: newEco, persistedToGitHub };
+}
+
+export async function updateEcosystem(
+  payload: EditEcosystemPayload,
+  allEcosystems: Ecosystem[],
+  allProjects: Project[]
+): Promise<{ ecosystem: Ecosystem; updatedProjects: Project[]; persistedToGitHub: boolean }> {
+  const existing = allEcosystems.find(e => e.id === payload.id);
+  if (!existing) {
+    throw new Error(`Ecosystem #${payload.id} not found.`);
+  }
+
+  const name = payload.name.trim();
+  if (!name) {
+    throw new Error('Ecosystem name cannot be empty.');
+  }
+
+  if (allEcosystems.some(e => e.id !== payload.id && e.name.toLowerCase() === name.toLowerCase())) {
+    throw new Error(`Another ecosystem with name "${name}" already exists.`);
+  }
+
+  const oldName = existing.name;
+  const now = new Date().toISOString();
+
+  const updatedEco: Ecosystem = {
+    ...existing,
+    name,
+    description: payload.description.trim() || existing.description,
+    icon: payload.icon?.trim() || existing.icon,
+    updatedAt: now
+  };
+
+  // If the ecosystem name changed, cascade update to all assigned projects
+  let updatedProjects = allProjects;
+  if (oldName !== name) {
+    updatedProjects = allProjects.map(p => {
+      if (p.parent === oldName) {
+        const newTags = p.tags.map(t => (t === oldName ? name : t));
+        return { ...p, parent: name, tags: newTags };
+      }
+      return p;
+    });
+  }
+
+  const session = getGitHubSession();
+  let persistedToGitHub = false;
+
+  if (session.authenticated) {
+    await persistEcosystemUpdateToGitHub(updatedEco, allEcosystems);
+    // If projects had their parent name updated, persist projects.json
+    if (oldName !== name) {
+      await persistProjectUpdateToGitHub(updatedProjects.find(p => p.parent === name) || updatedProjects[0], updatedProjects);
+    }
+    persistedToGitHub = true;
+  }
+
+  return { ecosystem: updatedEco, updatedProjects, persistedToGitHub };
+}
+
+export async function deleteEcosystem(
+  id: number,
+  allEcosystems: Ecosystem[],
+  allProjects: Project[]
+): Promise<{ deletedId: number; persistedToGitHub: boolean }> {
+  const existing = allEcosystems.find(e => e.id === id);
+  if (!existing) {
+    throw new Error(`Ecosystem #${id} not found.`);
+  }
+
+  // IMPORTANT SAFEGUARD: Cannot delete ecosystem if projects are still assigned to it
+  const assignedProjects = allProjects.filter(p => (p.parent || '').toLowerCase() === existing.name.toLowerCase());
+  if (assignedProjects.length > 0) {
+    throw new Error(
+      `Cannot delete ecosystem "${existing.name}". There are ${assignedProjects.length} project(s) assigned to it (e.g. #${assignedProjects[0].number} ${assignedProjects[0].name}). Please reassign or detach these projects first.`
+    );
+  }
+
+  const session = getGitHubSession();
+  let persistedToGitHub = false;
+
+  if (session.authenticated) {
+    await persistEcosystemDeletionToGitHub(id, allEcosystems);
+    persistedToGitHub = true;
+  }
+
+  return { deletedId: id, persistedToGitHub };
 }

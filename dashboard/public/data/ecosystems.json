@@ -1,0 +1,23 @@
+[
+  {
+    "id": 1,
+    "name": "VIBHU",
+    "description": "Virtual Interactive Boundaryless Human Universe - Spatial and AI operating ecosystem.",
+    "createdAt": "2026-10-30T00:00:00Z",
+    "updatedAt": "2026-10-30T00:00:00Z"
+  },
+  {
+    "id": 2,
+    "name": "Zenoska",
+    "description": "Operating systems, hardware interfaces, and unified low-level platforms research initiative.",
+    "createdAt": "2026-10-30T00:00:00Z",
+    "updatedAt": "2026-10-30T00:00:00Z"
+  },
+  {
+    "id": 3,
+    "name": "CodeAtlas",
+    "description": "Developer intelligence, codebase architecture mapping, and repository understanding suite.",
+    "createdAt": "2026-10-30T00:00:00Z",
+    "updatedAt": "2026-10-30T00:00:00Z"
+  }
+]

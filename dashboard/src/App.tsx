@@ -1,12 +1,26 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Project, ProjectFilter, GitHubAuth, CreateProjectPayload, EditProjectPayload } from './types/project';
+import {
+  Project,
+  ProjectFilter,
+  Ecosystem,
+  GitHubAuth,
+  CreateProjectPayload,
+  EditProjectPayload,
+  CreateEcosystemPayload,
+  EditEcosystemPayload
+} from './types/project';
 import {
   loadInitialProjects,
+  loadInitialEcosystems,
   calculateCategories,
   calculateTags,
+  calculateStatusStats,
   filterProjects,
   createProject,
-  updateProject
+  updateProject,
+  createEcosystem,
+  updateEcosystem,
+  deleteEcosystem
 } from './services/projectService';
 import { clearGitHubSession, initGitHubSession } from './services/github';
 import { Sidebar } from './components/Sidebar';
@@ -17,12 +31,15 @@ import { ProjectGrid } from './components/ProjectGrid';
 import { ProjectDetailModal } from './components/ProjectDetailModal';
 import { CreateProjectModal } from './components/CreateProjectModal';
 import { EditProjectModal } from './components/EditProjectModal';
+import { EcosystemModal } from './components/EcosystemModal';
 import { GitHubConnectModal } from './components/GitHubConnectModal';
 import { Loader2, AlertCircle, RefreshCw } from 'lucide-react';
 
 export const App: React.FC = () => {
   const [projects, setProjects] = useState<Project[]>([]);
+  const [ecosystems, setEcosystems] = useState<Ecosystem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
   const [filter, setFilter] = useState<ProjectFilter>({
@@ -30,6 +47,7 @@ export const App: React.FC = () => {
     category: 'all',
     tag: 'all',
     parent: 'all',
+    status: 'all',
     sortBy: 'number-asc'
   });
 
@@ -44,25 +62,33 @@ export const App: React.FC = () => {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState<boolean>(false);
+  const [isEcosystemOpen, setIsEcosystemOpen] = useState<boolean>(false);
   const [isConnectOpen, setIsConnectOpen] = useState<boolean>(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
 
-  // Load initial projects
-  const fetchProjects = async () => {
-    setLoading(true);
+  // Load fresh projects and ecosystems with cache-busting
+  const fetchAllData = async (isManual = false) => {
+    if (isManual) setIsRefreshing(true);
+    else setLoading(true);
     setError(null);
+
     try {
-      const data = await loadInitialProjects();
-      setProjects(data);
+      const [projData, ecoData] = await Promise.all([
+        loadInitialProjects(),
+        loadInitialEcosystems()
+      ]);
+      setProjects(projData);
+      setEcosystems(ecoData);
     } catch (err: any) {
       setError(err.message || 'Failed to load projects catalogue.');
     } finally {
       setLoading(false);
+      setIsRefreshing(false);
     }
   };
 
   useEffect(() => {
-    fetchProjects();
+    fetchAllData();
 
     // Check secure backend environment authentication (.env.local)
     const checkAuth = async () => {
@@ -85,17 +111,19 @@ export const App: React.FC = () => {
     checkAuth();
   }, []);
 
-  // Hash route support for deep linking (#project=6, #create)
+  // Hash route support for deep linking (#project=6, #create, #ecosystems)
   useEffect(() => {
     if (projects.length > 0) {
       const hash = window.location.hash;
       const projMatch = hash.match(/#project=(\d+)/);
       if (projMatch) {
-        const num = parseInt(projMatch[1]);
+        const num = parseInt(projMatch[1], 10);
         const found = projects.find((p) => p.number === num);
         if (found) setSelectedProject(found);
       } else if (hash === '#create') {
         setIsCreateOpen(true);
+      } else if (hash === '#ecosystems') {
+        setIsEcosystemOpen(true);
       }
     }
   }, [projects]);
@@ -103,6 +131,7 @@ export const App: React.FC = () => {
   // Derived statistics
   const categories = useMemo(() => calculateCategories(projects), [projects]);
   const tags = useMemo(() => calculateTags(projects), [projects]);
+  const statusStats = useMemo(() => calculateStatusStats(projects), [projects]);
   const availableCategoryNames = useMemo(() => categories.map(c => c.name), [categories]);
 
   // Filtered & sorted projects
@@ -119,6 +148,7 @@ export const App: React.FC = () => {
       category: 'all',
       tag: 'all',
       parent: 'all',
+      status: 'all',
       sortBy: 'number-asc'
     });
   };
@@ -130,23 +160,53 @@ export const App: React.FC = () => {
     }));
   };
 
+  // Immediate state update & repository re-sync on Create
   const handleCreateSubmit = async (payload: CreateProjectPayload) => {
     const { project } = await createProject(payload, projects);
-    setProjects((prev) => [...prev, project].sort((a, b) => a.number - b.number));
+    // Optimistic immediate state update
+    setProjects((prev) => [...prev.filter(p => p.number !== project.number), project].sort((a, b) => a.number - b.number));
+    // Background fresh verification
+    fetchAllData(true);
   };
 
+  // Immediate state update & repository re-sync on Edit
   const handleEditSubmit = async (payload: EditProjectPayload) => {
     const { project } = await updateProject(payload, projects);
+    // Optimistic immediate state update
     setProjects((prev) =>
       prev.map((p) => (p.number === project.number ? project : p)).sort((a, b) => a.number - b.number)
     );
+    // Update active modal if open
     if (selectedProject?.number === project.number) {
       setSelectedProject(project);
     }
+    // Background fresh verification
+    fetchAllData(true);
+  };
+
+  // Ecosystem CRUD handlers
+  const handleCreateEcosystem = async (payload: CreateEcosystemPayload) => {
+    const { ecosystem } = await createEcosystem(payload, ecosystems);
+    setEcosystems((prev) => [...prev, ecosystem].sort((a, b) => a.id - b.id));
+    fetchAllData(true);
+  };
+
+  const handleUpdateEcosystem = async (payload: EditEcosystemPayload) => {
+    const { ecosystem, updatedProjects } = await updateEcosystem(payload, ecosystems, projects);
+    setEcosystems((prev) => prev.map((e) => (e.id === ecosystem.id ? ecosystem : e)).sort((a, b) => a.id - b.id));
+    setProjects(updatedProjects);
+    fetchAllData(true);
+  };
+
+  const handleDeleteEcosystem = async (id: number) => {
+    await deleteEcosystem(id, ecosystems, projects);
+    setEcosystems((prev) => prev.filter((e) => e.id !== id));
+    fetchAllData(true);
   };
 
   const handleConnectSuccess = (newAuth: GitHubAuth) => {
     setAuth(newAuth);
+    fetchAllData(true);
   };
 
   const handleDisconnect = () => {
@@ -165,10 +225,12 @@ export const App: React.FC = () => {
       {/* Sidebar */}
       <Sidebar
         projects={projects}
+        ecosystems={ecosystems}
         categories={categories}
         tags={tags}
         filter={filter}
         onFilterChange={handleFilterChange}
+        onOpenEcosystemModal={() => setIsEcosystemOpen(true)}
         auth={auth}
         onOpenConnectModal={() => setIsConnectOpen(true)}
         onDisconnectGitHub={handleDisconnect}
@@ -181,6 +243,9 @@ export const App: React.FC = () => {
         <Header
           onAddProject={() => setIsCreateOpen(true)}
           onOpenConnectModal={() => setIsConnectOpen(true)}
+          onOpenEcosystemModal={() => setIsEcosystemOpen(true)}
+          onRefresh={() => fetchAllData(true)}
+          isRefreshing={isRefreshing}
           auth={auth}
           onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
         />
@@ -192,11 +257,13 @@ export const App: React.FC = () => {
           tags={tags}
         />
 
-        {/* Filter & Search Toolbar */}
+        {/* Filter & Search Toolbar with Status Summary */}
         <FilterBar
           filter={filter}
           categories={categories}
           tags={tags}
+          ecosystems={ecosystems}
+          statusStats={statusStats}
           onFilterChange={handleFilterChange}
           onClearFilters={handleClearFilters}
         />
@@ -220,7 +287,7 @@ export const App: React.FC = () => {
               <AlertCircle size={36} style={{ color: '#ef4444', margin: '0 auto 12px auto' }} />
               <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '8px' }}>Catalogue Loading Error</h3>
               <p style={{ color: '#fca5a5', marginBottom: '16px' }}>{error}</p>
-              <button className="btn btn-secondary" onClick={fetchProjects}>
+              <button className="btn btn-secondary" onClick={() => fetchAllData(false)}>
                 <RefreshCw size={15} />
                 <span>Retry</span>
               </button>
@@ -238,17 +305,19 @@ export const App: React.FC = () => {
         </main>
       </div>
 
-      {/* Modals */}
+      {/* Project Detail Modal */}
       <ProjectDetailModal
         project={selectedProject}
         onClose={() => setSelectedProject(null)}
         onEdit={(proj) => setEditingProject(proj)}
       />
 
+      {/* Create Project Modal (with auto-assigned numbering) */}
       <CreateProjectModal
         isOpen={isCreateOpen}
         onClose={() => setIsCreateOpen(false)}
         existingProjects={projects}
+        ecosystems={ecosystems}
         availableCategories={availableCategoryNames}
         auth={auth}
         onOpenConnectModal={() => {
@@ -258,11 +327,13 @@ export const App: React.FC = () => {
         onSubmit={handleCreateSubmit}
       />
 
+      {/* Edit Project Modal (with status & progress percentage) */}
       <EditProjectModal
         project={editingProject}
         isOpen={Boolean(editingProject)}
         onClose={() => setEditingProject(null)}
         availableCategories={availableCategoryNames}
+        ecosystems={ecosystems}
         auth={auth}
         onOpenConnectModal={() => {
           setEditingProject(null);
@@ -271,6 +342,19 @@ export const App: React.FC = () => {
         onSubmit={handleEditSubmit}
       />
 
+      {/* Ecosystem Management Modal */}
+      <EcosystemModal
+        isOpen={isEcosystemOpen}
+        onClose={() => setIsEcosystemOpen(false)}
+        ecosystems={ecosystems}
+        projects={projects}
+        auth={auth}
+        onCreateEcosystem={handleCreateEcosystem}
+        onUpdateEcosystem={handleUpdateEcosystem}
+        onDeleteEcosystem={handleDeleteEcosystem}
+      />
+
+      {/* GitHub Authentication Modal */}
       <GitHubConnectModal
         isOpen={isConnectOpen}
         onClose={() => setIsConnectOpen(false)}
@@ -279,4 +363,5 @@ export const App: React.FC = () => {
     </div>
   );
 };
+
 export default App;

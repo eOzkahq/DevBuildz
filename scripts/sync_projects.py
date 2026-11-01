@@ -135,12 +135,24 @@ def sync_projects():
 
             tags = sorted(list(raw_tags))
 
+            # Preserve status and progress
+            progress = 0
+            if num in existing_map:
+                if 'status' in existing_map[num] and existing_map[num]['status'] in ['Planned', 'In Progress', 'On Hold', 'Completed']:
+                    status = existing_map[num]['status']
+                if 'progress' in existing_map[num]:
+                    progress = existing_map[num]['progress']
+
+            if status not in ['Planned', 'In Progress', 'On Hold', 'Completed']:
+                status = 'Planned'
+
             projects.append({
                 'number': num,
                 'name': name,
                 'folder': folder,
                 'category': category,
                 'status': status,
+                'progress': progress,
                 'parent': parent,
                 'description': description[:250] + ('...' if len(description) > 250 else ''),
                 'tags': tags,

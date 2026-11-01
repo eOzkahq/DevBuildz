@@ -4,7 +4,8 @@
     "name": "Kharcha",
     "folder": "01-kharcha",
     "category": "AI / FinTech / Personal Finance",
-    "status": "Concept / Exploration",
+    "status": "Planned",
+    "progress": 0,
     "parent": null,
     "description": "Project 1: Kharcha. AI / FinTech / Personal Finance.",
     "tags": [
@@ -19,7 +20,8 @@
     "name": "Brainrot Study",
     "folder": "02-brainrot-study",
     "category": "AI / EdTech / Learning",
-    "status": "Concept / Exploration",
+    "status": "Planned",
+    "progress": 0,
     "parent": null,
     "description": "Project 2: Brainrot Study. AI / EdTech / Learning.",
     "tags": [
@@ -34,7 +36,8 @@
     "name": "Uncensored D&D LoreMaster",
     "folder": "03-uncensored-d-d-loremaster",
     "category": "AI / Gaming",
-    "status": "Concept",
+    "status": "Planned",
+    "progress": 0,
     "parent": null,
     "description": "Project 3: Uncensored D&D LoreMaster. AI / Gaming.",
     "tags": [
@@ -48,7 +51,8 @@
     "name": "Roast-My-Repo",
     "folder": "04-roast-my-repo",
     "category": "AI / Developer Tools",
-    "status": "Concept",
+    "status": "Planned",
+    "progress": 0,
     "parent": null,
     "description": "Project 4: Roast-My-Repo. AI / Developer Tools.",
     "tags": [
@@ -62,7 +66,8 @@
     "name": "Minecraft Server-Wizard Agent",
     "folder": "05-minecraft-server-wizard-agent",
     "category": "AI / Gaming",
-    "status": "Concept",
+    "status": "Planned",
+    "progress": 0,
     "parent": null,
     "description": "Project 5: Minecraft Server-Wizard Agent. AI / Gaming.",
     "tags": [
@@ -76,7 +81,8 @@
     "name": "CodeAtlas",
     "folder": "06-codeatlas",
     "category": "Developer Tools / AI",
-    "status": "Major ongoing concept and development project",
+    "status": "In Progress",
+    "progress": 25,
     "parent": "CodeAtlas",
     "description": "Project 6: CodeAtlas. Developer Tools / AI.",
     "tags": [
@@ -91,7 +97,8 @@
     "name": "GitHub Achievement Tracker",
     "folder": "07-github-achievement-tracker",
     "category": "Developer Tools",
-    "status": "Concept",
+    "status": "Planned",
+    "progress": 0,
     "parent": "CodeAtlas",
     "description": "Project 7: GitHub Achievement Tracker. Developer Tools.",
     "tags": [
@@ -105,7 +112,8 @@
     "name": "AI-Powered LeetCode Progress Tracker",
     "folder": "08-ai-powered-leetcode-progress-tracker",
     "category": "Developer Productivity",
-    "status": "Concept / revisit existing project",
+    "status": "Planned",
+    "progress": 0,
     "parent": null,
     "description": "Project 8: AI-Powered LeetCode Progress Tracker. Developer Productivity.",
     "tags": [
@@ -118,7 +126,8 @@
     "name": "AI-Powered Open-Source Contribution Assistant",
     "folder": "09-ai-powered-open-source-contribution-assistant",
     "category": "AI / Developer Tools",
-    "status": "Idea Exploration",
+    "status": "Planned",
+    "progress": 0,
     "parent": null,
     "description": "Project 9: AI-Powered Open-Source Contribution Assistant. AI / Developer Tools.",
     "tags": [
@@ -132,7 +141,8 @@
     "name": "AI Repository Documentation Generator",
     "folder": "10-ai-repository-documentation-generator",
     "category": "AI / Developer Tools",
-    "status": "Concept",
+    "status": "Planned",
+    "progress": 0,
     "parent": null,
     "description": "Project 10: AI Repository Documentation Generator. AI / Developer Tools.",
     "tags": [
@@ -146,7 +156,8 @@
     "name": "Local AI Knowledge Assistant",
     "folder": "11-local-ai-knowledge-assistant",
     "category": "AI / Productivity",
-    "status": "Concept",
+    "status": "Planned",
+    "progress": 0,
     "parent": null,
     "description": "Project 11: Local AI Knowledge Assistant. AI / Productivity.",
     "tags": [
@@ -160,7 +171,8 @@
     "name": "Git Watcher",
     "folder": "12-git-watcher",
     "category": "Developer Tools",
-    "status": "Concept",
+    "status": "Planned",
+    "progress": 0,
     "parent": "CodeAtlas",
     "description": "Project 12: Git Watcher. Developer Tools.",
     "tags": [
@@ -174,7 +186,8 @@
     "name": "GitHub Profile / Activity Project",
     "folder": "13-github-profile-activity-project",
     "category": "Developer Tools / Developer Intelligence",
-    "status": "Concept",
+    "status": "Planned",
+    "progress": 0,
     "parent": "CodeAtlas",
     "description": "Project 13: GitHub Profile / Activity Project. Developer Tools / Developer Intelligence.",
     "tags": [
@@ -189,7 +202,8 @@
     "name": "AmiCare",
     "folder": "14-amicare",
     "category": "Student Well-Being / Digital Support",
-    "status": "Existing Prototype / Future Development",
+    "status": "In Progress",
+    "progress": 25,
     "parent": null,
     "description": "Project 14: AmiCare. Student Well-Being / Digital Support.",
     "tags": [
@@ -203,7 +217,8 @@
     "name": "Xyrun",
     "folder": "15-xyrun",
     "category": "Software",
-    "status": "Idea / Future Project",
+    "status": "Planned",
+    "progress": 0,
     "parent": null,
     "description": "Project 15: Xyrun. Software.",
     "tags": [
@@ -216,7 +231,8 @@
     "name": "Hetty…",
     "folder": "16-hetty",
     "category": "Unclear",
-    "status": "Needs clarification",
+    "status": "On Hold",
+    "progress": 0,
     "parent": null,
     "description": "Unclear handwritten project name; the purpose cannot be reliably read.",
     "tags": [],
@@ -227,7 +243,8 @@
     "name": "Adaptive Multipath Networking",
     "folder": "17-network-download-speed-improvement",
     "category": "Networking",
-    "status": "Research / Proposed Development",
+    "status": "In Progress",
+    "progress": 25,
     "parent": null,
     "description": "Project 17: Adaptive Multipath Networking. Networking.",
     "tags": [
@@ -240,7 +257,8 @@
     "name": "Vishnu OS AI",
     "folder": "18-vishnu-os-ai",
     "category": "Operating Systems / AI",
-    "status": "Conceptual / Part of VIBHU",
+    "status": "Planned",
+    "progress": 0,
     "parent": "VIBHU",
     "description": "Project 18: Vishnu OS AI. Operating Systems / AI.",
     "tags": [
@@ -255,7 +273,8 @@
     "name": "Entbs / Ent…",
     "folder": "19-entbs-ent",
     "category": "Unclear / AI / ML",
-    "status": "Needs clarification",
+    "status": "On Hold",
+    "progress": 0,
     "parent": null,
     "description": "Project 19: Entbs / Ent…. Unclear / AI / ML.",
     "tags": [
@@ -269,7 +288,8 @@
     "name": "Zenoska",
     "folder": "20-manual-os-os-interface",
     "category": "Operating Systems / R&D",
-    "status": "Research & Exploration",
+    "status": "Planned",
+    "progress": 0,
     "parent": null,
     "description": "Project 20: Zenoska. Operating Systems / R&D.",
     "tags": [
@@ -284,7 +304,8 @@
     "name": "Qwillo",
     "folder": "21-qwillo",
     "category": "Unclear",
-    "status": "Needs clarification",
+    "status": "On Hold",
+    "progress": 0,
     "parent": null,
     "description": "Project 21: Qwillo. Unclear.",
     "tags": [],
@@ -295,7 +316,8 @@
     "name": "IBYNO",
     "folder": "22-libyro-libyno",
     "category": "Music Application",
-    "status": "Concept",
+    "status": "Planned",
+    "progress": 0,
     "parent": null,
     "description": "Project 22: IBYNO. Music Application.",
     "tags": [
@@ -308,7 +330,8 @@
     "name": "Deciden",
     "folder": "23-deciden",
     "category": "Game Development",
-    "status": "Concept and exploration stage",
+    "status": "Planned",
+    "progress": 0,
     "parent": null,
     "description": "Deciden is a choice-driven role-playing game concept built around interactive storytelling, roleplay, and player decisions. The experience revolves around placing players inside a fictional world where they encounter different situations, interact wi...",
     "tags": [
@@ -321,7 +344,8 @@
     "name": "OMU — Unified Entertainment Platform",
     "folder": "24-omu-unified-entertainment-platform",
     "category": "Entertainment",
-    "status": "Concept",
+    "status": "Planned",
+    "progress": 0,
     "parent": null,
     "description": "Project 24: OMU — Unified Entertainment Platform. Entertainment.",
     "tags": [
@@ -334,7 +358,8 @@
     "name": "Elysian-Oska",
     "folder": "25-elysian-os",
     "category": "Spatial Computing",
-    "status": "Concept / Research",
+    "status": "Planned",
+    "progress": 0,
     "parent": "Zenoska",
     "description": "**Elysian OS** is an operating-system concept centered around spatial computing. The idea explores what an operating system could look like when applications, information, files, and system interactions are designed around a spatial environment rathe...",
     "tags": [
@@ -348,7 +373,8 @@
     "name": "Lucent-Oska",
     "folder": "26-hucent",
     "category": "Augmented Reality",
-    "status": "Concept / Research",
+    "status": "Planned",
+    "progress": 0,
     "parent": "Zenoska",
     "description": "Project 26: Lucent-Oska. Augmented Reality.",
     "tags": [
@@ -362,7 +388,8 @@
     "name": "Eunoia-Oska",
     "folder": "27-eumain",
     "category": "Search Engine",
-    "status": "Concept / Research",
+    "status": "Planned",
+    "progress": 0,
     "parent": "Zenoska",
     "description": "Project 27: Eunoia-Oska. Search Engine.",
     "tags": [
@@ -376,7 +403,8 @@
     "name": "Novus Browser",
     "folder": "28-novus-browser",
     "category": "Browsers",
-    "status": "Concept / Research",
+    "status": "Planned",
+    "progress": 0,
     "parent": "Zenoska",
     "description": "Project 28: Novus Browser. Browsers.",
     "tags": [
@@ -390,7 +418,8 @@
     "name": "EthOS-Oska",
     "folder": "29-ethos-desktop-os",
     "category": "Operating Systems",
-    "status": "Concept / Research",
+    "status": "Planned",
+    "progress": 0,
     "parent": "Zenoska",
     "description": "Project 29: EthOS-Oska. Operating Systems.",
     "tags": [
@@ -404,7 +433,8 @@
     "name": "KratOS-Oska",
     "folder": "30-kratos-phone-os",
     "category": "Operating Systems",
-    "status": "Concept / Research",
+    "status": "Planned",
+    "progress": 0,
     "parent": "Zenoska",
     "description": "Project 30: KratOS-Oska. Operating Systems.",
     "tags": [
@@ -418,7 +448,8 @@
     "name": "Ollama-Based AI Project",
     "folder": "31-ollama-based-ai-project",
     "category": "AI / Local LLMs",
-    "status": "Research and exploration",
+    "status": "Planned",
+    "progress": 0,
     "parent": null,
     "description": "The Ollama-Based AI Project focuses on exploring the ecosystem of locally accessible AI models and AI agents, with Ollama as its primary area of interest. The project aims to discover available models, understand their capabilities, explore different...",
     "tags": [
@@ -432,7 +463,8 @@
     "name": "GitHub Events Manager",
     "folder": "32-github-events-project",
     "category": "Event Discovery and Management",
-    "status": "Concept and exploration stage",
+    "status": "Planned",
+    "progress": 0,
     "parent": null,
     "description": "GitHub Events Manager is a project concept focused on discovering, tracking, and organizing events hosted or organized by GitHub. The idea is to provide a convenient environment where users can explore GitHub-related events, understand event details,...",
     "tags": [
@@ -445,7 +477,8 @@
     "name": "Anime Platform",
     "folder": "33-anime-platform",
     "category": "Entertainment / Anime Streaming",
-    "status": "Concept and exploration stage",
+    "status": "Planned",
+    "progress": 0,
     "parent": null,
     "description": "Anime Platform is a project focused on creating a dedicated platform for discovering and watching anime. The concept is to provide users with an environment where they can explore anime titles, browse available seasons and episodes, and enjoy anime t...",
     "tags": [
@@ -459,7 +492,8 @@
     "name": "MyAnimeList-Related Project",
     "folder": "34-myanimelist-related-project",
     "category": "Entertainment Platform",
-    "status": "Concept and exploration stage",
+    "status": "Planned",
+    "progress": 0,
     "parent": null,
     "description": "MyAnimeList Related Project is a broader entertainment platform concept inspired by the idea of bringing different entertainment interests together in one place. The project explores a unified experience where users can discover, organize, explore, a...",
     "tags": [
@@ -472,7 +506,8 @@
     "name": "Music App",
     "folder": "35-music-app",
     "category": "Music / Media",
-    "status": "Needs scope definition",
+    "status": "On Hold",
+    "progress": 0,
     "parent": null,
     "description": "A music-app idea whose features are not specified; may overlap with the Libyro/Libyno entry.",
     "tags": [
@@ -486,7 +521,8 @@
     "name": "AI Search Engine",
     "folder": "36-ai-search-engine",
     "category": "Artificial Intelligence / Search Technology",
-    "status": "Research and exploration stage",
+    "status": "Planned",
+    "progress": 0,
     "parent": null,
     "description": "AI Search Engine is a project focused on exploring how artificial intelligence can improve the traditional search experience. The concept is to create a search environment where users can discover information through natural-language queries, receive...",
     "tags": [
@@ -500,7 +536,8 @@
     "name": "AR Project",
     "folder": "37-ar-project",
     "category": "Augmented Reality",
-    "status": "Concept pending",
+    "status": "On Hold",
+    "progress": 0,
     "parent": null,
     "description": "AR Project is an early-stage concept intended for exploring Augmented Reality and its potential applications. The project's purpose, functionality, technical direction, and scope are yet to be defined.",
     "tags": [
@@ -513,7 +550,8 @@
     "name": "Zero-Issue PR Project",
     "folder": "38-zeroy-issue-pr-project",
     "category": "Developer Tools / Code Quality",
-    "status": "Concept and scope under exploration",
+    "status": "Planned",
+    "progress": 0,
     "parent": "CodeAtlas",
     "description": "Zero-Issue PR Project is a component of **CodeAtlas**, focused on exploring the concept of managing and maintaining pull requests with zero unresolved issues. It is not intended to be documented as a standalone product.",
     "tags": [
@@ -528,7 +566,8 @@
     "name": "GitHub Activity Dashboard",
     "folder": "39-github-activity-dashboard",
     "category": "Developer Tools / Analytics & Dashboards",
-    "status": "Concept and scope under exploration",
+    "status": "Planned",
+    "progress": 0,
     "parent": "CodeAtlas",
     "description": "GitHub Activity Dashboard is a component of **CodeAtlas**, intended to explore the concept of presenting GitHub-related activity in a dashboard.",
     "tags": [
@@ -544,7 +583,8 @@
     "name": "Spatial Computing Prototype",
     "folder": "40-spatial-computing-prototype",
     "category": "Spatial Computing",
-    "status": "Research and exploration phase",
+    "status": "Planned",
+    "progress": 0,
     "parent": "VIBHU",
     "description": "Spatial Computing Prototype is a component of **VIBHU**, focused on exploring and developing concepts related to Spatial Computing. The project will investigate how digital experiences and interactions can extend into spatial environments.",
     "tags": [
@@ -558,7 +598,8 @@
     "name": "Local Model Workbench",
     "folder": "41-local-model-workbench",
     "category": "AI / Local LLMs",
-    "status": "Concept and exploration",
+    "status": "Planned",
+    "progress": 0,
     "parent": null,
     "description": "Local Model Workbench is a project focused on bringing locally available AI models and agent capabilities together into one convenient environment. The idea is to make working with local AI easier by providing a common place to access, organize, mana...",
     "tags": [
@@ -572,7 +613,8 @@
     "name": "Network Download Tool",
     "folder": "42-network-download-tool",
     "category": "Networking",
-    "status": "Merged into Project #17",
+    "status": "On Hold",
+    "progress": 0,
     "parent": null,
     "description": "Project 42: Network Download Tool. Networking.",
     "tags": [
@@ -585,7 +627,8 @@
     "name": "LIAM",
     "folder": "43-liam",
     "category": "AI / Personal Agent / Automation",
-    "status": "Proposed / Part of VIBHU",
+    "status": "Planned",
+    "progress": 0,
     "parent": "VIBHU",
     "description": "Project 43: LIAM. AI / Personal Agent / Automation.",
     "tags": [
@@ -601,7 +644,8 @@
     "name": "AMR-SHIELD",
     "folder": "44-AMR",
     "category": "Veterinary / AI / Bio-Surveillance",
-    "status": "Proposed / Pilot Stage",
+    "status": "Planned",
+    "progress": 0,
     "parent": null,
     "description": "Project 44: AMR-SHIELD. Veterinary / AI / Bio-Surveillance.",
     "tags": [
@@ -616,7 +660,8 @@
     "name": "Itemized Medical Billing & Insurance Claim Verification System",
     "folder": "45-Itemized billing",
     "category": "Healthcare / InsurTech / FinTech",
-    "status": "Proposed / Concept",
+    "status": "Planned",
+    "progress": 0,
     "parent": null,
     "description": "Project 45: Itemized Medical Billing & Insurance Claim Verification System. Healthcare / InsurTech / FinTech.",
     "tags": [
@@ -631,7 +676,8 @@
     "name": "Procedural Audio Engine",
     "folder": "46-procedural-audio-engine",
     "category": "Digital Signal Processing & Algorithmic Audio",
-    "status": "Concept",
+    "status": "Planned",
+    "progress": 0,
     "parent": null,
     "description": "Procedural Audio Engine is an experimental project focused on generating and processing sound through code rather than relying on conventional visual interfaces. The project explores Digital Signal Processing (DSP), mathematical waveform generation, ...",
     "tags": [
@@ -645,7 +691,8 @@
     "name": "Wi-Fi Spatial Intelligence",
     "folder": "47-wifi-spatial-intelligence",
     "category": "Wireless Sensing & Spatial Intelligence",
-    "status": "Concept",
+    "status": "Planned",
+    "progress": 0,
     "parent": null,
     "description": "Wi-Fi Spatial Intelligence is a research and development project exploring how wireless signals can be used to understand physical spaces without depending on conventional cameras. Inspired by the concepts demonstrated in RuView, the project investig...",
     "tags": [
@@ -659,7 +706,8 @@
     "name": "Meetingport",
     "folder": "48-meetingport",
     "category": "Virtual Camera Automation & Vanishing Mode",
-    "status": "Concept",
+    "status": "Planned",
+    "progress": 0,
     "parent": null,
     "description": "Meetingport is an experimental project exploring programmable virtual-camera experiences, with a central concept called **Vanishing Mode**. The idea is to let a user step away from a video meeting and switch their camera experience to an alternative ...",
     "tags": [
@@ -667,5 +715,26 @@
       "Virtual Camera Automation"
     ],
     "readme": "# Project 48 — Meetingport\n\n### Virtual Camera Automation & Vanishing Mode\n\n## Overview\n\nMeetingport is an experimental project exploring programmable virtual-camera experiences, with a central concept called **Vanishing Mode**.\n\nThe idea is to let a user step away from a video meeting and switch their camera experience to an alternative scene, such as an empty-room view, virtual environment, or an away screen.\n\nThe project explores how camera feeds and meeting-related interactions can be controlled programmatically.\n\n## Core Concept — Vanishing Mode\n\nExplore possibilities such as:\n\n- Switching from a live camera to an alternative scene.\n- Empty-room and virtual-scene camera output.\n- User-controlled activation and deactivation.\n- Configurable away scenes and transitions.\n- Camera-feed automation.\n- Privacy-focused camera controls.\n- Optional integration with supported meeting applications.\n\n## Research Areas\n\n- Virtual camera technologies.\n- Real-time video processing.\n- Camera-feed switching and scene composition.\n- Video streaming and encoding.\n- Event-based automation.\n- Desktop application integration.\n- Camera permissions and privacy controls.\n\n## Technology Exploration\n\nPotential technologies include:\n\n- Python and OpenCV.\n- JavaScript and Electron.\n- OBS Virtual Camera.\n- FFmpeg.\n- Virtual camera drivers and APIs.\n\nThe final technology stack is yet to be decided.\n\n## Responsible Usage\n\nMeetingport should provide transparent, user-controlled camera automation.\n\nVanishing Mode should communicate that the user is away rather than simulate continued physical presence or misrepresent attendance.\n\n## Current Status\n\n**Concept and research phase.**\n\nThe product direction, technical architecture, supported meeting applications, and automation capabilities are yet to be defined.\n\n## Guiding Principle\n\nStep away without losing control. Make camera experiences programmable. Put privacy first.\n"
+  },
+  {
+    "number": 49,
+    "name": "APK Reverse Engineering Toolkit",
+    "folder": "49-apk-reverse-engineering-toolkit",
+    "category": "Developer Tools",
+    "status": "Planned",
+    "progress": 0,
+    "parent": null,
+    "description": "A research and experimentation initiative focused on exploring Android APK reverse engineering workflows, including resource decoding, APK modification, Smali inspection, and rebuilding. The project will explore relevant tools, techniques, and potent...",
+    "tags": [
+      "APK",
+      "Android",
+      "Apktool",
+      "Developer Tools",
+      "Java",
+      "MobileDevelopment",
+      "ReverseEngineering",
+      "Smali"
+    ],
+    "readme": "# APK Reverse Engineering Toolkit\n\n**Catalog Number:** 1  \n**Folder:** `49-apk-reverse-engineering-toolkit`  \n**Category:** Developer Tools  \n**Status:** Concept and Exploration Stage\n\n---\n\n## Overview\n\nA research and experimentation initiative focused on exploring Android APK reverse engineering workflows, including resource decoding, APK modification, Smali inspection, and rebuilding.\n\nThe project will explore relevant tools, techniques, and potential use cases before defining its implementation scope.\n\n## Current Status\n\n**Concept and exploration phase.**\n\nThe exact functionality, technical approach, and project scope are yet to be defined. No implementation or finalized technical architecture is currently established.\n\n## Guiding Principle\n\n**Build with purpose. Define meaningful outcomes. Move from concept to execution.**\n\n---\n\n## Project Information\n\nThis folder documents an idea and its initial concept only.\n\nNo implementation is included at this stage. This documentation does not imply that a working application or toolkit currently exists.\n\n---\n\n[← Back to the master project list](../README.md)"
   }
 ]

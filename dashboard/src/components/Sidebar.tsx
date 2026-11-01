@@ -1,22 +1,24 @@
 import React from 'react';
-import { Project, CategoryStats, TagStats, ProjectFilter, GitHubAuth } from '../types/project';
+import { Project, CategoryStats, TagStats, ProjectFilter, GitHubAuth, Ecosystem } from '../types/project';
 import {
   FolderKanban,
   LayoutGrid,
   Layers,
-  Tags,
   Network,
   Github,
   CheckCircle2,
-  X
+  X,
+  Settings
 } from 'lucide-react';
 
 interface SidebarProps {
   projects: Project[];
+  ecosystems: Ecosystem[];
   categories: CategoryStats[];
   tags: TagStats[];
   filter: ProjectFilter;
   onFilterChange: (updates: Partial<ProjectFilter>) => void;
+  onOpenEcosystemModal: () => void;
   auth: GitHubAuth;
   onOpenConnectModal: () => void;
   onDisconnectGitHub: () => void;
@@ -26,25 +28,25 @@ interface SidebarProps {
 
 export const Sidebar: React.FC<SidebarProps> = ({
   projects,
+  ecosystems,
   categories,
   tags,
   filter,
   onFilterChange,
+  onOpenEcosystemModal,
   auth,
   onOpenConnectModal,
   onDisconnectGitHub,
   isOpen,
   onClose
 }) => {
-  const isOverview = !filter.search && filter.category === 'all' && filter.tag === 'all' && filter.parent === 'all';
-  const vibhuCount = projects.filter(p => p.parent === 'VIBHU').length;
-  const zenoskaCount = projects.filter(p => p.parent === 'Zenoska').length;
-  const codeatlasCount = projects.filter(p => p.parent === 'CodeAtlas').length;
+  const isOverview = !filter.search && filter.category === 'all' && filter.tag === 'all' && filter.parent === 'all' && filter.status === 'all';
+  const independentCount = projects.filter(p => !p.parent).length;
 
   return (
     <aside className={`sidebar ${isOpen ? 'open' : ''}`}>
       <div className="sidebar-header">
-        <a href="#overview" className="brand-badge" onClick={() => onFilterChange({ category: 'all', tag: 'all', parent: 'all', search: '' })}>
+        <a href="#overview" className="brand-badge" onClick={() => onFilterChange({ category: 'all', tag: 'all', parent: 'all', status: 'all', search: '' })}>
           <div className="brand-icon">
             <FolderKanban size={20} color="#ffffff" />
           </div>
@@ -56,7 +58,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <button
           className="btn btn-ghost btn-sm md:hidden"
           onClick={onClose}
-          style={{ display: 'none' }} // Visible on mobile via CSS
+          style={{ display: 'none' }} // Handled via CSS media query
           title="Close Sidebar"
         >
           <X size={18} />
@@ -69,7 +71,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className="sidebar-section-title">Navigation</div>
           <button
             className={`nav-link ${isOverview ? 'active' : ''}`}
-            onClick={() => onFilterChange({ category: 'all', tag: 'all', parent: 'all', search: '' })}
+            onClick={() => onFilterChange({ category: 'all', tag: 'all', parent: 'all', status: 'all', search: '' })}
           >
             <div className="nav-link-content">
               <LayoutGrid size={17} />
@@ -79,138 +81,154 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </button>
         </div>
 
-        {/* Parent Ecosystems */}
+        {/* Dynamic Ecosystems Section */}
         <div>
-          <div className="sidebar-section-title">Ecosystems</div>
-          <button
-            className={`nav-link ${filter.parent === 'VIBHU' ? 'active' : ''}`}
-            onClick={() => onFilterChange({ parent: filter.parent === 'VIBHU' ? 'all' : 'VIBHU' })}
-          >
-            <div className="nav-link-content">
-              <Network size={16} />
-              <span>VIBHU</span>
-            </div>
-            <span className="count-pill">{vibhuCount}</span>
-          </button>
-          <button
-            className={`nav-link ${filter.parent === 'Zenoska' ? 'active' : ''}`}
-            onClick={() => onFilterChange({ parent: filter.parent === 'Zenoska' ? 'all' : 'Zenoska' })}
-          >
-            <div className="nav-link-content">
-              <Network size={16} />
-              <span>Zenoska</span>
-            </div>
-            <span className="count-pill">{zenoskaCount}</span>
-          </button>
-          <button
-            className={`nav-link ${filter.parent === 'CodeAtlas' ? 'active' : ''}`}
-            onClick={() => onFilterChange({ parent: filter.parent === 'CodeAtlas' ? 'all' : 'CodeAtlas' })}
-          >
-            <div className="nav-link-content">
-              <Network size={16} />
-              <span>CodeAtlas</span>
-            </div>
-            <span className="count-pill">{codeatlasCount}</span>
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingRight: '8px' }}>
+            <div className="sidebar-section-title" style={{ margin: 0 }}>Ecosystems</div>
+            <button
+              className="btn btn-ghost btn-sm"
+              style={{ padding: '2px 6px', fontSize: '0.72rem', color: '#38bdf8' }}
+              onClick={onOpenEcosystemModal}
+              title="Manage Ecosystems (Create, Edit, Delete)"
+            >
+              <Settings size={12} style={{ marginRight: '3px' }} />
+              Manage
+            </button>
+          </div>
+
+          <div style={{ marginTop: '6px' }}>
+            {ecosystems.map((eco) => {
+              const count = projects.filter(
+                p => (p.parent || '').toLowerCase() === eco.name.toLowerCase()
+              ).length;
+              const isActive = (filter.parent || '').toLowerCase() === eco.name.toLowerCase();
+
+              return (
+                <button
+                  key={eco.id}
+                  className={`nav-link ${isActive ? 'active' : ''}`}
+                  onClick={() => onFilterChange({ parent: isActive ? 'all' : eco.name })}
+                >
+                  <div className="nav-link-content">
+                    <Network size={16} />
+                    <span title={eco.description}>{eco.name}</span>
+                  </div>
+                  <span className="count-pill">{count}</span>
+                </button>
+              );
+            })}
+
+            <button
+              className={`nav-link ${filter.parent === 'independent' ? 'active' : ''}`}
+              onClick={() => onFilterChange({ parent: filter.parent === 'independent' ? 'all' : 'independent' })}
+            >
+              <div className="nav-link-content">
+                <Network size={16} style={{ opacity: 0.5 }} />
+                <span>Independent</span>
+              </div>
+              <span className="count-pill">{independentCount}</span>
+            </button>
+          </div>
         </div>
 
         {/* Categories */}
         <div>
-          <div className="sidebar-section-title">
-            <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <Layers size={13} />
-              Categories ({categories.length})
-            </span>
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-            {categories.slice(0, 10).map((cat) => {
-              const active = filter.category.toLowerCase() === cat.name.toLowerCase();
-              return (
-                <button
-                  key={cat.name}
-                  className={`nav-link ${active ? 'active' : ''}`}
-                  onClick={() => onFilterChange({ category: active ? 'all' : cat.name })}
-                >
-                  <div className="nav-link-content" style={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
-                    <span style={{ fontSize: '0.84rem' }}>{cat.name}</span>
-                  </div>
-                  <span className="count-pill">{cat.count}</span>
-                </button>
-              );
-            })}
-          </div>
+          <div className="sidebar-section-title">Categories ({categories.length})</div>
+          {categories.slice(0, 10).map((cat) => {
+            const isActive = filter.category.toLowerCase() === cat.name.toLowerCase();
+            return (
+              <button
+                key={cat.name}
+                className={`nav-link ${isActive ? 'active' : ''}`}
+                onClick={() => onFilterChange({ category: isActive ? 'all' : cat.name })}
+              >
+                <div className="nav-link-content">
+                  <Layers size={15} />
+                  <span title={cat.name}>{cat.name}</span>
+                </div>
+                <span className="count-pill">{cat.count}</span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Tags */}
+        {/* Popular Tags */}
         <div>
-          <div className="sidebar-section-title">
-            <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <Tags size={13} />
-              Popular Tags
-            </span>
-          </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', padding: '0 6px' }}>
-            {tags.slice(0, 14).map((t) => {
-              const active = filter.tag.toLowerCase() === t.name.toLowerCase();
+          <div className="sidebar-section-title">Tags ({tags.length})</div>
+          <div className="tag-list" style={{ padding: '0 8px' }}>
+            {tags.slice(0, 18).map((tag) => {
+              const isActive = filter.tag.toLowerCase() === tag.name.toLowerCase();
               return (
-                <button
-                  key={t.name}
+                <span
+                  key={tag.name}
                   className="tag-chip"
                   style={{
                     cursor: 'pointer',
-                    background: active ? 'rgba(56, 189, 248, 0.25)' : undefined,
-                    color: active ? '#38bdf8' : undefined,
-                    borderColor: active ? '#38bdf8' : undefined
+                    background: isActive ? 'rgba(56, 189, 248, 0.25)' : undefined,
+                    borderColor: isActive ? '#38bdf8' : undefined,
+                    color: isActive ? '#38bdf8' : undefined
                   }}
-                  onClick={() => onFilterChange({ tag: active ? 'all' : t.name })}
+                  onClick={() => onFilterChange({ tag: isActive ? 'all' : tag.name })}
                 >
-                  #{t.name} ({t.count})
-                </button>
+                  #{tag.name} ({tag.count})
+                </span>
               );
             })}
           </div>
         </div>
       </div>
 
-      {/* GitHub Authentication Box */}
+      {/* GitHub Authentication Status Footer */}
       <div className="sidebar-footer">
         {auth.authenticated ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <div style={{
-                width: '8px',
-                height: '8px',
-                borderRadius: '50%',
-                background: '#34d399',
-                boxShadow: '0 0 8px #34d399'
-              }} />
-              <CheckCircle2 size={15} style={{ color: '#34d399' }} />
-              <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#f8fafc' }}>
-                Connected as @{auth.username}
-              </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              {auth.avatarUrl ? (
+                <img
+                  src={auth.avatarUrl}
+                  alt={auth.username || 'User'}
+                  style={{ width: '28px', height: '28px', borderRadius: '50%', border: '1px solid #10b981' }}
+                />
+              ) : (
+                <div style={{
+                  width: '28px',
+                  height: '28px',
+                  borderRadius: '50%',
+                  background: 'rgba(16, 185, 129, 0.2)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#10b981'
+                }}>
+                  <CheckCircle2 size={16} />
+                </div>
+              )}
+              <div style={{ overflow: 'hidden' }}>
+                <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#f1f5f9', display: 'block', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>
+                  {auth.username}
+                </span>
+                <span style={{ fontSize: '0.7rem', color: '#10b981' }}>Connected (read/write)</span>
+              </div>
             </div>
-            <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>
-              Write access active (In-memory token)
-            </span>
             <button
-              className="btn btn-secondary btn-sm"
+              className="btn btn-ghost btn-sm"
+              style={{ width: '100%', fontSize: '0.75rem', padding: '4px' }}
               onClick={onDisconnectGitHub}
-              style={{ width: '100%', justifyContent: 'center', marginTop: '4px' }}
             >
               Disconnect
             </button>
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <div>
             <button
-              className="btn btn-secondary btn-sm"
+              className="btn btn-secondary"
+              style={{ width: '100%' }}
               onClick={onOpenConnectModal}
-              style={{ width: '100%', justifyContent: 'center' }}
             >
-              <Github size={15} />
-              Connect GitHub
+              <Github size={16} />
+              <span>Connect GitHub</span>
             </button>
-            <span style={{ fontSize: '0.72rem', color: '#64748b', textAlign: 'center' }}>
+            <span style={{ fontSize: '0.7rem', color: '#64748b', display: 'block', textAlign: 'center', marginTop: '6px' }}>
               Read-only mode. Connect token to create/edit projects.
             </span>
           </div>
