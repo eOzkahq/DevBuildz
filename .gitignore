@@ -1,3 +1,9 @@
+# Environment & Secrets
+.env.local
+.env.*.local
+*.env.local
+.env
+
 # Node / Frontend
 node_modules/
 dashboard/node_modules/

@@ -1,0 +1,238 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import type { Plugin } from 'vite';
+
+const currentDir = import.meta.dirname || path.dirname(fileURLToPath(import.meta.url));
+
+export interface EnvConfig {
+  token: string;
+  owner: string;
+  repo: string;
+}
+
+export function loadEnvConfig(baseDir: string = currentDir): EnvConfig {
+  const rootDir = path.resolve(baseDir, '..');
+  const envCandidates = [
+    path.join(rootDir, '.env.local'),
+    path.join(baseDir, '.env.local'),
+    path.join(rootDir, '.env'),
+    path.join(baseDir, '.env')
+  ];
+
+  const config: Record<string, string> = {};
+
+  for (const envPath of envCandidates) {
+    if (fs.existsSync(envPath)) {
+      try {
+        const content = fs.readFileSync(envPath, 'utf-8');
+        for (const line of content.split(/\r?\n/)) {
+          const trimmed = line.trim();
+          if (!trimmed || trimmed.startsWith('#')) continue;
+          const eqIdx = trimmed.indexOf('=');
+          if (eqIdx !== -1) {
+            const key = trimmed.slice(0, eqIdx).trim();
+            let val = trimmed.slice(eqIdx + 1).trim();
+            if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+              val = val.slice(1, -1);
+            }
+            if (key && !(key in config)) {
+              config[key] = val;
+            }
+          }
+        }
+      } catch {
+        // Ignore read errors
+      }
+    }
+  }
+
+  const token = config['GITHUB_TOKEN'] || process.env.GITHUB_TOKEN || '';
+  let owner = config['GITHUB_OWNER'] || process.env.GITHUB_OWNER || 'Inkesk-Dozing';
+  // Common typo safeguard:
+  if (owner.toLowerCase() === 'inksk-dozing') {
+    owner = 'Inkesk-Dozing';
+  }
+  const repo = config['GITHUB_REPO'] || process.env.GITHUB_REPO || 'DevBuildz';
+
+  return { token, owner, repo };
+}
+
+export function createGithubApiMiddleware(baseDir: string = currentDir) {
+  return async (req: any, res: any, next: any) => {
+    const rawUrl = req.url || '';
+    if (!rawUrl.includes('/api/github/')) {
+      return next();
+    }
+
+    // Parse URL path and query
+    const parsedUrl = new URL(rawUrl, 'http://localhost');
+    const pathname = parsedUrl.pathname;
+
+    // 1. GET /api/github/session
+    if (req.method === 'GET' && pathname.endsWith('/api/github/session')) {
+      const { token, owner, repo } = loadEnvConfig(baseDir);
+      if (!token) {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({
+          authenticated: false,
+          configured: false,
+          owner,
+          repo,
+          message: 'GITHUB_TOKEN is not configured in .env.local'
+        }));
+      }
+
+      try {
+        const ghRes = await fetch('https://api.github.com/user', {
+          headers: {
+            Accept: 'application/vnd.github.v3+json',
+            Authorization: `Bearer ${token}`,
+            'User-Agent': 'DevBuildz-Dashboard'
+          }
+        });
+
+        if (!ghRes.ok) {
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({
+            authenticated: false,
+            configured: true,
+            owner,
+            repo,
+            error: `GitHub token verification failed (HTTP ${ghRes.status}).`
+          }));
+        }
+
+        const user = await ghRes.json();
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        // Secure: GITHUB_TOKEN is NEVER returned in response
+        return res.end(JSON.stringify({
+          authenticated: true,
+          configured: true,
+          username: user.login,
+          avatarUrl: user.avatar_url,
+          owner,
+          repo,
+          branch: 'main'
+        }));
+      } catch (err: any) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: err.message || 'Internal server error' }));
+      }
+    }
+
+    // 2. GET /api/github/file?path=...
+    if (req.method === 'GET' && pathname.endsWith('/api/github/file')) {
+      const { token, owner, repo } = loadEnvConfig(baseDir);
+      if (!token) {
+        res.writeHead(401, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'No GitHub token configured in .env.local on server.' }));
+      }
+
+      const filePath = parsedUrl.searchParams.get('path');
+      if (!filePath) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Missing path parameter.' }));
+      }
+
+      try {
+        const ghRes = await fetch(
+          `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}?ref=main`,
+          {
+            headers: {
+              Accept: 'application/vnd.github.v3+json',
+              Authorization: `Bearer ${token}`,
+              'User-Agent': 'DevBuildz-Dashboard'
+            }
+          }
+        );
+
+        if (!ghRes.ok) {
+          const errData = await ghRes.json().catch(() => ({}));
+          res.writeHead(ghRes.status, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({ error: errData.message || `Failed to fetch file (HTTP ${ghRes.status})` }));
+        }
+
+        const data = await ghRes.json();
+        const content = data.content ? Buffer.from(data.content.replace(/\n/g, ''), 'base64').toString('utf-8') : '';
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ content, sha: data.sha, path: data.path }));
+      } catch (err: any) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: err.message || 'Internal server error' }));
+      }
+    }
+
+    // 3. PUT /api/github/file
+    if (req.method === 'PUT' && pathname.endsWith('/api/github/file')) {
+      const { token, owner, repo } = loadEnvConfig(baseDir);
+      if (!token) {
+        res.writeHead(401, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'No GitHub token configured in .env.local on server.' }));
+      }
+
+      let body = '';
+      req.on('data', (chunk: any) => { body += chunk; });
+      req.on('end', async () => {
+        try {
+          const payload = JSON.parse(body);
+          const { path: filePath, content, message, sha } = payload;
+          if (!filePath || content === undefined || !message) {
+            res.writeHead(400, { 'Content-Type': 'application/json' });
+            return res.end(JSON.stringify({ error: 'Missing path, content, or message in request body.' }));
+          }
+
+          const base64Content = Buffer.from(content, 'utf-8').toString('base64');
+          const ghPayload: Record<string, any> = {
+            message,
+            content: base64Content,
+            branch: 'main'
+          };
+          if (sha) ghPayload.sha = sha;
+
+          const ghRes = await fetch(
+            `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`,
+            {
+              method: 'PUT',
+              headers: {
+                Accept: 'application/vnd.github.v3+json',
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+                'User-Agent': 'DevBuildz-Dashboard'
+              },
+              body: JSON.stringify(ghPayload)
+            }
+          );
+
+          if (!ghRes.ok) {
+            const errData = await ghRes.json().catch(() => ({}));
+            res.writeHead(ghRes.status, { 'Content-Type': 'application/json' });
+            return res.end(JSON.stringify({ error: errData.message || `Failed to commit file (HTTP ${ghRes.status})` }));
+          }
+
+          const data = await ghRes.json();
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({ success: true, commit: data.commit, content: data.content }));
+        } catch (err: any) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({ error: err.message || 'Invalid JSON request payload.' }));
+        }
+      });
+      return;
+    }
+
+    next();
+  };
+}
+
+export function githubApiPlugin(): Plugin {
+  return {
+    name: 'github-api-plugin',
+    configureServer(server) {
+      server.middlewares.use(createGithubApiMiddleware(currentDir));
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(createGithubApiMiddleware(currentDir));
+    }
+  };
+}

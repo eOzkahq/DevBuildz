@@ -4,9 +4,21 @@ const REPO_OWNER = 'Inkesk-Dozing';
 const REPO_NAME = 'DevBuildz';
 const DEFAULT_BRANCH = 'main';
 
-// Strict in-memory storage only — NEVER persisted to storage or printed to logs
+// Strict in-memory storage only — NEVER persisted to browser storage or printed to logs
 let inMemoryToken: string | null = null;
 let inMemoryUser: { login: string; avatar_url?: string } | null = null;
+
+interface BackendAuthSession {
+  authenticated: boolean;
+  configured: boolean;
+  username: string | null;
+  avatarUrl?: string;
+  owner?: string;
+  repo?: string;
+  branch?: string;
+}
+
+let backendSession: BackendAuthSession | null = null;
 
 // Base64 UTF-8 helpers (browser safe)
 export function utf8ToBase64(str: string): string {
@@ -15,6 +27,43 @@ export function utf8ToBase64(str: string): string {
 
 export function base64ToUtf8(str: string): string {
   return decodeURIComponent(escape(window.atob(str)));
+}
+
+/**
+ * Initializes authentication by checking the local secure backend server (.env.local).
+ * Never exposes the raw token to the browser, storage, or network responses.
+ */
+export async function initGitHubSession(): Promise<{ authenticated: boolean; username: string | null; avatarUrl?: string }> {
+  try {
+    const res = await fetch('./api/github/session').catch(() => fetch('/api/github/session'));
+    if (res.ok) {
+      const data = await res.json();
+      if (data.authenticated && data.username) {
+        backendSession = {
+          authenticated: true,
+          configured: true,
+          username: data.username,
+          avatarUrl: data.avatarUrl,
+          owner: data.owner || REPO_OWNER,
+          repo: data.repo || REPO_NAME,
+          branch: data.branch || DEFAULT_BRANCH
+        };
+        return {
+          authenticated: true,
+          username: data.username,
+          avatarUrl: data.avatarUrl
+        };
+      }
+    }
+  } catch {
+    // Backend API unreachable (e.g. static GitHub Pages hosting)
+  }
+
+  return {
+    authenticated: Boolean(inMemoryToken),
+    username: inMemoryUser?.login || null,
+    avatarUrl: inMemoryUser?.avatar_url
+  };
 }
 
 export async function verifyAndSetGitHubToken(token: string): Promise<{ login: string; avatar_url?: string }> {
@@ -60,14 +109,25 @@ export async function verifyAndSetGitHubToken(token: string): Promise<{ login: s
 export function clearGitHubSession(): void {
   inMemoryToken = null;
   inMemoryUser = null;
+  backendSession = null;
 }
 
-export function getGitHubSession(): { authenticated: boolean; token: string | null; username: string | null; avatarUrl?: string } {
+export function getGitHubSession(): { authenticated: boolean; token: string | null; username: string | null; avatarUrl?: string; isBackend?: boolean } {
+  if (backendSession?.authenticated) {
+    return {
+      authenticated: true,
+      token: null, // Keep token strictly on server
+      username: backendSession.username,
+      avatarUrl: backendSession.avatarUrl,
+      isBackend: true
+    };
+  }
   return {
     authenticated: Boolean(inMemoryToken),
     token: inMemoryToken,
     username: inMemoryUser?.login || null,
-    avatarUrl: inMemoryUser?.avatar_url
+    avatarUrl: inMemoryUser?.avatar_url,
+    isBackend: false
   };
 }
 
@@ -78,6 +138,25 @@ interface GitHubFileResponse {
 }
 
 export async function getFileFromRepo(path: string): Promise<GitHubFileResponse> {
+  // If backend session is active, route securely through the local backend connection
+  if (backendSession?.authenticated) {
+    try {
+      const res = await fetch(`./api/github/file?path=${encodeURIComponent(path)}`)
+        .catch(() => fetch(`/api/github/file?path=${encodeURIComponent(path)}`));
+      
+      if (res.ok) {
+        const data = await res.json();
+        return {
+          content: data.content,
+          sha: data.sha,
+          path: data.path
+        };
+      }
+    } catch {
+      // Fallback to direct client API call
+    }
+  }
+
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github.v3+json'
   };
@@ -103,8 +182,41 @@ export async function getFileFromRepo(path: string): Promise<GitHubFileResponse>
 }
 
 export async function putFileToRepo(path: string, content: string, commitMessage: string, sha?: string): Promise<void> {
+  // If backend session is active, commit securely through the local backend connection
+  if (backendSession?.authenticated) {
+    const res = await fetch('./api/github/file', {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        path,
+        content,
+        message: commitMessage,
+        sha
+      })
+    }).catch(() => fetch('/api/github/file', {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        path,
+        content,
+        message: commitMessage,
+        sha
+      })
+    }));
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.error || errorData.message || `Failed to commit ${path} (HTTP ${res.status}).`);
+    }
+    return;
+  }
+
   if (!inMemoryToken) {
-    throw new Error('GitHub token not connected in memory. Please connect your token to commit changes.');
+    throw new Error('GitHub token not connected. Please configure GITHUB_TOKEN in .env.local or connect with your Personal Access Token.');
   }
 
   const base64Content = utf8ToBase64(content);
@@ -134,8 +246,9 @@ export async function putFileToRepo(path: string, content: string, commitMessage
 }
 
 export async function persistNewProjectToGitHub(newProject: Project, allProjects: Project[]): Promise<void> {
-  if (!inMemoryToken) {
-    throw new Error('GitHub token not connected. Please connect with your Personal Access Token to persist new projects to the repository.');
+  const session = getGitHubSession();
+  if (!session.authenticated) {
+    throw new Error('GitHub token not connected. Please configure GITHUB_TOKEN in .env.local or connect your Personal Access Token.');
   }
 
   // 1. Commit new project's README.md
@@ -151,7 +264,7 @@ export async function persistNewProjectToGitHub(newProject: Project, allProjects
   try {
     const currentJsonFile = await getFileFromRepo('data/projects.json');
     projectsJsonSha = currentJsonFile.sha;
-  } catch (err) {
+  } catch {
     // If not found yet, no sha needed
   }
 
@@ -169,8 +282,9 @@ export async function persistNewProjectToGitHub(newProject: Project, allProjects
 }
 
 export async function persistProjectUpdateToGitHub(updatedProject: Project, allProjects: Project[]): Promise<void> {
-  if (!inMemoryToken) {
-    throw new Error('GitHub token not connected. Please connect with your Personal Access Token to persist project edits to the repository.');
+  const session = getGitHubSession();
+  if (!session.authenticated) {
+    throw new Error('GitHub token not connected. Please configure GITHUB_TOKEN in .env.local or connect your Personal Access Token.');
   }
 
   // 1. Fetch current README.md sha
@@ -179,7 +293,7 @@ export async function persistProjectUpdateToGitHub(updatedProject: Project, allP
   try {
     const currentReadme = await getFileFromRepo(readmePath);
     readmeSha = currentReadme.sha;
-  } catch (err) {
+  } catch {
     // Fresh file if none exists
   }
 
@@ -196,7 +310,7 @@ export async function persistProjectUpdateToGitHub(updatedProject: Project, allP
   try {
     const currentJsonFile = await getFileFromRepo('data/projects.json');
     projectsJsonSha = currentJsonFile.sha;
-  } catch (err) {
+  } catch {
     // Ignore
   }
 

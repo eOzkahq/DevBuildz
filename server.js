@@ -1,0 +1,263 @@
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const PORT = parseInt(process.env.PORT || '4173', 10);
+const HOST = '127.0.0.1';
+
+// Load .env.local configuration
+function loadEnvConfig() {
+  const envCandidates = [
+    path.join(__dirname, '.env.local'),
+    path.join(__dirname, 'dashboard', '.env.local'),
+    path.join(__dirname, '.env')
+  ];
+
+  const config = {};
+  for (const envPath of envCandidates) {
+    if (fs.existsSync(envPath)) {
+      try {
+        const content = fs.readFileSync(envPath, 'utf-8');
+        for (const line of content.split(/\r?\n/)) {
+          const trimmed = line.trim();
+          if (!trimmed || trimmed.startsWith('#')) continue;
+          const eqIdx = trimmed.indexOf('=');
+          if (eqIdx !== -1) {
+            const key = trimmed.slice(0, eqIdx).trim();
+            let val = trimmed.slice(eqIdx + 1).trim();
+            if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+              val = val.slice(1, -1);
+            }
+            if (key && !(key in config)) {
+              config[key] = val;
+            }
+          }
+        }
+      } catch {
+        // Ignore read errors
+      }
+    }
+  }
+
+  const token = config['GITHUB_TOKEN'] || process.env.GITHUB_TOKEN || '';
+  let owner = config['GITHUB_OWNER'] || process.env.GITHUB_OWNER || 'Inkesk-Dozing';
+  if (owner.toLowerCase() === 'inksk-dozing') {
+    owner = 'Inkesk-Dozing';
+  }
+  const repo = config['GITHUB_REPO'] || process.env.GITHUB_REPO || 'DevBuildz';
+
+  return { token, owner, repo };
+}
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.ttf': 'font/ttf'
+};
+
+const server = http.createServer(async (req, res) => {
+  const rawUrl = req.url || '/';
+  const parsedUrl = new URL(rawUrl, `http://${req.headers.host || 'localhost'}`);
+  let pathname = decodeURIComponent(parsedUrl.pathname);
+
+  // Strip optional repo base prefix
+  if (pathname.startsWith('/DevBuildz')) {
+    pathname = pathname.slice('/DevBuildz'.length) || '/';
+  }
+
+  // 1. Backend GitHub API endpoints
+  if (pathname === '/api/github/session') {
+    const { token, owner, repo } = loadEnvConfig();
+    if (!token) {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({
+        authenticated: false,
+        configured: false,
+        owner,
+        repo,
+        message: 'GITHUB_TOKEN is not configured in .env.local'
+      }));
+    }
+
+    try {
+      const ghRes = await fetch('https://api.github.com/user', {
+        headers: {
+          Accept: 'application/vnd.github.v3+json',
+          Authorization: `Bearer ${token}`,
+          'User-Agent': 'DevBuildz-Dashboard'
+        }
+      });
+
+      if (!ghRes.ok) {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({
+          authenticated: false,
+          configured: true,
+          owner,
+          repo,
+          error: `GitHub token verification failed (HTTP ${ghRes.status}).`
+        }));
+      }
+
+      const user = await ghRes.json();
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      // Strict: GITHUB_TOKEN is NEVER exposed in response
+      return res.end(JSON.stringify({
+        authenticated: true,
+        configured: true,
+        username: user.login,
+        avatarUrl: user.avatar_url,
+        owner,
+        repo,
+        branch: 'main'
+      }));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ error: err.message || 'Server error' }));
+    }
+  }
+
+  if (pathname === '/api/github/file') {
+    const { token, owner, repo } = loadEnvConfig();
+    if (!token) {
+      res.writeHead(401, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ error: 'No GitHub token configured in .env.local on server.' }));
+    }
+
+    if (req.method === 'GET') {
+      const filePath = parsedUrl.searchParams.get('path');
+      if (!filePath) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: 'Missing path parameter.' }));
+      }
+
+      try {
+        const ghRes = await fetch(
+          `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}?ref=main`,
+          {
+            headers: {
+              Accept: 'application/vnd.github.v3+json',
+              Authorization: `Bearer ${token}`,
+              'User-Agent': 'DevBuildz-Dashboard'
+            }
+          }
+        );
+
+        if (!ghRes.ok) {
+          const errData = await ghRes.json().catch(() => ({}));
+          res.writeHead(ghRes.status, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({ error: errData.message || `Failed to fetch file (HTTP ${ghRes.status})` }));
+        }
+
+        const data = await ghRes.json();
+        const content = data.content ? Buffer.from(data.content.replace(/\n/g, ''), 'base64').toString('utf-8') : '';
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ content, sha: data.sha, path: data.path }));
+      } catch (err) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ error: err.message || 'Server error' }));
+      }
+    }
+
+    if (req.method === 'PUT') {
+      let body = '';
+      req.on('data', chunk => { body += chunk; });
+      req.on('end', async () => {
+        try {
+          const payload = JSON.parse(body);
+          const { path: filePath, content, message, sha } = payload;
+          if (!filePath || content === undefined || !message) {
+            res.writeHead(400, { 'Content-Type': 'application/json' });
+            return res.end(JSON.stringify({ error: 'Missing path, content, or message in request body.' }));
+          }
+
+          const base64Content = Buffer.from(content, 'utf-8').toString('base64');
+          const ghPayload = {
+            message,
+            content: base64Content,
+            branch: 'main'
+          };
+          if (sha) ghPayload.sha = sha;
+
+          const ghRes = await fetch(
+            `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`,
+            {
+              method: 'PUT',
+              headers: {
+                Accept: 'application/vnd.github.v3+json',
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+                'User-Agent': 'DevBuildz-Dashboard'
+              },
+              body: JSON.stringify(ghPayload)
+            }
+          );
+
+          if (!ghRes.ok) {
+            const errData = await ghRes.json().catch(() => ({}));
+            res.writeHead(ghRes.status, { 'Content-Type': 'application/json' });
+            return res.end(JSON.stringify({ error: errData.message || `Failed to commit file (HTTP ${ghRes.status})` }));
+          }
+
+          const data = await ghRes.json();
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({ success: true, commit: data.commit, content: data.content }));
+        } catch (err) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({ error: err.message || 'Invalid JSON request payload.' }));
+        }
+      });
+      return;
+    }
+  }
+
+  // 2. Static file serving
+  let relativePath = pathname === '/' ? 'index.html' : pathname.replace(/^\//, '');
+  let filePath = path.join(__dirname, relativePath);
+
+  // Security: prevent directory traversal
+  if (!filePath.startsWith(__dirname)) {
+    res.writeHead(403, { 'Content-Type': 'text/plain' });
+    return res.end('Forbidden');
+  }
+
+  if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
+    const ext = path.extname(filePath).toLowerCase();
+    const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+    res.writeHead(200, { 'Content-Type': contentType });
+    return fs.createReadStream(filePath).pipe(res);
+  }
+
+  // Fallback to index.html for SPA client-side routes
+  const indexPath = path.join(__dirname, 'index.html');
+  if (fs.existsSync(indexPath)) {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    return fs.createReadStream(indexPath).pipe(res);
+  }
+
+  res.writeHead(404, { 'Content-Type': 'text/plain' });
+  res.end('Not Found');
+});
+
+server.listen(PORT, HOST, () => {
+  console.log(`DevBuildz Dashboard & Secure Backend running at http://${HOST}:${PORT}/`);
+  const { token, owner, repo } = loadEnvConfig();
+  if (token) {
+    console.log(`[Auth] GITHUB_TOKEN configured from .env.local (Target: ${owner}/${repo})`);
+  } else {
+    console.log(`[Auth] GITHUB_TOKEN not configured yet in .env.local (Paste token into .env.local to activate)`);
+  }
+});

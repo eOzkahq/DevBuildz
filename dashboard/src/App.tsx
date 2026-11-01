@@ -8,7 +8,7 @@ import {
   createProject,
   updateProject
 } from './services/projectService';
-import { clearGitHubSession } from './services/github';
+import { clearGitHubSession, initGitHubSession } from './services/github';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { StatsBar } from './components/StatsBar';
@@ -63,6 +63,26 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     fetchProjects();
+
+    // Check secure backend environment authentication (.env.local)
+    const checkAuth = async () => {
+      try {
+        const session = await initGitHubSession();
+        if (session.authenticated && session.username) {
+          setAuth({
+            token: null, // Never expose token in React state or frontend code
+            username: session.username,
+            avatarUrl: session.avatarUrl,
+            authenticated: true,
+            repo: 'Inkesk-Dozing/DevBuildz',
+            branch: 'main'
+          });
+        }
+      } catch {
+        // Fallback silently if backend not present (e.g. static GitHub Pages)
+      }
+    };
+    checkAuth();
   }, []);
 
   // Hash route support for deep linking (#project=6, #create)
