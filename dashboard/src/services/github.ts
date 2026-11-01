@@ -20,6 +20,7 @@ interface BackendAuthSession {
 
 const BACKEND_STORAGE_KEY = 'devbuildz_backend_url';
 export const DEFAULT_BACKEND_URL = 'http://127.0.0.1:4173';
+let cachedHostedBackendUrl: string | null = null;
 
 export function isGitHubPages(): boolean {
   if (typeof window === 'undefined') return false;
@@ -27,11 +28,29 @@ export function isGitHubPages(): boolean {
   return host.endsWith('github.io');
 }
 
+export async function fetchHostedBackendUrl(): Promise<string | null> {
+  if (cachedHostedBackendUrl) return cachedHostedBackendUrl;
+  try {
+    const res = await fetch('./data/backend.json?t=' + Date.now()).catch(() => fetch('/data/backend.json?t=' + Date.now()));
+    if (res && res.ok) {
+      const data = await res.json();
+      if (data.url && typeof data.url === 'string') {
+        const clean = data.url.trim().replace(/\/+$/, '');
+        if (clean && !clean.includes('localhost') && !clean.includes('127.0.0.1')) {
+          cachedHostedBackendUrl = clean;
+          return clean;
+        }
+      }
+    }
+  } catch {}
+  return null;
+}
+
 export function getStoredBackendUrl(): string {
   try {
-    return localStorage.getItem(BACKEND_STORAGE_KEY) || DEFAULT_BACKEND_URL;
+    return localStorage.getItem(BACKEND_STORAGE_KEY) || cachedHostedBackendUrl || DEFAULT_BACKEND_URL;
   } catch {
-    return DEFAULT_BACKEND_URL;
+    return cachedHostedBackendUrl || DEFAULT_BACKEND_URL;
   }
 }
 
@@ -51,8 +70,8 @@ export function getBackendBaseUrl(): string {
     // When served locally by server.js or vite dev server, relative URLs route to the current origin
     return '';
   }
-  // When running on GitHub Pages, route through the configured secure backend
-  return getStoredBackendUrl();
+  // When running on GitHub Pages, route through the configured hosted backend
+  return cachedHostedBackendUrl || getStoredBackendUrl();
 }
 
 let backendSession: BackendAuthSession | null = null;
@@ -67,7 +86,7 @@ export function base64ToUtf8(str: string): string {
 }
 
 /**
- * Initializes authentication by checking the secure backend server (.env.local).
+ * Initializes authentication by checking the secure backend server.
  * Never exposes the raw token to the browser, storage, or network responses.
  */
 export async function initGitHubSession(customUrl?: string): Promise<{
@@ -89,13 +108,16 @@ export async function initGitHubSession(customUrl?: string): Promise<{
   const candidateUrls: string[] = [];
 
   if (onPages) {
-    const stored = getStoredBackendUrl();
-    candidateUrls.push(stored);
-    if (!stored.includes('localhost') && !stored.includes('127.0.0.1')) {
-      candidateUrls.push('http://127.0.0.1:4173');
+    // 1. Try hosted shared backend URL first if configured in data/backend.json
+    const hosted = await fetchHostedBackendUrl();
+    if (hosted) {
+      candidateUrls.push(hosted);
     }
-    if (!candidateUrls.includes('http://localhost:4173')) {
-      candidateUrls.push('http://localhost:4173');
+
+    // 2. Try user-configured custom/stored URL
+    const stored = getStoredBackendUrl();
+    if (stored && !candidateUrls.includes(stored)) {
+      candidateUrls.push(stored);
     }
   } else {
     // Local execution: use relative endpoint

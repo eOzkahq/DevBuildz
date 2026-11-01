@@ -1,0 +1,7 @@
+{
+  "url": "",
+  "owner": "Inkesk-Dozing",
+  "repo": "DevBuildz",
+  "branch": "main",
+  "description": "Hosted backend URL for shared authentication (e.g. Vercel, Render, or Railway)"
+}
