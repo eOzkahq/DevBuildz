@@ -22,7 +22,7 @@ import {
   updateEcosystem,
   deleteEcosystem
 } from './services/projectService';
-import { clearGitHubSession, initGitHubSession } from './services/github';
+import { initGitHubSession } from './services/github';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { StatsBar } from './components/StatsBar';
@@ -87,28 +87,45 @@ export const App: React.FC = () => {
     }
   };
 
+  // Refresh & verify secure backend connection (.env.local)
+  const handleRefreshAuth = async (customBackendUrl?: string) => {
+    try {
+      const session = await initGitHubSession(customBackendUrl);
+      if (session.authenticated && session.username) {
+        setAuth({
+          token: null, // Never expose token in React state or frontend code
+          username: session.username,
+          avatarUrl: session.avatarUrl,
+          authenticated: true,
+          configured: true,
+          repo: 'Inkesk-Dozing/DevBuildz',
+          branch: 'main',
+          isBackend: session.isBackend,
+          backendUrl: session.backendUrl,
+          envExists: session.envExists
+        });
+      } else {
+        setAuth({
+          token: null,
+          username: null,
+          authenticated: false,
+          configured: session.configured ?? false,
+          repo: 'Inkesk-Dozing/DevBuildz',
+          branch: 'main',
+          isBackend: session.isBackend,
+          backendUrl: session.backendUrl,
+          envExists: session.envExists,
+          setupInstruction: session.setupInstruction
+        });
+      }
+    } catch (err) {
+      console.warn('Backend connection attempt failed:', err);
+    }
+  };
+
   useEffect(() => {
     fetchAllData();
-
-    // Check secure backend environment authentication (.env.local)
-    const checkAuth = async () => {
-      try {
-        const session = await initGitHubSession();
-        if (session.authenticated && session.username) {
-          setAuth({
-            token: null, // Never expose token in React state or frontend code
-            username: session.username,
-            avatarUrl: session.avatarUrl,
-            authenticated: true,
-            repo: 'Inkesk-Dozing/DevBuildz',
-            branch: 'main'
-          });
-        }
-      } catch {
-        // Fallback silently if backend not present (e.g. static GitHub Pages)
-      }
-    };
-    checkAuth();
+    handleRefreshAuth();
   }, []);
 
   // Hash route support for deep linking (#project=6, #create, #ecosystems)
@@ -209,17 +226,6 @@ export const App: React.FC = () => {
     fetchAllData(true);
   };
 
-  const handleDisconnect = () => {
-    clearGitHubSession();
-    setAuth({
-      token: null,
-      username: null,
-      authenticated: false,
-      repo: 'Inkesk-Dozing/DevBuildz',
-      branch: 'main'
-    });
-  };
-
   return (
     <div className="app-container">
       {/* Sidebar */}
@@ -233,7 +239,6 @@ export const App: React.FC = () => {
         onOpenEcosystemModal={() => setIsEcosystemOpen(true)}
         auth={auth}
         onOpenConnectModal={() => setIsConnectOpen(true)}
-        onDisconnectGitHub={handleDisconnect}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
       />
@@ -354,10 +359,12 @@ export const App: React.FC = () => {
         onDeleteEcosystem={handleDeleteEcosystem}
       />
 
-      {/* GitHub Authentication Modal */}
+      {/* GitHub Authentication / Connection Modal */}
       <GitHubConnectModal
         isOpen={isConnectOpen}
         onClose={() => setIsConnectOpen(false)}
+        auth={auth}
+        onRefreshAuth={handleRefreshAuth}
         onSuccess={handleConnectSuccess}
       />
     </div>

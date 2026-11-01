@@ -18,6 +18,43 @@ interface BackendAuthSession {
   branch?: string;
 }
 
+const BACKEND_STORAGE_KEY = 'devbuildz_backend_url';
+export const DEFAULT_BACKEND_URL = 'http://127.0.0.1:4173';
+
+export function isGitHubPages(): boolean {
+  if (typeof window === 'undefined') return false;
+  const host = window.location.hostname.toLowerCase();
+  return host.endsWith('github.io');
+}
+
+export function getStoredBackendUrl(): string {
+  try {
+    return localStorage.getItem(BACKEND_STORAGE_KEY) || DEFAULT_BACKEND_URL;
+  } catch {
+    return DEFAULT_BACKEND_URL;
+  }
+}
+
+export function setStoredBackendUrl(url: string): void {
+  try {
+    const clean = url.trim().replace(/\/+$/, '');
+    if (clean) {
+      localStorage.setItem(BACKEND_STORAGE_KEY, clean);
+    } else {
+      localStorage.removeItem(BACKEND_STORAGE_KEY);
+    }
+  } catch {}
+}
+
+export function getBackendBaseUrl(): string {
+  if (!isGitHubPages()) {
+    // When served locally by server.js or vite dev server, relative URLs route to the current origin
+    return '';
+  }
+  // When running on GitHub Pages, route through the configured secure backend
+  return getStoredBackendUrl();
+}
+
 let backendSession: BackendAuthSession | null = null;
 
 // Base64 UTF-8 helpers (browser safe)
@@ -30,39 +67,113 @@ export function base64ToUtf8(str: string): string {
 }
 
 /**
- * Initializes authentication by checking the local secure backend server (.env.local).
+ * Initializes authentication by checking the secure backend server (.env.local).
  * Never exposes the raw token to the browser, storage, or network responses.
  */
-export async function initGitHubSession(): Promise<{ authenticated: boolean; username: string | null; avatarUrl?: string }> {
-  try {
-    const res = await fetch('./api/github/session').catch(() => fetch('/api/github/session'));
-    if (res.ok) {
-      const data = await res.json();
-      if (data.authenticated && data.username) {
-        backendSession = {
-          authenticated: true,
-          configured: true,
-          username: data.username,
-          avatarUrl: data.avatarUrl,
-          owner: data.owner || REPO_OWNER,
-          repo: data.repo || REPO_NAME,
-          branch: data.branch || DEFAULT_BRANCH
-        };
-        return {
-          authenticated: true,
-          username: data.username,
-          avatarUrl: data.avatarUrl
-        };
-      }
+export async function initGitHubSession(customUrl?: string): Promise<{
+  authenticated: boolean;
+  configured: boolean;
+  envExists: boolean;
+  username: string | null;
+  avatarUrl?: string;
+  isBackend: boolean;
+  backendUrl?: string;
+  setupInstruction?: string;
+  error?: string;
+}> {
+  if (customUrl) {
+    setStoredBackendUrl(customUrl);
+  }
+
+  const onPages = isGitHubPages();
+  const candidateUrls: string[] = [];
+
+  if (onPages) {
+    const stored = getStoredBackendUrl();
+    candidateUrls.push(stored);
+    if (!stored.includes('localhost') && !stored.includes('127.0.0.1')) {
+      candidateUrls.push('http://127.0.0.1:4173');
     }
-  } catch {
-    // Backend API unreachable (e.g. static GitHub Pages hosting)
+    if (!candidateUrls.includes('http://localhost:4173')) {
+      candidateUrls.push('http://localhost:4173');
+    }
+  } else {
+    // Local execution: use relative endpoint
+    candidateUrls.push('');
+  }
+
+  for (const baseUrl of candidateUrls) {
+    try {
+      const endpoint = baseUrl ? `${baseUrl}/api/github/session` : './api/github/session';
+      const res = await fetch(endpoint, {
+        headers: { Accept: 'application/json' },
+        cache: 'no-store'
+      }).catch(() => null);
+
+      if (res && res.ok) {
+        const data = await res.json();
+        if (data.authenticated && data.username) {
+          backendSession = {
+            authenticated: true,
+            configured: true,
+            username: data.username,
+            avatarUrl: data.avatarUrl,
+            owner: data.owner || REPO_OWNER,
+            repo: data.repo || REPO_NAME,
+            branch: data.branch || DEFAULT_BRANCH
+          };
+          if (onPages && baseUrl) {
+            setStoredBackendUrl(baseUrl);
+          }
+          return {
+            authenticated: true,
+            configured: true,
+            envExists: data.envExists ?? true,
+            username: data.username,
+            avatarUrl: data.avatarUrl,
+            isBackend: true,
+            backendUrl: baseUrl || window.location.origin
+          };
+        } else if (data.configured === false) {
+          return {
+            authenticated: false,
+            configured: false,
+            envExists: data.envExists ?? false,
+            username: null,
+            isBackend: true,
+            backendUrl: baseUrl || window.location.origin,
+            setupInstruction: data.setupInstruction,
+            error: data.message || 'GITHUB_TOKEN is missing in .env.local'
+          };
+        }
+      }
+    } catch {
+      // Continue to next candidate URL
+    }
+  }
+
+  // If inMemoryToken was set directly in current session
+  if (inMemoryToken && inMemoryUser) {
+    return {
+      authenticated: true,
+      configured: true,
+      envExists: true,
+      username: inMemoryUser.login,
+      avatarUrl: inMemoryUser.avatar_url,
+      isBackend: false
+    };
   }
 
   return {
-    authenticated: Boolean(inMemoryToken),
-    username: inMemoryUser?.login || null,
-    avatarUrl: inMemoryUser?.avatar_url
+    authenticated: false,
+    configured: false,
+    envExists: false,
+    username: null,
+    isBackend: false,
+    backendUrl: onPages ? getStoredBackendUrl() : undefined,
+    error: onPages
+      ? 'Running on GitHub Pages. Secure backend is not connected yet.'
+      : 'Secure backend session not reachable.'
   };
 }
 
@@ -138,13 +249,16 @@ interface GitHubFileResponse {
 }
 
 export async function getFileFromRepo(path: string): Promise<GitHubFileResponse> {
-  // If backend session is active, route securely through the local backend connection
+  const baseUrl = getBackendBaseUrl();
+  // If backend session is active, route securely through the backend connection
   if (backendSession?.authenticated) {
     try {
-      const res = await fetch(`./api/github/file?path=${encodeURIComponent(path)}`)
-        .catch(() => fetch(`/api/github/file?path=${encodeURIComponent(path)}`));
+      const endpoint = baseUrl
+        ? `${baseUrl}/api/github/file?path=${encodeURIComponent(path)}`
+        : `./api/github/file?path=${encodeURIComponent(path)}`;
+      const res = await fetch(endpoint, { cache: 'no-store' }).catch(() => null);
       
-      if (res.ok) {
+      if (res && res.ok) {
         const data = await res.json();
         return {
           content: data.content,
@@ -182,9 +296,11 @@ export async function getFileFromRepo(path: string): Promise<GitHubFileResponse>
 }
 
 export async function putFileToRepo(path: string, content: string, commitMessage: string, sha?: string): Promise<void> {
-  // If backend session is active, commit securely through the local backend connection
+  const baseUrl = getBackendBaseUrl();
+  // If backend session is active, commit securely through the backend connection
   if (backendSession?.authenticated) {
-    const res = await fetch('./api/github/file', {
+    const endpoint = baseUrl ? `${baseUrl}/api/github/file` : './api/github/file';
+    const res = await fetch(endpoint, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json'
@@ -195,18 +311,7 @@ export async function putFileToRepo(path: string, content: string, commitMessage
         message: commitMessage,
         sha
       })
-    }).catch(() => fetch('/api/github/file', {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        path,
-        content,
-        message: commitMessage,
-        sha
-      })
-    }));
+    });
 
     if (!res.ok) {
       const errorData = await res.json().catch(() => ({}));
@@ -216,7 +321,7 @@ export async function putFileToRepo(path: string, content: string, commitMessage
   }
 
   if (!inMemoryToken) {
-    throw new Error('GitHub token not connected. Please configure GITHUB_TOKEN in .env.local or connect with your Personal Access Token.');
+    throw new Error('GitHub token not connected. Please ensure secure backend is running or connect with your Personal Access Token.');
   }
 
   const base64Content = utf8ToBase64(content);

@@ -11,15 +11,20 @@ const HOST = '127.0.0.1';
 
 // Load .env.local configuration
 function loadEnvConfig() {
+  const rootEnv = path.join(__dirname, '.env.local');
   const envCandidates = [
-    path.join(__dirname, '.env.local'),
+    rootEnv,
     path.join(__dirname, 'dashboard', '.env.local'),
     path.join(__dirname, '.env')
   ];
 
+  let envExists = false;
+  let activeEnvPath = null;
   const config = {};
   for (const envPath of envCandidates) {
     if (fs.existsSync(envPath)) {
+      envExists = true;
+      if (!activeEnvPath) activeEnvPath = envPath;
       try {
         const content = fs.readFileSync(envPath, 'utf-8');
         for (const line of content.split(/\r?\n/)) {
@@ -50,7 +55,7 @@ function loadEnvConfig() {
   }
   const repo = config['GITHUB_REPO'] || process.env.GITHUB_REPO || 'DevBuildz';
 
-  return { token, owner, repo };
+  return { token, owner, repo, envExists, activeEnvPath };
 }
 
 const MIME_TYPES = {
@@ -69,6 +74,20 @@ const MIME_TYPES = {
 };
 
 const server = http.createServer(async (req, res) => {
+  // CORS & Private Network Access support (allows GitHub Pages & cross-origin secure connections)
+  const origin = req.headers.origin || '*';
+  res.setHeader('Access-Control-Allow-Origin', origin);
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-backend-url, Cache-Control, Pragma');
+  res.setHeader('Access-Control-Allow-Credentials', 'true');
+  res.setHeader('Access-Control-Allow-Private-Network', 'true');
+  res.setHeader('Access-Control-Max-Age', '86400');
+
+  if (req.method === 'OPTIONS') {
+    res.writeHead(204);
+    return res.end();
+  }
+
   const rawUrl = req.url || '/';
   const parsedUrl = new URL(rawUrl, `http://${req.headers.host || 'localhost'}`);
   let pathname = decodeURIComponent(parsedUrl.pathname);
@@ -85,15 +104,17 @@ const server = http.createServer(async (req, res) => {
     res.setHeader('Expires', '0');
 
     if (pathname === '/api/github/session') {
-      const { token, owner, repo } = loadEnvConfig();
+      const { token, owner, repo, envExists, activeEnvPath } = loadEnvConfig();
       if (!token) {
         res.writeHead(200, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({
           authenticated: false,
           configured: false,
+          envExists,
           owner,
           repo,
-          message: 'GITHUB_TOKEN is not configured in .env.local'
+          setupInstruction: "Create .env.local in repository root with:\nGITHUB_TOKEN=your_personal_access_token\nGITHUB_OWNER=Inkesk-Dozing\nGITHUB_REPO=DevBuildz",
+          message: envExists ? 'GITHUB_TOKEN is empty in .env.local' : '.env.local was not found in project root'
         }));
       }
 
@@ -111,23 +132,26 @@ const server = http.createServer(async (req, res) => {
           return res.end(JSON.stringify({
             authenticated: false,
             configured: true,
+            envExists: true,
             owner,
             repo,
-            error: `GitHub token verification failed (HTTP ${ghRes.status}).`
+            error: `GitHub token verification failed (HTTP ${ghRes.status}). Please check token permissions in .env.local.`
           }));
         }
 
         const user = await ghRes.json();
         res.writeHead(200, { 'Content-Type': 'application/json' });
-        // Secure: GITHUB_TOKEN is NEVER exposed in response
+        // Secure: GITHUB_TOKEN is NEVER exposed in response or client storage
         return res.end(JSON.stringify({
           authenticated: true,
           configured: true,
+          envExists: true,
           username: user.login,
           avatarUrl: user.avatar_url,
           owner,
           repo,
-          branch: 'main'
+          branch: 'main',
+          backendHost: req.headers.host || '127.0.0.1:4173'
         }));
       } catch (err) {
         res.writeHead(500, { 'Content-Type': 'application/json' });
@@ -195,7 +219,32 @@ const server = http.createServer(async (req, res) => {
               content: base64Content,
               branch: 'main'
             };
-            if (sha) ghPayload.sha = sha;
+
+            // Auto-detect existing file SHA if updating an existing file and sha was not supplied
+            if (sha) {
+              ghPayload.sha = sha;
+            } else {
+              try {
+                const existingFileRes = await fetch(
+                  `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}?ref=main`,
+                  {
+                    headers: {
+                      Accept: 'application/vnd.github.v3+json',
+                      Authorization: `Bearer ${token}`,
+                      'User-Agent': 'DevBuildz-Dashboard'
+                    }
+                  }
+                );
+                if (existingFileRes.ok) {
+                  const existingData = await existingFileRes.json();
+                  if (existingData.sha) {
+                    ghPayload.sha = existingData.sha;
+                  }
+                }
+              } catch {
+                // If file does not exist yet, it's a new file creation
+              }
+            }
 
             const ghRes = await fetch(
               `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`,

@@ -9,6 +9,8 @@ export interface EnvConfig {
   token: string;
   owner: string;
   repo: string;
+  envExists: boolean;
+  activeEnvPath?: string;
 }
 
 export function loadEnvConfig(baseDir: string = currentDir): EnvConfig {
@@ -20,10 +22,14 @@ export function loadEnvConfig(baseDir: string = currentDir): EnvConfig {
     path.join(baseDir, '.env')
   ];
 
+  let envExists = false;
+  let activeEnvPath: string | undefined = undefined;
   const config: Record<string, string> = {};
 
   for (const envPath of envCandidates) {
     if (fs.existsSync(envPath)) {
+      envExists = true;
+      if (!activeEnvPath) activeEnvPath = envPath;
       try {
         const content = fs.readFileSync(envPath, 'utf-8');
         for (const line of content.split(/\r?\n/)) {
@@ -54,11 +60,25 @@ export function loadEnvConfig(baseDir: string = currentDir): EnvConfig {
   }
   const repo = config['GITHUB_REPO'] || process.env.GITHUB_REPO || 'DevBuildz';
 
-  return { token, owner, repo };
+  return { token, owner, repo, envExists, activeEnvPath };
 }
 
 export function createGithubApiMiddleware(baseDir: string = currentDir) {
   return async (req: any, res: any, next: any) => {
+    // CORS & Private Network Access support for cross-origin or GitHub Pages connections
+    const origin = req.headers?.origin || '*';
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-backend-url, Cache-Control, Pragma');
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+    res.setHeader('Access-Control-Allow-Private-Network', 'true');
+    res.setHeader('Access-Control-Max-Age', '86400');
+
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204);
+      return res.end();
+    }
+
     const rawUrl = req.url || '';
     if (!rawUrl.includes('/api/github/')) {
       return next();
@@ -75,15 +95,17 @@ export function createGithubApiMiddleware(baseDir: string = currentDir) {
 
     // 1. GET /api/github/session
     if (req.method === 'GET' && pathname.endsWith('/api/github/session')) {
-      const { token, owner, repo } = loadEnvConfig(baseDir);
+      const { token, owner, repo, envExists } = loadEnvConfig(baseDir);
       if (!token) {
         res.writeHead(200, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({
           authenticated: false,
           configured: false,
+          envExists,
           owner,
           repo,
-          message: 'GITHUB_TOKEN is not configured in .env.local'
+          setupInstruction: "Create .env.local in repository root with:\nGITHUB_TOKEN=your_personal_access_token\nGITHUB_OWNER=Inkesk-Dozing\nGITHUB_REPO=DevBuildz",
+          message: envExists ? 'GITHUB_TOKEN is empty in .env.local' : '.env.local was not found in project root'
         }));
       }
 
@@ -101,6 +123,7 @@ export function createGithubApiMiddleware(baseDir: string = currentDir) {
           return res.end(JSON.stringify({
             authenticated: false,
             configured: true,
+            envExists: true,
             owner,
             repo,
             error: `GitHub token verification failed (HTTP ${ghRes.status}).`
@@ -113,11 +136,13 @@ export function createGithubApiMiddleware(baseDir: string = currentDir) {
         return res.end(JSON.stringify({
           authenticated: true,
           configured: true,
+          envExists: true,
           username: user.login,
           avatarUrl: user.avatar_url,
           owner,
           repo,
-          branch: 'main'
+          branch: 'main',
+          backendHost: req.headers?.host || 'localhost:5173'
         }));
       } catch (err: any) {
         res.writeHead(500, { 'Content-Type': 'application/json' });
@@ -192,7 +217,31 @@ export function createGithubApiMiddleware(baseDir: string = currentDir) {
             content: base64Content,
             branch: 'main'
           };
-          if (sha) ghPayload.sha = sha;
+
+          if (sha) {
+            ghPayload.sha = sha;
+          } else {
+            try {
+              const existingFileRes = await fetch(
+                `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}?ref=main`,
+                {
+                  headers: {
+                    Accept: 'application/vnd.github.v3+json',
+                    Authorization: `Bearer ${token}`,
+                    'User-Agent': 'DevBuildz-Dashboard'
+                  }
+                }
+              );
+              if (existingFileRes.ok) {
+                const existingData = await existingFileRes.json();
+                if (existingData.sha) {
+                  ghPayload.sha = existingData.sha;
+                }
+              }
+            } catch {
+              // New file creation
+            }
+          }
 
           // Commit to GitHub repository
           const ghRes = await fetch(

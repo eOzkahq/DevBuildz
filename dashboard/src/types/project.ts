@@ -59,9 +59,14 @@ export interface GitHubAuth {
   token: string | null;
   username: string | null;
   authenticated: boolean;
+  configured?: boolean;
   avatarUrl?: string;
   repo: string;
   branch: string;
+  isBackend?: boolean;
+  backendUrl?: string;
+  envExists?: boolean;
+  setupInstruction?: string;
 }
 
 export interface CreateProjectPayload {
