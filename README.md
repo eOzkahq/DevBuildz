@@ -6,7 +6,7 @@ This repository collects ideas from a chat discussion and a handwritten page. Ea
 
 ## How to use this repository
 
-- Explore projects visually using the [**DevBuildz Dashboard**](dashboard/README.md) (hosted on [GitHub Pages](https://inkesk-dozing.github.io/DevBuildz/)).
+- Explore projects visually using the [**DevBuildz Visual Dashboard**](https://inkesk-dozing.github.io/DevBuildz/) (or inspect the [dashboard source & guide](dashboard/README.md)).
 - Open a project folder to read its individual description.
 - Entries marked **Needs clarification** are transcription placeholders, not finalized specifications.
 - Entries marked **Derived extension** or **Possible consolidation** preserve related suggestions from the discussion; they may not be distinct original ideas.

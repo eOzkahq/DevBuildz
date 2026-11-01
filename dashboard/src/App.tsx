@@ -65,6 +65,21 @@ export const App: React.FC = () => {
     fetchProjects();
   }, []);
 
+  // Hash route support for deep linking (#project=6, #create)
+  useEffect(() => {
+    if (projects.length > 0) {
+      const hash = window.location.hash;
+      const projMatch = hash.match(/#project=(\d+)/);
+      if (projMatch) {
+        const num = parseInt(projMatch[1]);
+        const found = projects.find((p) => p.number === num);
+        if (found) setSelectedProject(found);
+      } else if (hash === '#create') {
+        setIsCreateOpen(true);
+      }
+    }
+  }, [projects]);
+
   // Derived statistics
   const categories = useMemo(() => calculateCategories(projects), [projects]);
   const tags = useMemo(() => calculateTags(projects), [projects]);
