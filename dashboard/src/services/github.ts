@@ -8,6 +8,8 @@ const STORAGE_KEY = 'devbuildz_gh_token';
 // In-memory authentication state
 let activeToken: string | null = null;
 let activeUser: { login: string; avatar_url?: string } | null = null;
+let activeBackendBaseUrl: string = '';
+let isBackendConnected: boolean = false;
 
 // Base64 UTF-8 helpers (browser safe)
 export function utf8ToBase64(str: string): string {
@@ -19,13 +21,14 @@ export function base64ToUtf8(str: string): string {
 }
 
 /**
- * Initializes authentication by checking localStorage first, then local backend if present.
+ * Initializes authentication by checking localStorage first, then Netlify/local serverless backends.
  */
 export async function initGitHubSession(): Promise<{
   authenticated: boolean;
   username: string | null;
   avatarUrl?: string;
   token?: string | null;
+  shared?: boolean;
 }> {
   // 1. Check browser localStorage for saved token
   try {
@@ -47,7 +50,8 @@ export async function initGitHubSession(): Promise<{
           authenticated: true,
           username: userData.login,
           avatarUrl: userData.avatar_url,
-          token: cleanToken
+          token: cleanToken,
+          shared: false
         };
       } else {
         // Token was revoked or invalid, remove stale entry
@@ -58,27 +62,43 @@ export async function initGitHubSession(): Promise<{
     // LocalStorage or network error
   }
 
-  // 2. Check local dev backend (.env.local) if running locally
-  try {
-    const res = await fetch('./api/github/session').catch(() => fetch('/api/github/session'));
-    if (res && res.ok) {
-      const data = await res.json();
-      if (data.authenticated && data.username) {
-        activeUser = { login: data.username, avatar_url: data.avatarUrl };
-        return {
-          authenticated: true,
-          username: data.username,
-          avatarUrl: data.avatarUrl,
-          token: null
-        };
+  // 2. Check Netlify and local serverless backend endpoints
+  const backendCandidates = [
+    '', // Relative (/api/github/session on devbuildz.netlify.app or local server)
+    'https://devbuildz.netlify.app' // Fallback for GitHub Pages or external access
+  ];
+
+  for (const candidate of backendCandidates) {
+    try {
+      const endpoint = candidate ? `${candidate}/api/github/session` : './api/github/session';
+      const res = await fetch(endpoint, {
+        headers: { Accept: 'application/json' },
+        cache: 'no-store'
+      }).catch(() => (candidate ? null : fetch('/api/github/session', { cache: 'no-store' })));
+
+      if (res && res.ok) {
+        const data = await res.json();
+        if (data.authenticated && data.username) {
+          activeUser = { login: data.username, avatar_url: data.avatarUrl };
+          activeBackendBaseUrl = candidate;
+          isBackendConnected = true;
+          return {
+            authenticated: true,
+            username: data.username,
+            avatarUrl: data.avatarUrl,
+            token: null,
+            shared: true
+          };
+        }
       }
+    } catch {
+      // Continue trying next candidate
     }
-  } catch {
-    // Static hosting (GitHub Pages) without local backend
   }
 
   activeToken = null;
   activeUser = null;
+  isBackendConnected = false;
   return {
     authenticated: false,
     username: null
@@ -145,6 +165,7 @@ export async function verifyAndSetGitHubToken(
 export function clearGitHubSession(): void {
   activeToken = null;
   activeUser = null;
+  isBackendConnected = false;
   try {
     localStorage.removeItem(STORAGE_KEY);
   } catch {}
@@ -158,12 +179,14 @@ export function getGitHubSession(): {
   token: string | null;
   username: string | null;
   avatarUrl?: string;
+  shared?: boolean;
 } {
   return {
     authenticated: Boolean(activeToken || activeUser),
     token: activeToken,
     username: activeUser?.login || null,
-    avatarUrl: activeUser?.avatar_url
+    avatarUrl: activeUser?.avatar_url,
+    shared: isBackendConnected
   };
 }
 
@@ -174,9 +197,34 @@ interface GitHubFileResponse {
 }
 
 /**
- * Fetches a file from GitHub repository with cache-busting to ensure 100% fresh data.
+ * Fetches a file from repository with cache-busting to ensure 100% fresh data.
  */
 export async function getFileFromRepo(path: string): Promise<GitHubFileResponse> {
+  // 1. Try serverless backend if connected
+  if (isBackendConnected) {
+    const endpointsToTry = [
+      activeBackendBaseUrl ? `${activeBackendBaseUrl}/api/github/file?path=${encodeURIComponent(path)}` : null,
+      `./api/github/file?path=${encodeURIComponent(path)}`,
+      `/api/github/file?path=${encodeURIComponent(path)}`,
+      `https://devbuildz.netlify.app/api/github/file?path=${encodeURIComponent(path)}`
+    ].filter(Boolean) as string[];
+
+    for (const url of endpointsToTry) {
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          return {
+            content: data.content,
+            sha: data.sha || '',
+            path: data.path || path
+          };
+        }
+      } catch {}
+    }
+  }
+
+  // 2. Try GitHub Contents API directly if token is available
   const headers: Record<string, string> = {
     Accept: 'application/vnd.github.v3+json'
   };
@@ -184,7 +232,6 @@ export async function getFileFromRepo(path: string): Promise<GitHubFileResponse>
     headers['Authorization'] = `Bearer ${activeToken}`;
   }
 
-  // 1. Try GitHub Contents API directly
   try {
     const res = await fetch(
       `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${path}?ref=${DEFAULT_BRANCH}&t=${Date.now()}`,
@@ -204,7 +251,7 @@ export async function getFileFromRepo(path: string): Promise<GitHubFileResponse>
     console.warn(`[Sync] Failed fetching ${path} from GitHub API:`, err);
   }
 
-  // 2. Try raw.githubusercontent.com fallback with cache-busting
+  // 3. Try raw.githubusercontent.com fallback with cache-busting
   try {
     const rawRes = await fetch(
       `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${DEFAULT_BRANCH}/${path}?t=${Date.now()}`,
@@ -233,23 +280,34 @@ export async function putFileToRepo(
   commitMessage: string,
   sha?: string
 ): Promise<void> {
-  // If local server is running with .env.local, use it
-  if (!activeToken) {
-    try {
-      const localRes = await fetch('./api/github/file', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ path, content, message: commitMessage, sha })
-      });
-      if (localRes.ok) {
-        return;
-      }
-    } catch {}
+  // 1. If backend is connected or no activeToken, commit via backend endpoint
+  if (isBackendConnected || !activeToken) {
+    const endpointsToTry = [
+      activeBackendBaseUrl ? `${activeBackendBaseUrl}/api/github/file` : null,
+      './api/github/file',
+      '/api/github/file',
+      'https://devbuildz.netlify.app/api/github/file'
+    ].filter(Boolean) as string[];
 
-    throw new Error('GitHub token not connected. Click "Connect GitHub" in the top bar to save changes.');
+    for (const endpoint of endpointsToTry) {
+      try {
+        const backendRes = await fetch(endpoint, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ path, content, message: commitMessage, sha })
+        });
+        if (backendRes.ok) {
+          return;
+        }
+      } catch {}
+    }
+
+    if (!activeToken) {
+      throw new Error('GitHub token not connected. Please ensure GITHUB_TOKEN is configured in Netlify or click "Connect GitHub".');
+    }
   }
 
-  // 1. Resolve current file SHA from GitHub if not provided
+  // 2. Direct client-side commit if token is available
   let currentSha = sha;
   if (!currentSha) {
     try {
@@ -274,7 +332,6 @@ export async function putFileToRepo(
     }
   }
 
-  // 2. Commit update to GitHub API
   const base64Content = utf8ToBase64(content);
   const body: Record<string, any> = {
     message: commitMessage,
@@ -302,15 +359,6 @@ export async function putFileToRepo(
     const errorData = await putRes.json().catch(() => ({}));
     throw new Error(errorData.message || `Failed to commit ${path} to GitHub (HTTP ${putRes.status}).`);
   }
-
-  // Optional: Also mirror locally if local server is active
-  try {
-    fetch('./api/github/file', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ path, content, message: commitMessage })
-    }).catch(() => {});
-  } catch {}
 }
 
 /**

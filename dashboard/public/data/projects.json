@@ -745,10 +745,26 @@
     "status": "Planned",
     "progress": 0,
     "parent": null,
-    "description": "An independent exploration of an alternative Git workflow focused on maintaining a separate, structured history of changes, snapshots and project states.",
+    "description": "An independent exploration of an alternative Git workflow focused on maintaining a separate, structured history of changes, snapshots and project states. Initial scope: - Explore the Shadow Git concept from bAI. - Understand how its shadow-based Git ...",
     "tags": [
+      "AI",
       "Developer Tools"
     ],
     "readme": "# Project 50 — Shadow Git\n\n- **Catalog number:** 50\n- **Category:** AI / Developer Tools\n- **Status:** Planned\n\n### AI / Developer Tools\n\n## Overview\n\nAn independent exploration of an alternative Git workflow focused on maintaining a separate, structured history of changes, snapshots and project states.\n\nInitial scope:\n- Explore the Shadow Git concept from bAI.\n- Understand how its shadow-based Git workflow operates.\n- Research snapshots, change tracking and history management.\n- Explore how it could complement or differ from conventional Git.\n- Define an independent implementation approach.\n\n\n##Source for research - https://bai.codeltix.com/\n\n\n\n[← Back to the master project list](../README.md)"
+  },
+  {
+    "number": 51,
+    "name": "codecraft",
+    "folder": "51-codecraft",
+    "category": "AI / Gaming",
+    "status": "Planned",
+    "progress": 0,
+    "parent": null,
+    "description": "Foundation is an interactive programming-learning experience designed to make abstract programming concepts visible, physical, and intuitive.",
+    "tags": [
+      "AI",
+      "Gaming"
+    ],
+    "readme": "# Project 51 — codecraft\n\n- **Catalog number:** 51\n- **Category:** AI / Gaming\n- **Status:** Planned\n\n### AI / Gaming\n\n## Overview\n\nFoundation is an interactive programming-learning experience designed to make abstract programming concepts visible, physical, and intuitive.\n\n## Current Status\n\n**Planned**\n\nThe exact functionality, technical approach, and scope are defined according to current project phase.\n\n## Guiding Principle\n\n**Build with purpose. Define meaningful outcomes. Move from concept to execution.**\n\n---\n\n## Project Information\n\nThis folder documents an idea and concept only. No implementation is included here, and this description is not a claim that a working project exists.\n\n[← Back to the master project list](../README.md)"
   }
 ]
