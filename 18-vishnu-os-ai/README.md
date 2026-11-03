@@ -1,12 +1,12 @@
-# Vishnu OS AI
+# Vibhu-Oska OS AI
 
 ## A Component of VIBHU
 
 ### 1. Overview
 
-Vishnu OS AI is a conceptual component within VIBHU, an AI system being developed from scratch.
+Vibhu-Oska OS AI is a conceptual component within VIBHU, an AI system being developed from scratch.
 
-Vishnu is not currently defined as an independent product or standalone AI system. Its purpose, responsibilities, and capabilities will be determined as the broader VIBHU project evolves.
+Vibhu is not currently defined as an independent product or standalone AI system. Its purpose, responsibilities, and capabilities will be determined as the broader VIBHU project evolves.
 
 This repository documents the initial concept and provides a place to maintain its evolving definition.
 
