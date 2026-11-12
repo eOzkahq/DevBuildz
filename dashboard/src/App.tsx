@@ -9,6 +9,7 @@ import {
   CreateEcosystemPayload,
   EditEcosystemPayload
 } from './types/project';
+import { ResourceItem } from './types/resource';
 import {
   loadInitialProjects,
   loadInitialEcosystems,
@@ -22,8 +23,9 @@ import {
   updateEcosystem,
   deleteEcosystem
 } from './services/projectService';
+import { loadInitialResources } from './services/resourceService';
 import { initGitHubSession } from './services/github';
-import { Sidebar } from './components/Sidebar';
+import { Sidebar, DashboardSection } from './components/Sidebar';
 import { Header } from './components/Header';
 import { StatsBar } from './components/StatsBar';
 import { FilterBar } from './components/FilterBar';
@@ -33,11 +35,14 @@ import { CreateProjectModal } from './components/CreateProjectModal';
 import { EditProjectModal } from './components/EditProjectModal';
 import { EcosystemModal } from './components/EcosystemModal';
 import { GitHubConnectModal } from './components/GitHubConnectModal';
+import { ResourceLibraryView } from './components/ResourceLibraryView';
 import { Loader2, AlertCircle, RefreshCw } from 'lucide-react';
 
 export const App: React.FC = () => {
+  const [activeSection, setActiveSection] = useState<DashboardSection>('projects');
   const [projects, setProjects] = useState<Project[]>([]);
   const [ecosystems, setEcosystems] = useState<Ecosystem[]>([]);
+  const [resources, setResources] = useState<ResourceItem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -62,25 +67,28 @@ export const App: React.FC = () => {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState<boolean>(false);
+  const [isAddResourceOpen, setIsAddResourceOpen] = useState<boolean>(false);
   const [isEcosystemOpen, setIsEcosystemOpen] = useState<boolean>(false);
   const [isConnectOpen, setIsConnectOpen] = useState<boolean>(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
 
-  // Load fresh projects and ecosystems with cache-busting
+  // Load fresh projects, ecosystems, and resources with cache-busting
   const fetchAllData = async (isManual = false) => {
     if (isManual) setIsRefreshing(true);
     else setLoading(true);
     setError(null);
 
     try {
-      const [projData, ecoData] = await Promise.all([
+      const [projData, ecoData, resData] = await Promise.all([
         loadInitialProjects(),
-        loadInitialEcosystems()
+        loadInitialEcosystems(),
+        loadInitialResources()
       ]);
       setProjects(projData);
       setEcosystems(ecoData);
+      setResources(resData);
     } catch (err: any) {
-      setError(err.message || 'Failed to load projects catalogue.');
+      setError(err.message || 'Failed to load catalogue data.');
     } finally {
       setLoading(false);
       setIsRefreshing(false);
@@ -105,21 +113,34 @@ export const App: React.FC = () => {
     });
   }, []);
 
-  // Hash route support for deep linking (#project=6, #create, #ecosystems)
+  // Hash route support for deep linking (#project=6, #create, #ecosystems, #resources)
   useEffect(() => {
-    if (projects.length > 0) {
+    const handleHash = () => {
       const hash = window.location.hash;
-      const projMatch = hash.match(/#project=(\d+)/);
-      if (projMatch) {
-        const num = parseInt(projMatch[1], 10);
-        const found = projects.find((p) => p.number === num);
-        if (found) setSelectedProject(found);
+      if (hash === '#resources') {
+        setActiveSection('resources');
+      } else if (hash.match(/#project=\d+/)) {
+        setActiveSection('projects');
+        const projMatch = hash.match(/#project=(\d+)/);
+        if (projMatch && projects.length > 0) {
+          const num = parseInt(projMatch[1], 10);
+          const found = projects.find((p) => p.number === num);
+          if (found) setSelectedProject(found);
+        }
       } else if (hash === '#create') {
+        setActiveSection('projects');
         setIsCreateOpen(true);
       } else if (hash === '#ecosystems') {
+        setActiveSection('projects');
         setIsEcosystemOpen(true);
+      } else if (hash === '#projects') {
+        setActiveSection('projects');
       }
-    }
+    };
+
+    handleHash();
+    window.addEventListener('hashchange', handleHash);
+    return () => window.removeEventListener('hashchange', handleHash);
   }, [projects]);
 
   // Derived statistics
@@ -157,28 +178,19 @@ export const App: React.FC = () => {
   // Immediate state update & repository re-sync on Create
   const handleCreateSubmit = async (payload: CreateProjectPayload) => {
     const { project } = await createProject(payload, projects);
-    // Optimistic immediate state update
-    setProjects((prev) => [...prev.filter(p => p.number !== project.number), project].sort((a, b) => a.number - b.number));
-    // Background fresh verification
+    setProjects((prev) => [...prev, project].sort((a, b) => a.number - b.number));
+    setSelectedProject(project);
     fetchAllData(true);
   };
 
   // Immediate state update & repository re-sync on Edit
   const handleEditSubmit = async (payload: EditProjectPayload) => {
     const { project } = await updateProject(payload, projects);
-    // Optimistic immediate state update
-    setProjects((prev) =>
-      prev.map((p) => (p.number === project.number ? project : p)).sort((a, b) => a.number - b.number)
-    );
-    // Update active modal if open
-    if (selectedProject?.number === project.number) {
-      setSelectedProject(project);
-    }
-    // Background fresh verification
+    setProjects((prev) => prev.map((p) => (p.number === project.number ? project : p)).sort((a, b) => a.number - b.number));
+    setSelectedProject(project);
     fetchAllData(true);
   };
 
-  // Ecosystem CRUD handlers
   const handleCreateEcosystem = async (payload: CreateEcosystemPayload) => {
     const { ecosystem } = await createEcosystem(payload, ecosystems);
     setEcosystems((prev) => [...prev, ecosystem].sort((a, b) => a.id - b.id));
@@ -230,12 +242,20 @@ export const App: React.FC = () => {
         onDisconnectGitHub={handleDisconnect}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
+        activeSection={activeSection}
+        onSelectSection={(sec) => {
+          setActiveSection(sec);
+          window.location.hash = sec === 'resources' ? '#resources' : '#projects';
+        }}
+        resourceCount={resources.length}
       />
 
       {/* Main Content Area */}
       <div className="main-wrapper">
         <Header
+          activeSection={activeSection}
           onAddProject={() => setIsCreateOpen(true)}
+          onAddResource={() => setIsAddResourceOpen(true)}
           onOpenConnectModal={() => setIsConnectOpen(true)}
           onOpenEcosystemModal={() => setIsEcosystemOpen(true)}
           onRefresh={() => fetchAllData(true)}
@@ -244,67 +264,84 @@ export const App: React.FC = () => {
           onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
         />
 
-        {/* Overview Stats */}
-        <StatsBar
-          projects={projects}
-          categories={categories}
-          tags={tags}
-        />
+        {activeSection === 'resources' ? (
+          /* Resource Library Section (Cohesive with Projects) */
+          <ResourceLibraryView
+            resources={resources}
+            ecosystems={ecosystems}
+            onRefresh={() => fetchAllData(true)}
+            onUpdateResources={(updated) => setResources(updated)}
+            isAddOpen={isAddResourceOpen}
+            setIsAddOpen={setIsAddResourceOpen}
+          />
+        ) : (
+          /* Projects Catalogue Section */
+          <>
+            {/* Overview Stats */}
+            <StatsBar
+              projects={projects}
+              categories={categories}
+              tags={tags}
+            />
 
-        {/* Filter & Search Toolbar with Status Summary */}
-        <FilterBar
-          filter={filter}
-          categories={categories}
-          tags={tags}
-          ecosystems={ecosystems}
-          statusStats={statusStats}
-          onFilterChange={handleFilterChange}
-          onClearFilters={handleClearFilters}
-        />
-
-        {/* Content Area */}
-        <main className="content-area">
-          {loading ? (
-            <div style={{ textAlign: 'center', padding: '80px 20px', color: '#94a3b8' }}>
-              <Loader2 size={36} className="animate-spin" style={{ margin: '0 auto 16px auto', color: '#38bdf8' }} />
-              <p style={{ fontSize: '1rem', fontWeight: 600 }}>Loading DevBuildz Project Catalogue...</p>
-            </div>
-          ) : error ? (
-            <div style={{
-              background: 'rgba(239, 68, 68, 0.1)',
-              border: '1px solid rgba(239, 68, 68, 0.3)',
-              borderRadius: '12px',
-              padding: '24px',
-              textAlign: 'center',
-              marginTop: '20px'
-            }}>
-              <AlertCircle size={36} style={{ color: '#ef4444', margin: '0 auto 12px auto' }} />
-              <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '8px' }}>Catalogue Loading Error</h3>
-              <p style={{ color: '#fca5a5', marginBottom: '16px' }}>{error}</p>
-              <button className="btn btn-secondary" onClick={() => fetchAllData(false)}>
-                <RefreshCw size={15} />
-                <span>Retry</span>
-              </button>
-            </div>
-          ) : (
-            <ProjectGrid
-              projects={filteredProjects}
-              totalCount={projects.length}
-              onSelectProject={(proj) => setSelectedProject(proj)}
-              onEditProject={(proj) => setEditingProject(proj)}
-              onTagClick={handleTagClick}
+            {/* Filter & Search Toolbar with Status Summary */}
+            <FilterBar
+              filter={filter}
+              categories={categories}
+              tags={tags}
+              ecosystems={ecosystems}
+              statusStats={statusStats}
+              onFilterChange={handleFilterChange}
               onClearFilters={handleClearFilters}
             />
-          )}
-        </main>
+
+            {/* Content Area */}
+            <main className="content-area">
+              {loading ? (
+                <div style={{ textAlign: 'center', padding: '80px 20px', color: '#94a3b8' }}>
+                  <Loader2 size={36} className="animate-spin" style={{ margin: '0 auto 16px auto', color: '#38bdf8' }} />
+                  <p style={{ fontSize: '1rem', fontWeight: 600 }}>Loading DevBuildz Project Catalogue...</p>
+                </div>
+              ) : error ? (
+                <div style={{
+                  background: 'rgba(239, 68, 68, 0.1)',
+                  border: '1px solid rgba(239, 68, 68, 0.3)',
+                  borderRadius: '12px',
+                  padding: '24px',
+                  textAlign: 'center',
+                  marginTop: '20px'
+                }}>
+                  <AlertCircle size={36} style={{ color: '#ef4444', margin: '0 auto 12px auto' }} />
+                  <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '8px' }}>Catalogue Loading Error</h3>
+                  <p style={{ color: '#fca5a5', marginBottom: '16px' }}>{error}</p>
+                  <button className="btn btn-secondary" onClick={() => fetchAllData(false)}>
+                    <RefreshCw size={15} />
+                    <span>Retry</span>
+                  </button>
+                </div>
+              ) : (
+                <ProjectGrid
+                  projects={filteredProjects}
+                  totalCount={projects.length}
+                  onSelectProject={(proj) => setSelectedProject(proj)}
+                  onEditProject={(proj) => setEditingProject(proj)}
+                  onTagClick={handleTagClick}
+                  onClearFilters={handleClearFilters}
+                />
+              )}
+            </main>
+          </>
+        )}
       </div>
 
       {/* Project Detail Modal */}
-      <ProjectDetailModal
-        project={selectedProject}
-        onClose={() => setSelectedProject(null)}
-        onEdit={(proj) => setEditingProject(proj)}
-      />
+      {selectedProject && (
+        <ProjectDetailModal
+          project={selectedProject}
+          onClose={() => setSelectedProject(null)}
+          onEdit={(proj) => setEditingProject(proj)}
+        />
+      )}
 
       {/* Create Project Modal (with auto-assigned numbering) */}
       <CreateProjectModal

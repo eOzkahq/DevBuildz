@@ -1,9 +1,12 @@
 import React from 'react';
 import { Plus, Menu, Github, RefreshCw, Network, CheckCircle2 } from 'lucide-react';
 import { GitHubAuth } from '../types/project';
+import { DashboardSection } from './Sidebar';
 
 interface HeaderProps {
+  activeSection: DashboardSection;
   onAddProject: () => void;
+  onAddResource?: () => void;
   onOpenConnectModal: () => void;
   onOpenEcosystemModal: () => void;
   onRefresh: () => void;
@@ -13,7 +16,9 @@ interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({
+  activeSection,
   onAddProject,
+  onAddResource,
   onOpenConnectModal,
   onOpenEcosystemModal,
   onRefresh,
@@ -21,6 +26,8 @@ export const Header: React.FC<HeaderProps> = ({
   auth,
   onToggleSidebar
 }) => {
+  const isResources = activeSection === 'resources';
+
   return (
     <header className="top-header">
       <div className="header-top-row">
@@ -34,8 +41,12 @@ export const Header: React.FC<HeaderProps> = ({
             <Menu size={22} />
           </button>
           <div className="header-title-group">
-            <h1>DevBuildz Dashboard</h1>
-            <p>All your projects, organised in one place.</p>
+            <h1>{isResources ? 'Resource Library' : 'DevBuildz Dashboard'}</h1>
+            <p>
+              {isResources
+                ? 'Curated repositories, AI skills, plugins, and developer tools for research & development.'
+                : 'All your projects, organised in one place.'}
+            </p>
           </div>
         </div>
 
@@ -51,15 +62,17 @@ export const Header: React.FC<HeaderProps> = ({
             <span>{isRefreshing ? 'Syncing...' : 'Refresh'}</span>
           </button>
 
-          {/* Ecosystem Management Button */}
-          <button
-            className="btn btn-secondary btn-sm"
-            onClick={onOpenEcosystemModal}
-            title="Manage Ecosystems"
-          >
-            <Network size={15} />
-            <span>Ecosystems</span>
-          </button>
+          {/* Ecosystem Management Button (relevant for projects) */}
+          {!isResources && (
+            <button
+              className="btn btn-secondary btn-sm"
+              onClick={onOpenEcosystemModal}
+              title="Manage Ecosystems"
+            >
+              <Network size={15} />
+              <span>Ecosystems</span>
+            </button>
+          )}
 
           {/* Authentication Badge / Connect Button */}
           {auth.authenticated ? (
@@ -110,10 +123,22 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           )}
 
-          <button className="btn btn-primary" onClick={onAddProject}>
-            <Plus size={16} />
-            <span>Add Project</span>
-          </button>
+          {/* Section-Contextual Primary Action Button */}
+          {isResources ? (
+            <button
+              className="btn btn-primary"
+              onClick={onAddResource}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+            >
+              <Plus size={16} />
+              <span>Add Resource</span>
+            </button>
+          ) : (
+            <button className="btn btn-primary" onClick={onAddProject}>
+              <Plus size={16} />
+              <span>Add Project</span>
+            </button>
+          )}
         </div>
       </div>
     </header>
