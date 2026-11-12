@@ -67,6 +67,7 @@ export const App: React.FC = () => {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [isCreateOpen, setIsCreateOpen] = useState<boolean>(false);
+  const [isAddResourceOpen, setIsAddResourceOpen] = useState<boolean>(false);
   const [isEcosystemOpen, setIsEcosystemOpen] = useState<boolean>(false);
   const [isConnectOpen, setIsConnectOpen] = useState<boolean>(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
@@ -252,7 +253,9 @@ export const App: React.FC = () => {
       {/* Main Content Area */}
       <div className="main-wrapper">
         <Header
+          activeSection={activeSection}
           onAddProject={() => setIsCreateOpen(true)}
+          onAddResource={() => setIsAddResourceOpen(true)}
           onOpenConnectModal={() => setIsConnectOpen(true)}
           onOpenEcosystemModal={() => setIsEcosystemOpen(true)}
           onRefresh={() => fetchAllData(true)}
@@ -262,12 +265,14 @@ export const App: React.FC = () => {
         />
 
         {activeSection === 'resources' ? (
-          /* Resource Library Independent Section */
+          /* Resource Library Section (Cohesive with Projects) */
           <ResourceLibraryView
             resources={resources}
             ecosystems={ecosystems}
             onRefresh={() => fetchAllData(true)}
             onUpdateResources={(updated) => setResources(updated)}
+            isAddOpen={isAddResourceOpen}
+            setIsAddOpen={setIsAddResourceOpen}
           />
         ) : (
           /* Projects Catalogue Section */
