@@ -1,0 +1,41 @@
+[
+  {
+    "id": 1,
+    "name": "Model Context Protocol (MCP)",
+    "url": "https://github.com/modelcontextprotocol",
+    "category": "MCP Servers",
+    "description": "An open standard that enables developers to build secure, two-way connections between their data sources and AI-powered tools.",
+    "tags": ["MCP", "AI", "Open Source", "Integration"],
+    "ecosystemId": null,
+    "status": "Useful",
+    "notes": "Core protocol reference for building custom context servers and connecting AI models to project tools.",
+    "createdAt": "2026-11-12T14:45:00Z",
+    "updatedAt": "2026-11-12T14:45:00Z"
+  },
+  {
+    "id": 2,
+    "name": "Lucide Icons",
+    "url": "https://lucide.dev",
+    "category": "Developer Tools",
+    "description": "Beautiful & consistent icon toolkit made by the community. Open-source, lightweight, and customizable SVG icons for React.",
+    "tags": ["Icons", "UI", "Design System"],
+    "ecosystemId": null,
+    "status": "Useful",
+    "notes": "Used across DevBuildz Dashboard for all navigation and action icons.",
+    "createdAt": "2026-11-12T14:45:00Z",
+    "updatedAt": "2026-11-12T14:45:00Z"
+  },
+  {
+    "id": 3,
+    "name": "Vite",
+    "url": "https://github.com/vitejs/vite",
+    "category": "Frameworks & Libraries",
+    "description": "Next generation frontend tooling. Super-fast development server with Hot Module Replacement and Rollup-based production build.",
+    "tags": ["Build Tool", "TypeScript", "Frontend"],
+    "ecosystemId": null,
+    "status": "Useful",
+    "notes": "Powering the DevBuildz SPA build and development pipeline.",
+    "createdAt": "2026-11-12T14:45:00Z",
+    "updatedAt": "2026-11-12T14:45:00Z"
+  }
+]
