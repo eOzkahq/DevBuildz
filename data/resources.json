@@ -1,22 +1,5 @@
 [
   {
-    "id": 2,
-    "name": "Lucide Icons",
-    "url": "https://lucide.dev",
-    "category": "Developer Tools",
-    "description": "Beautiful & consistent icon toolkit made by the community. Open-source, lightweight, and customizable SVG icons for React.",
-    "tags": [
-      "Icons",
-      "UI",
-      "Design System"
-    ],
-    "ecosystemId": null,
-    "status": "Useful",
-    "notes": "Used across DevBuildz Dashboard for all navigation and action icons.",
-    "createdAt": "2026-11-12T14:45:00Z",
-    "updatedAt": "2026-11-12T14:45:00Z"
-  },
-  {
     "id": 1,
     "name": "Model Context Protocol (MCP)",
     "url": "https://github.com/modelcontextprotocol",
