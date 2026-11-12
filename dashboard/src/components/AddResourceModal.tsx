@@ -117,7 +117,7 @@ export const AddResourceModal: React.FC<AddResourceModalProps> = ({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <form onSubmit={handleSubmit} className="modal-body" style={{ display: 'flex', flexDirection: 'column' }}>
           {error && (
             <div
               style={{
@@ -126,7 +126,8 @@ export const AddResourceModal: React.FC<AddResourceModalProps> = ({
                 borderRadius: '8px',
                 padding: '10px 14px',
                 color: '#fca5a5',
-                fontSize: '0.85rem'
+                fontSize: '0.85rem',
+                marginBottom: '16px'
               }}
             >
               {error}
@@ -134,8 +135,8 @@ export const AddResourceModal: React.FC<AddResourceModalProps> = ({
           )}
 
           {/* Resource Name */}
-          <div>
-            <label className="filter-label">Resource Name *</label>
+          <div className="form-group">
+            <label className="form-label">Resource Name *</label>
             <input
               type="text"
               className="form-input"
@@ -148,8 +149,8 @@ export const AddResourceModal: React.FC<AddResourceModalProps> = ({
           </div>
 
           {/* Resource URL */}
-          <div>
-            <label className="filter-label">Resource URL *</label>
+          <div className="form-group">
+            <label className="form-label">Resource URL *</label>
             <input
               type="url"
               className="form-input"
@@ -162,9 +163,9 @@ export const AddResourceModal: React.FC<AddResourceModalProps> = ({
           </div>
 
           {/* Category & Status Row */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-            <div>
-              <label className="filter-label">Category *</label>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+            <div className="form-group">
+              <label className="form-label">Category *</label>
               {!isCustomCategory ? (
                 <div style={{ display: 'flex', gap: '6px' }}>
                   <select
@@ -211,8 +212,8 @@ export const AddResourceModal: React.FC<AddResourceModalProps> = ({
               )}
             </div>
 
-            <div>
-              <label className="filter-label">Status *</label>
+            <div className="form-group">
+              <label className="form-label">Status *</label>
               <select
                 className="form-select"
                 value={status}
@@ -228,8 +229,8 @@ export const AddResourceModal: React.FC<AddResourceModalProps> = ({
           </div>
 
           {/* Ecosystem Association (optional) */}
-          <div>
-            <label className="filter-label">Ecosystem Association (Optional)</label>
+          <div className="form-group">
+            <label className="form-label">Ecosystem Association (Optional)</label>
             <select
               className="form-select"
               value={ecosystemId}
@@ -244,11 +245,12 @@ export const AddResourceModal: React.FC<AddResourceModalProps> = ({
           </div>
 
           {/* Short Description */}
-          <div>
-            <label className="filter-label">Short Description</label>
+          <div className="form-group">
+            <label className="form-label">Short Description</label>
             <textarea
               className="form-textarea"
-              rows={2}
+              rows={3}
+              style={{ minHeight: '80px' }}
               placeholder="Brief summary of what this resource is and why it's useful..."
               value={description}
               onChange={(e) => setDescription(e.target.value)}
@@ -257,8 +259,8 @@ export const AddResourceModal: React.FC<AddResourceModalProps> = ({
           </div>
 
           {/* Tags */}
-          <div>
-            <label className="filter-label">Tags (comma-separated)</label>
+          <div className="form-group">
+            <label className="form-label">Tags (comma-separated)</label>
             <input
               type="text"
               className="form-input"
@@ -270,11 +272,12 @@ export const AddResourceModal: React.FC<AddResourceModalProps> = ({
           </div>
 
           {/* Personal / Team Notes */}
-          <div>
-            <label className="filter-label">Personal / Team Notes</label>
+          <div className="form-group">
+            <label className="form-label">Personal / Team Notes</label>
             <textarea
               className="form-textarea"
-              rows={2}
+              rows={3}
+              style={{ minHeight: '80px' }}
               placeholder="Private findings, setup pointers, or intended use cases..."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}

@@ -598,7 +598,7 @@ body {
   letter-spacing: 0.05em;
 }
 
-.form-input, .form-textarea {
+.form-input, .form-textarea, .form-select {
   background: var(--bg-surface-elevated);
   border: 1px solid var(--border-strong);
   border-radius: 8px;
@@ -607,15 +607,26 @@ body {
   font-size: 0.9rem;
   font-family: var(--font-sans);
   outline: none;
+  width: 100%;
+  box-sizing: border-box;
   transition: border-color 0.2s ease;
 }
 
+.form-select {
+  cursor: pointer;
+}
+
+.form-select option {
+  background: var(--bg-surface);
+  color: var(--text-main);
+}
+
 .form-textarea {
-  min-height: 120px;
+  min-height: 80px;
   resize: vertical;
 }
 
-.form-input:focus, .form-textarea:focus {
+.form-input:focus, .form-textarea:focus, .form-select:focus {
   border-color: var(--border-focus);
 }
 
