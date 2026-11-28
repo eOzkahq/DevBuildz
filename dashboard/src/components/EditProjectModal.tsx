@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Project, ProjectStatus, EditProjectPayload, GitHubAuth, Ecosystem } from '../types/project';
-import { X, Save, AlertCircle, CheckCircle2, Loader2, Github, Activity, ShieldAlert } from 'lucide-react';
+import { GitHubRepoSummary, suggestMatchingRepo } from '../services/githubSync';
+import { X, Save, AlertCircle, CheckCircle2, Loader2, Github, Activity, ShieldAlert, GitBranch } from 'lucide-react';
 
 interface EditProjectModalProps {
   project: Project | null;
@@ -9,6 +10,7 @@ interface EditProjectModalProps {
   availableCategories: string[];
   ecosystems: Ecosystem[];
   auth: GitHubAuth;
+  userRepos?: GitHubRepoSummary[];
   onOpenConnectModal: () => void;
   onSubmit: (payload: EditProjectPayload) => Promise<void>;
 }
@@ -20,6 +22,7 @@ export const EditProjectModal: React.FC<EditProjectModalProps> = ({
   availableCategories,
   ecosystems,
   auth,
+  userRepos = [],
   onOpenConnectModal,
   onSubmit
 }) => {
@@ -31,6 +34,7 @@ export const EditProjectModal: React.FC<EditProjectModalProps> = ({
   const [parent, setParent] = useState('');
   const [status, setStatus] = useState<ProjectStatus>('Planned');
   const [progress, setProgress] = useState<number>(0);
+  const [linkedRepo, setLinkedRepo] = useState('');
   const [readme, setReadme] = useState('');
 
   const [loading, setLoading] = useState(false);
@@ -46,6 +50,7 @@ export const EditProjectModal: React.FC<EditProjectModalProps> = ({
       setParent(project.parent || '');
       setStatus((project.status as ProjectStatus) || 'Planned');
       setProgress(typeof project.progress === 'number' ? project.progress : 0);
+      setLinkedRepo(project.linkedRepo || '');
       setReadme(project.readme || '');
       setError(null);
       setSuccess(null);
@@ -73,6 +78,7 @@ export const EditProjectModal: React.FC<EditProjectModalProps> = ({
 
     setLoading(true);
     try {
+      const cleanRepo = linkedRepo.trim() || undefined;
       await onSubmit({
         number: project.number,
         name: name.trim(),
@@ -81,6 +87,8 @@ export const EditProjectModal: React.FC<EditProjectModalProps> = ({
         parent: parent.trim() || null,
         status,
         progress: Math.max(0, Math.min(100, progress)),
+        linkedRepo: cleanRepo,
+        repoUrl: cleanRepo ? `https://github.com/${cleanRepo}` : undefined,
         tags,
         readme: readme.trim()
       });
@@ -256,6 +264,45 @@ export const EditProjectModal: React.FC<EditProjectModalProps> = ({
                   </option>
                 ))}
               </select>
+            </div>
+          </div>
+
+          {/* Linked GitHub Repository */}
+          <div className="form-group">
+            <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <GitBranch size={14} color="#38bdf8" />
+              Linked GitHub Repository (owner/repo)
+            </label>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <input
+                type="text"
+                className="form-input"
+                style={{ flex: 1, minWidth: '220px' }}
+                placeholder="e.g. username/my-project"
+                list="devbuildz-user-repos"
+                value={linkedRepo}
+                onChange={(e) => setLinkedRepo(e.target.value)}
+              />
+              {userRepos.length > 0 && (
+                <datalist id="devbuildz-user-repos">
+                  {userRepos.map((r) => (
+                    <option key={r.nameWithOwner} value={r.nameWithOwner} />
+                  ))}
+                </datalist>
+              )}
+              {(() => {
+                const suggestion = !linkedRepo && userRepos.length > 0 ? suggestMatchingRepo(project, userRepos) : null;
+                return suggestion ? (
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => setLinkedRepo(suggestion.repo.nameWithOwner)}
+                    title={`Auto-matched (${suggestion.score}% confidence)`}
+                  >
+                    Use match: {suggestion.repo.nameWithOwner}
+                  </button>
+                ) : null;
+              })()}
             </div>
           </div>
 
