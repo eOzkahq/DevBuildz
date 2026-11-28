@@ -1,4 +1,4 @@
-﻿import { Project, ProjectPhase, PhaseTask } from '../types/project';
+import { Project, ProjectPhase, PhaseTask } from '../types/project';
 import { base64ToUtf8, utf8ToBase64 } from './github';
 import { parsePhasesFromMarkdown, computeMvpProgress } from './mvpParser';
 
@@ -259,5 +259,171 @@ export async function fetchRepoPhases(
     // Fall through to Markdown fallback
   }
 
+  // 2. Fallback: parse MVP.md -> ROADMAP.md -> README.md
+  const candidates = ['MVP.md', 'ROADMAP.md', 'README.md'];
+  for (const filePath of candidates) {
+    try {
+      const fileRes = await fetch(
+        `https://api.github.com/repos/${repoFullName}/contents/${filePath}`,
+        { headers }
+      );
+      if (fileRes.ok) {
+        const data = await fileRes.json();
+        const markdown = data.content ? base64ToUtf8(data.content.replace(/\n/g, '')) : '';
+        const parsed = parsePhasesFromMarkdown(markdown, `https://github.com/${repoFullName}/blob/main/${filePath}`);
+        if (parsed.length > 0) {
+          return parsed;
+        }
+      }
+    } catch {
+      // Try next file
+    }
+  }
+
   return [];
+}
+
+/**
+ * Scans the authenticated user's GitHub account, matches repos to DevBuildz projects,
+ * and computes phase-wise MVP progress for every linked project.
+ */
+export async function syncProjectsWithGitHubAccount(
+  projects: Project[],
+  token: string,
+  onProgress?: (msg: string) => void
+): Promise<SyncAccountResult> {
+  onProgress?.('Scanning GitHub account repositories...');
+  const { repos, rateLimitRemaining } = await fetchUserRepositories(token);
+  const repoMap = new Map(repos.map(r => [r.nameWithOwner.toLowerCase(), r]));
+
+  let matchedCount = 0;
+  let syncedCount = 0;
+  const nowIso = new Date().toISOString();
+  const updatedProjects: Project[] = [];
+
+  for (const project of projects) {
+    let linkedRepo = project.linkedRepo;
+    let repoUrl = project.repoUrl;
+
+    if (!linkedRepo) {
+      const match = suggestMatchingRepo(project, repos);
+      if (match && match.score >= 75) {
+        linkedRepo = match.repo.nameWithOwner;
+        repoUrl = match.repo.url;
+        matchedCount += 1;
+      }
+    }
+
+    if (linkedRepo) {
+      const repoInfo = repoMap.get(linkedRepo.toLowerCase());
+      onProgress?.(`Syncing ${linkedRepo}...`);
+      const phases = await fetchRepoPhases(token, linkedRepo);
+      const mvpProgress = computeMvpProgress(phases);
+      syncedCount += 1;
+
+      const derivedStatus =
+        mvpProgress === 100
+          ? 'Completed'
+          : (mvpProgress !== undefined && mvpProgress > 0) || phases.length > 0
+          ? 'In Progress'
+          : project.status;
+
+      updatedProjects.push({
+        ...project,
+        linkedRepo,
+        repoUrl: repoUrl || repoInfo?.url || `https://github.com/${linkedRepo}`,
+        lastSyncedAt: nowIso,
+        lastCommitAt: repoInfo?.pushedAt || project.lastCommitAt,
+        phases: phases.length > 0 ? phases : project.phases,
+        mvpProgress: mvpProgress ?? project.mvpProgress,
+        progress: mvpProgress ?? project.progress ?? 0,
+        status: derivedStatus
+      });
+    } else {
+      updatedProjects.push(project);
+    }
+  }
+
+  return {
+    updatedProjects,
+    repos,
+    matchedCount,
+    syncedCount,
+    rateLimitRemaining
+  };
+}
+
+/**
+ * Creates a new GitHub repository on the user's account with an initial MVP milestone and README.
+ */
+export async function createKickoffRepoForProject(
+  token: string,
+  project: Project
+): Promise<{ linkedRepo: string; repoUrl: string; phases: ProjectPhase[] }> {
+  const repoSlug = project.folder.replace(/^\d+-/, '') || `project-${project.number}`;
+  const headers = {
+    Accept: 'application/vnd.github.v3+json',
+    Authorization: `Bearer ${token}`,
+    'Content-Type': 'application/json'
+  };
+
+  const createRes = await fetch('https://api.github.com/user/repos', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      name: repoSlug,
+      description: project.description || project.name,
+      private: false,
+      auto_init: false
+    })
+  });
+
+  if (!createRes.ok) {
+    const err = await createRes.json().catch(() => ({}));
+    throw new Error(err.message || `Failed to create repository (${createRes.status}).`);
+  }
+
+  const repoData = await createRes.json();
+  const fullName: string = repoData.full_name;
+  const htmlUrl: string = repoData.html_url;
+
+  // Create starter README.md
+  const starterReadme = project.readme || `# ${project.name}\n\n${project.description}\n\n## Phase 1: MVP\n- [ ] Core architecture setup\n- [ ] Initial MVP implementation\n`;
+  await fetch(`https://api.github.com/repos/${fullName}/contents/README.md`, {
+    method: 'PUT',
+    headers,
+    body: JSON.stringify({
+      message: `chore: initialize ${project.name} from DevBuildz`,
+      content: utf8ToBase64(starterReadme)
+    })
+  });
+
+  // Create Phase 1: MVP milestone
+  let phases: ProjectPhase[] = [];
+  const msRes = await fetch(`https://api.github.com/repos/${fullName}/milestones`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      title: 'Phase 1: MVP',
+      description: `Initial MVP milestone for ${project.name}`
+    })
+  });
+
+  if (msRes.ok) {
+    const ms = await msRes.json();
+    phases = [
+      {
+        name: ms.title,
+        isMvp: true,
+        status: 'pending',
+        progress: 0,
+        doneItems: [],
+        pendingItems: [],
+        milestoneNumber: ms.number,
+        url: ms.html_url
+      }
+    ];
+  }
+
+  return { linkedRepo: fullName, repoUrl: htmlUrl, phases };
 }
