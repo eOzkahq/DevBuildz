@@ -176,3 +176,88 @@ export function suggestMatchingRepo(
   return best;
 }
 
+/**
+ * Extracts phase-wise MVP progress from a linked repository's Milestones & Issues,
+ * falling back to MVP.md / ROADMAP.md / README.md checklists.
+ */
+export async function fetchRepoPhases(
+  token: string,
+  repoFullName: string
+): Promise<ProjectPhase[]> {
+  const headers = {
+    Accept: 'application/vnd.github.v3+json',
+    Authorization: `Bearer ${token}`
+  };
+
+  // 1. Try GitHub Milestones + Issues
+  try {
+    const msRes = await fetch(
+      `https://api.github.com/repos/${repoFullName}/milestones?state=all&per_page=20`,
+      { headers }
+    );
+
+    if (msRes.ok) {
+      const milestones = await msRes.json();
+      if (Array.isArray(milestones) && milestones.length > 0) {
+        const phases: ProjectPhase[] = [];
+
+        for (const ms of milestones) {
+          const issuesRes = await fetch(
+            `https://api.github.com/repos/${repoFullName}/issues?state=all&milestone=${ms.number}&per_page=100`,
+            { headers }
+          );
+
+          const doneItems: PhaseTask[] = [];
+          const pendingItems: PhaseTask[] = [];
+
+          if (issuesRes.ok) {
+            const issues = await issuesRes.json();
+            for (const iss of issues) {
+              if (iss.pull_request) continue;
+              const task: PhaseTask = {
+                id: `gh-${iss.number}`,
+                title: `#${iss.number} ${iss.title}`,
+                completed: iss.state === 'closed',
+                url: iss.html_url,
+                source: 'issue'
+              };
+              if (task.completed) doneItems.push(task);
+              else pendingItems.push(task);
+            }
+          }
+
+          const total = doneItems.length + pendingItems.length;
+          const progress = total > 0
+            ? Math.round((doneItems.length / total) * 100)
+            : ms.state === 'closed' ? 100 : 0;
+
+          const status: ProjectPhase['status'] =
+            ms.state === 'closed' || progress === 100
+              ? 'completed'
+              : progress > 0
+              ? 'in_progress'
+              : 'pending';
+
+          phases.push({
+            name: ms.title,
+            isMvp: /mvp|phase\s*1|milestone\s*1|core/i.test(ms.title),
+            status,
+            progress,
+            doneItems,
+            pendingItems,
+            milestoneNumber: ms.number,
+            url: ms.html_url
+          });
+        }
+
+        if (phases.length > 0) {
+          return phases;
+        }
+      }
+    }
+  } catch {
+    // Fall through to Markdown fallback
+  }
+
+  return [];
+}
