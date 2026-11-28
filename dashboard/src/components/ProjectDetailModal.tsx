@@ -1,26 +1,63 @@
 import React, { useState } from 'react';
-import { Project } from '../types/project';
+import { Project, GitHubAuth } from '../types/project';
 import { MarkdownViewer } from './MarkdownViewer';
 import { getStatusBadgeStyle } from './ProjectCard';
-import { X, Edit3, Folder, Layers, Tags, FileText, Code2, Network, Activity } from 'lucide-react';
+import {
+  X,
+  Edit3,
+  Folder,
+  Layers,
+  Tags,
+  FileText,
+  Code2,
+  Network,
+  Activity,
+  GitBranch,
+  CheckCircle2,
+  Circle,
+  ExternalLink,
+  Rocket,
+  Loader2
+} from 'lucide-react';
 
 interface ProjectDetailModalProps {
   project: Project | null;
   onClose: () => void;
   onEdit: (project: Project) => void;
+  auth?: GitHubAuth;
+  onKickoffRepo?: (project: Project) => Promise<void>;
 }
 
 export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
   project,
   onClose,
-  onEdit
+  onEdit,
+  auth,
+  onKickoffRepo
 }) => {
   const [activeTab, setActiveTab] = useState<'readme' | 'raw'>('readme');
+  const [kickingOff, setKickingOff] = useState(false);
+  const [kickoffError, setKickoffError] = useState<string | null>(null);
 
   if (!project) return null;
 
   const statusStyle = getStatusBadgeStyle(project.status);
-  const progress = typeof project.progress === 'number' ? Math.max(0, Math.min(100, project.progress)) : 0;
+  const progress = typeof project.mvpProgress === 'number'
+    ? Math.max(0, Math.min(100, project.mvpProgress))
+    : (typeof project.progress === 'number' ? Math.max(0, Math.min(100, project.progress)) : 0);
+
+  const handleKickoff = async () => {
+    if (!onKickoffRepo) return;
+    setKickingOff(true);
+    setKickoffError(null);
+    try {
+      await onKickoffRepo(project);
+    } catch (err: any) {
+      setKickoffError(err.message || 'Failed to create repository on GitHub.');
+    } finally {
+      setKickingOff(false);
+    }
+  };
 
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -154,7 +191,124 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                 }}
               />
             </div>
+
+            {/* Linked GitHub Repo & Kickoff Action */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px', marginTop: '12px', paddingTop: '10px', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+              {project.linkedRepo ? (
+                <a
+                  href={project.repoUrl || `https://github.com/${project.linkedRepo}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', color: '#38bdf8', textDecoration: 'none' }}
+                >
+                  <GitBranch size={14} />
+                  <span>Linked Repo: <strong>{project.linkedRepo}</strong></span>
+                  <ExternalLink size={12} />
+                </a>
+              ) : (
+                <span style={{ fontSize: '0.8rem', color: '#f59e0b' }}>
+                  Pending: No GitHub repository linked yet
+                </span>
+              )}
+
+              {!project.linkedRepo && auth?.authenticated && auth?.token && onKickoffRepo && (
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={handleKickoff}
+                  disabled={kickingOff}
+                >
+                  {kickingOff ? <Loader2 size={14} className="animate-spin" /> : <Rocket size={14} />}
+                  <span>{kickingOff ? 'Creating Repo...' : 'Kickoff on GitHub'}</span>
+                </button>
+              )}
+            </div>
+            {kickoffError && (
+              <div style={{ marginTop: '8px', fontSize: '0.78rem', color: '#fca5a5' }}>
+                {kickoffError}
+              </div>
+            )}
           </div>
+
+          {/* Phase-Wise MVP Breakdown (What's Done vs What's Left) */}
+          {project.phases && project.phases.length > 0 && (
+            <div style={{ marginBottom: '20px' }}>
+              <span style={{ fontSize: '0.75rem', color: '#64748b', textTransform: 'uppercase', fontWeight: 700, display: 'block', marginBottom: '10px' }}>
+                Phase-Wise MVP Breakdown
+              </span>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                {project.phases.map((phase, idx) => (
+                  <div
+                    key={`${phase.name}-${idx}`}
+                    style={{
+                      background: 'rgba(15, 23, 42, 0.7)',
+                      border: '1px solid rgba(56, 189, 248, 0.15)',
+                      borderRadius: '10px',
+                      padding: '12px 14px'
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', gap: '8px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <strong style={{ fontSize: '0.88rem', color: '#f1f5f9' }}>{phase.name}</strong>
+                        {phase.isMvp && (
+                          <span style={{ fontSize: '0.66rem', fontWeight: 700, padding: '1px 7px', borderRadius: '9999px', background: 'rgba(16, 185, 129, 0.18)', color: '#34d399', border: '1px solid rgba(16, 185, 129, 0.35)' }}>
+                            MVP
+                          </span>
+                        )}
+                      </div>
+                      <span style={{ fontSize: '0.78rem', fontWeight: 700, color: phase.progress === 100 ? '#34d399' : '#38bdf8' }}>
+                        {phase.progress}% ({phase.doneItems.length}/{phase.doneItems.length + phase.pendingItems.length})
+                      </span>
+                    </div>
+
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px' }}>
+                      <div>
+                        <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#34d399', marginBottom: '4px', textTransform: 'uppercase' }}>
+                          Done ({phase.doneItems.length})
+                        </div>
+                        {phase.doneItems.length === 0 ? (
+                          <span style={{ fontSize: '0.75rem', color: '#64748b' }}>None completed yet</span>
+                        ) : (
+                          <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                            {phase.doneItems.map((item) => (
+                              <li key={item.id} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.76rem', color: '#94a3b8' }}>
+                                <CheckCircle2 size={12} color="#10b981" style={{ flexShrink: 0 }} />
+                                <span style={{ textDecoration: 'line-through' }}>{item.title}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+
+                      <div>
+                        <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#fbbf24', marginBottom: '4px', textTransform: 'uppercase' }}>
+                          What&apos;s Left ({phase.pendingItems.length})
+                        </div>
+                        {phase.pendingItems.length === 0 ? (
+                          <span style={{ fontSize: '0.75rem', color: '#34d399' }}>All items complete!</span>
+                        ) : (
+                          <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                            {phase.pendingItems.map((item) => (
+                              <li key={item.id} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.76rem', color: '#e2e8f0' }}>
+                                <Circle size={12} color="#f59e0b" style={{ flexShrink: 0 }} />
+                                {item.url ? (
+                                  <a href={item.url} target="_blank" rel="noreferrer" style={{ color: '#e2e8f0', textDecoration: 'none' }}>
+                                    {item.title}
+                                  </a>
+                                ) : (
+                                  <span>{item.title}</span>
+                                )}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Description */}
           <div style={{ marginBottom: '20px' }}>
