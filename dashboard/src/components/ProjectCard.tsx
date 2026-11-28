@@ -1,6 +1,6 @@
 import React from 'react';
 import { Project } from '../types/project';
-import { Folder, Edit3, ArrowUpRight, Layers } from 'lucide-react';
+import { Folder, Edit3, ArrowUpRight, Layers, GitBranch } from 'lucide-react';
 
 interface ProjectCardProps {
   project: Project;
@@ -52,7 +52,10 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
   onEcosystemClick
 }) => {
   const statusStyle = getStatusBadgeStyle(project.status);
-  const progress = typeof project.progress === 'number' ? Math.max(0, Math.min(100, project.progress)) : 0;
+  const progress = typeof project.mvpProgress === 'number'
+    ? Math.max(0, Math.min(100, project.mvpProgress))
+    : (typeof project.progress === 'number' ? Math.max(0, Math.min(100, project.progress)) : 0);
+  const activePhase = project.phases?.find(p => p.status !== 'completed') || project.phases?.[0];
 
   return (
     <div
@@ -127,14 +130,24 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
 
       {/* Subtle Progress Bar */}
       <div style={{ marginTop: 'auto', paddingTop: '10px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-          <span style={{ fontSize: '0.68rem', color: '#64748b', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-            Progress
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px', gap: '8px' }}>
+          <span style={{ fontSize: '0.68rem', color: '#64748b', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {activePhase ? `${activePhase.name}${activePhase.isMvp ? ' (MVP)' : ''}` : 'Progress'}
           </span>
           <span style={{ fontSize: '0.72rem', color: '#94a3b8', fontFamily: 'monospace', fontWeight: 600 }}>
             {progress}%
           </span>
         </div>
+        {project.linkedRepo ? (
+          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.68rem', color: '#38bdf8', marginBottom: '5px' }}>
+            <GitBranch size={11} />
+            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{project.linkedRepo}</span>
+          </div>
+        ) : (
+          <div style={{ fontSize: '0.68rem', color: '#f59e0b', marginBottom: '5px' }}>
+            Pending • No linked repo
+          </div>
+        )}
         <div
           style={{
             height: '4px',
