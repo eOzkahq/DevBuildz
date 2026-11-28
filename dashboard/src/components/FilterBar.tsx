@@ -27,7 +27,8 @@ export const FilterBar: React.FC<FilterBarProps> = ({
     filter.category !== 'all' ||
     filter.tag !== 'all' ||
     filter.parent !== 'all' ||
-    filter.status !== 'all';
+    filter.status !== 'all' ||
+    Boolean(filter.pendingOnly);
 
   const statuses: ProjectStatus[] = ['Planned', 'In Progress', 'On Hold', 'Completed'];
 
@@ -115,6 +116,16 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             ))}
             <option value="independent">Independent Only</option>
           </select>
+
+          {/* Pending Projects Toggle */}
+          <button
+            type="button"
+            className={`btn btn-sm ${filter.pendingOnly ? 'btn-primary' : 'btn-secondary'}`}
+            onClick={() => onFilterChange({ pendingOnly: !filter.pendingOnly })}
+            title="Show only unlinked, 0% MVP, or stalled projects"
+          >
+            <span>Pending Only</span>
+          </button>
 
           {/* Sort Select */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
