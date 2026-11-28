@@ -11,6 +11,23 @@
     "tags": [
       "ai"
     ],
-    "readme": "# Project 1 — Alisa\n\n- **Catalog number:** 1\n- **Category:** AI / Developer Tools\n- **Status:** In Progress\n\n### AI / Developer Tools\n\n## Overview\n\nadkjsa\n\n## Current Status\n\n**In Progress**\n\nThe exact functionality, technical approach, and scope are defined according to current project phase.\n\n## Guiding Principle\n\n**Build with purpose. Define meaningful outcomes. Move from concept to execution.**\n\n---\n\n## Project Information\n\nThis folder documents an idea and concept only. No implementation is included here, and this description is not a claim that a working project exists.\n\n[← Back to the master project list](../README.md)"
+    "readme": "# Project 1 — Alisa\n\n- **Catalog number:** 1\n- **Category:** AI / Developer Tools\n- **Status:** In Progress\n\n### AI / Developer Tools\n\n## Overview\n\nadkjsa\n\n## Current Status\n\n**In Progress**\n\nThe exact functionality, technical approach, and scope are defined according to current project phase.\n\n## Guiding Principle\n\n**Build with purpose. Define meaningful outcomes. Move from concept to execution.**\n\n---\n\n## Project Information\n\nThis folder documents an idea and concept only. No implementation is included here, and this description is not a claim that a working project exists.\n\n[← Back to the master project list](../README.md)",
+    "mvpProgress": 0,
+    "linkedRepo": "Kush05Bhardwaj/alisa",
+    "repoUrl": "https://github.com/Kush05Bhardwaj/alisa",
+    "phases": [
+      {
+        "name": "Phase 1: MVP",
+        "isMvp": true,
+        "status": "pending",
+        "progress": 0,
+        "doneItems": [],
+        "pendingItems": [],
+        "milestoneNumber": 1,
+        "url": "https://github.com/Kush05Bhardwaj/alisa/milestone/1"
+      }
+    ],
+    "lastSyncedAt": "2026-11-28T18:39:04.284Z",
+    "lastCommitAt": "2026-11-28T18:39:04.284Z"
   }
 ]
