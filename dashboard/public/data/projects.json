@@ -82,7 +82,7 @@
     "folder": "06-codeatlas",
     "category": "Developer Tools / AI",
     "status": "In Progress",
-    "progress": 25,
+    "progress": 90,
     "parent": "CodeAtlas",
     "description": "Project 6: CodeAtlas. Developer Tools / AI.",
     "tags": [
@@ -90,7 +90,564 @@
       "CodeAtlas",
       "Developer Tools"
     ],
-    "readme": "# CodeAtlas\n\n> Understand codebases. Explore their evolution. Navigate engineering complexity.\n\n**Project:** CodeAtlas  \n**Catalog Number:** 6  \n**Category:** Developer Tools / AI  \n**Status:** Major ongoing concept and development project  \n\n---\n\n## 1. About CodeAtlas\n\nCodeAtlas is an AI-powered codebase intelligence, developer onboarding and observability platform that converts Git repositories into interactive, searchable representations of software architecture.\n\nIts purpose is to reduce developer ramp-up time, improve codebase understanding and help developers make informed engineering decisions.\n\nUnderstanding an unfamiliar codebase often requires navigating thousands of files, tracing dependencies, reading historical commits, investigating issues and understanding how individual components interact.\n\nCodeAtlas aims to bring this information together into one connected developer experience.\n\nRather than treating a repository as a collection of disconnected files, CodeAtlas helps developers understand it as an interconnected system that evolves over time.\n\nThe broader vision extends beyond architecture visualization into development history, issue investigation, contribution assistance, GitHub activity and practical developer learning.\n\n> **Core vision:** Turn any Git repository into an understandable, explorable and intelligent engineering environment.\n\n---\n\n## 2. The Problem\n\nDevelopers regularly encounter challenges when entering unfamiliar repositories or working with large software systems.\n\nCommon problems include:\n- Understanding an unfamiliar project structure.\n- Finding where a particular feature is implemented.\n- Identifying dependencies between files and components.\n- Understanding API routes and internal relationships.\n- Determining which files are responsible for an issue.\n- Understanding why previous architectural decisions were made.\n- Identifying files with high development activity or maintenance risk.\n- Estimating the impact of proposed changes.\n- Understanding how an unfamiliar project has evolved.\n- Finding suitable open-source contribution opportunities.\n\nTraditional repository browsing, Git history and documentation provide pieces of this information, but developers still have to connect those pieces manually.\n\nCodeAtlas aims to make that process more connected, searchable and intelligent.\n\n---\n\n## 3. Core Codebase Intelligence\n\nThe primary CodeAtlas experience revolves around understanding and analysing software repositories.\n\n### 3.1 Interactive Architecture Map\nConvert supported repositories into interactive architecture graphs.\n\nPotentially represented elements include:\n- Files and folders.\n- Functions and symbols.\n- API routes.\n- Import dependencies.\n- Component relationships.\n- Internal module connections.\n\nThe architecture graph should allow developers to explore how different parts of a repository connect.\n\nThe current parsing direction includes JavaScript, TypeScript and Python repositories. Additional language support can be explored later.\n\n### 3.2 Issue-to-Code Mapping\nHelp developers identify the parts of a codebase potentially responsible for a GitHub issue.\n\nThe described ranking approach combines multiple signals:\n- Vector embeddings.\n- Trigram matching.\n- Graph topology.\n- Git churn.\n\nThe objective is to identify relevant files and provide developers with a more focused starting point for investigation.\n\nThe system should explain why particular files are considered relevant rather than presenting unexplained rankings.\n\n### 3.3 RAG Architectural Chat\nAllow developers to ask natural-language questions about a repository.\n\nExample:\n> *\"Where is session authentication handled?\"*\n\nThe system should retrieve relevant repository information and provide answers grounded in the codebase.\n\nResponses should include exact file references and supporting code citations wherever possible.\n\n### 3.4 Git Churn and Hotspot Analysis\nExplore repository development activity through:\n- Commit frequency.\n- Lines changed.\n- Author ownership.\n- Frequently modified files.\n- Concentrated maintenance responsibility.\n\nThis can help identify potential hotspots, brittle areas and single-maintainer knowledge silos.\n\nThese indicators should be treated as engineering signals rather than automatic proof of poor code quality.\n\n### 3.5 PR Blast Radius\nAnalyse the possible impact of modifying a particular file or component.\n\nUsing repository dependency relationships, CodeAtlas can identify downstream components and services that may be affected.\n\nThe objective is to help developers understand the potential consequences of a change before implementation.\n\n---\n\n## 4. Chronos — The Codebase Time Machine\n\nChronos should become an integrated part of CodeAtlas.\n\nCodeAtlas explains how a repository is structured.  \nChronos explains how that structure evolved.\n\nInstead of displaying Git commits as isolated historical events, Chronos aims to connect changes with the architecture and relationships that existed at different points in time.\n\n### Potential capabilities\n- Historical repository exploration.\n- Commit and change timelines.\n- File and component evolution.\n- Git blame and ownership exploration.\n- Historical architecture reconstruction.\n- PR and discussion context.\n- Understanding why particular changes occurred.\n- Exploring the consequences of earlier architectural decisions.\n\n### Example experience\nA developer selects a database model and asks:\n> *\"Why was the subscription_status enum added in July?\"*\n\nChronos could retrieve the relevant historical PR, discussion, commit and code changes. A timeline-based interface could allow developers to explore earlier versions of the architecture.\n\n### Historical Impact Exploration\nChronos could also support questions such as:\n> *\"If I refactor this file today, what downstream components might be affected?\"*\n\nThis would combine historical understanding with CodeAtlas's current dependency graph.\n\n> **Product direction:** Chronos is not intended to remain a separate, disconnected product. It is a core capability within CodeAtlas.\n\n---\n\n## 5. AI-Powered Open Source Contribution Assistant\n\nCodeAtlas is also intended to help developers discover and contribute to open-source software.\n\nFinding an issue is only one part of contributing. Developers often struggle to understand the repository, identify the correct files, understand contribution guidelines and prepare a valid pull request.\n\nThe contribution assistant aims to reduce this friction.\n\n### Potential capabilities\n- Discover relevant open-source repositories.\n- Find suitable GitHub issues.\n- Understand issue requirements.\n- Analyse repository architecture through CodeAtlas.\n- Identify relevant files and components.\n- Explain contribution guidelines.\n- Help developers understand the required changes.\n- Assist with implementation planning.\n- Support branch and pull request workflows.\n- Explain review feedback and requested changes.\n\n### Connected Workflow\nA possible experience:\n1. Discover a suitable open-source project.\n2. Select an issue.\n3. Explore the repository using CodeAtlas.\n4. Identify the relevant code through issue-to-code mapping.\n5. Understand historical context through Chronos.\n6. Prepare an implementation plan.\n7. Work on the contribution.\n8. Prepare and submit a pull request.\n9. Understand review comments and requested changes.\n\nThe assistant should support developers rather than misrepresenting automated work as their own independent contribution. Actual contribution actions should remain under the developer's control.\n\n---\n\n## 6. GitHub Achievement Tracker\n\nThe GitHub Achievement Tracker is another related capability intended to become part of the wider CodeAtlas experience.\n\nIts purpose is to help developers understand and track their GitHub achievements, contribution activity and development milestones.\n\n### Potential capabilities\n- GitHub achievement tracking.\n- Contribution activity monitoring.\n- Developer milestone tracking.\n- Progress visualization.\n- Achievement history.\n- Personal developer profiles.\n- Activity summaries.\n\nThe tracker should complement the wider developer intelligence experience rather than become an unrelated dashboard. The exact integration boundaries and available GitHub data should be investigated before implementation.\n\n---\n\n## 7. Developer Sandbox and GitHub Learning\n\nCodeAtlas could also provide a practical learning environment for developers who are unfamiliar with GitHub and collaborative software development.\n\nThe intention is to help developers understand real development workflows through practical exercises.\n\nThis is not intended to turn CodeAtlas into a generic programming course platform. Its focus should remain on repository understanding and the practical processes used in software development.\n\n### Potential Learning Areas\n- What Git and GitHub are.\n- Repository structure.\n- Cloning and forking repositories.\n- Branch creation and management.\n- Making changes.\n- Commit history and commit messages.\n- Push and pull operations.\n- Pull request creation.\n- Code review.\n- Review comments and requested changes.\n- Merge conflicts.\n- GitHub Issues.\n- Labels and milestones.\n- GitHub Actions and CI/CD basics.\n\n### Practical Sandbox\nDevelopers could work inside controlled practice repositories or isolated workspaces.\n\nA learning exercise might ask a developer to:\n1. Explore a repository.\n2. Create a branch.\n3. Make a small change.\n4. Commit the change.\n5. Push the branch.\n6. Open a pull request.\n7. Respond to review feedback.\n8. Complete the workflow.\n\nThe system could evaluate whether the required steps were correctly performed.\n\n### Learning and Real Contributions\nThe sandbox and the Open Source Contribution Assistant should complement each other. The sandbox can help developers understand unfamiliar workflows before they participate in actual projects. The contribution assistant can then help them transition into real repository contributions.\n\nPractice environments must be isolated from production repositories and must not modify a user's real projects without authorization.\n\n---\n\n## 8. Developer Achievements and Verifiable Credentials\n\nA further direction is to recognize practical developer competencies through customized achievements and badges.\n\nThe goal is to move beyond simple participation-based badges. Credentials should ideally represent demonstrated abilities.\n\n### Potential achievements\n- Git Fundamentals.\n- Repository Explorer.\n- Branch Management.\n- Commit Practitioner.\n- Pull Request Practitioner.\n- Code Review Contributor.\n- Open Source Contributor.\n- Repository Investigator.\n- Architecture Explorer.\n- CI/CD Workflow Practitioner.\n\n### Personalized Credentials\nA developer could receive customized achievements based on completed exercises and verified activities.\n\nPotential credential information:\n- Developer identity or profile.\n- Achievement name.\n- Competencies demonstrated.\n- Assessment criteria.\n- Completion evidence.\n- Issuing organization.\n- Issue date.\n- Unique credential identifier.\n- Verification status.\n\n### Verification and Standards\nInvestigate established credential standards, including Open Badges 3.0 and verifiable credentials.\n\nThe goal is to create credentials that can eventually be shared and independently verified. Industry recognition should not be assumed. It would require transparent assessment criteria, reliable evidence, external validation and partnerships with relevant organizations.\n\nThe exact credential system remains an area for research.\n\n---\n\n## 9. OmniQuery — Independent Database Intelligence Integration\n\nOmniQuery is a related but independent developer tool.\n\nIts purpose is to allow developers to interact with databases using natural language and perform database operations through controlled workflows.\n\nCodeAtlas should not become a full database query execution platform. Bundling database drivers, credentials, transaction handling and production database execution into CodeAtlas would introduce additional security and architectural complexity.\n\nThe intended direction is to keep OmniQuery independent and connect it through a lightweight integration bridge.\n\n### Example\nA developer selects a database model or relevant database node within CodeAtlas. An option could allow them to:\n> *\"Open in OmniQuery\"*\n\nOmniQuery then handles database-specific operations.\n\n### OmniQuery Workflow\n```text\nAsk → Preview → Simulate → Approve → Run → Rollback\n```\n\nCodeAtlas remains responsible for codebase understanding and architectural impact analysis.  \nOmniQuery remains responsible for database intelligence and execution.\n\n### Cross-Engine Example\nA developer wants to rename `subscription_status` to `plan_state` and backfill null values with `free`.\n\nA possible workflow:\n1. CodeAtlas identifies the relevant model and dependent components.\n2. Chronos retrieves the historical context behind the existing field.\n3. OmniQuery prepares the database migration.\n4. OmniQuery previews affected records and prepares a rollback strategy.\n5. CodeAtlas highlights the API routes and frontend components that may need corresponding changes.\n\nThis demonstrates the value of connected developer tools without merging their responsibilities.\n\n---\n\n## 10. Connected Repository Ecosystem\n\nCodeAtlas should be capable of analysing different Git repositories, including selected projects from the DevBuildz ecosystem.\n\nDevBuildz is a collection of independent project ideas and development efforts.\n\nSelected repositories could be connected to CodeAtlas to explore:\n- Architecture mapping.\n- File and module relationships.\n- Dependency analysis.\n- Codebase exploration.\n- Repository history.\n- Issue investigation.\n- Development activity.\n- Potential architectural improvements.\n\nDevBuildz is a source of repositories to analyse, not a training playground that users are expected to modify. The repository owner should control access and determine which projects are available for analysis.\n\nThe same architecture should eventually support other public or authorized private Git repositories.\n\n---\n\n## 11. Unified Developer Workflow\n\nThe broader CodeAtlas vision is to connect the different capabilities into one coherent developer experience.\n\nConsider a developer working on an unfamiliar application:\n\n- **Step 1 — Understand:** The developer connects a Git repository. CodeAtlas analyses its structure and builds an interactive architecture representation.\n- **Step 2 — Investigate:** The developer selects a component, issue or file. CodeAtlas explains relevant dependencies and identifies related code.\n- **Step 3 — Understand History:** Chronos helps investigate earlier changes, commits, discussions and architectural evolution.\n- **Step 4 — Plan:** The developer uses repository intelligence and historical context to understand the scope of a proposed change.\n- **Step 5 — Contribute:** The Open Source Contribution Assistant helps the developer work through the contribution process.\n- **Step 6 — Learn:** The Sandbox provides a controlled environment for understanding unfamiliar GitHub workflows.\n- **Step 7 — Track:** GitHub Achievement Tracker records relevant milestones and activity.\n- **Step 8 — Demonstrate:** The credential system can recognize verified competencies through evidence-backed achievements.\n- **Step 9 — Database Operations:** Where necessary, the developer can use the OmniQuery integration bridge for separate database operations.\n\nThe purpose is to connect understanding, investigation, contribution and learning without turning every capability into one monolithic system.\n\n---\n\n## 12. Product Architecture and Boundaries\n\nThe following represents a conceptual product organization, not a finalized technical architecture.\n\n```text\n                           CODEATLAS\n                 Unified Developer Intelligence\n                               │\n       ┌───────────────────────┼───────────────────────┐\n       ▼                       ▼                       ▼\nCODEBASE INTELLIGENCE       CHRONOS             DEVELOPER TOOLS\n  ├── Architecture Graph      └── Historical      ├── Open Source Assistant\n  ├── RAG Chat                    Exploration     └── GitHub Tracker\n  ├── Issue Mapping           └── Git Evolution\n  ├── Git Churn\n  └── PR Blast Radius\n                               │\n                               ▼\n                      LEARNING ENVIRONMENT\n                        ├── Sandbox\n                        └── Credentials & Badges\n                               │\n                               ▼\n                       EXTERNAL BRIDGES\n                               │\n                               ▼\n                           OMNIQUERY\n                   Independent Database Tool\n```\n\n### Important Product Boundaries\n\n- **CodeAtlas Core:** Responsible for repository understanding, architecture intelligence, issue mapping, RAG and change impact analysis.\n- **Chronos:** An integrated CodeAtlas capability for repository history and evolution.\n- **Developer Tools:** GitHub Achievement Tracker and AI-Powered Open Source Contribution Assistant.\n- **Learning Environment:** Sandbox-based GitHub learning and practical competency assessment.\n- **Credential System:** Evidence-backed achievements and verifiable credentials.\n- **OmniQuery:** An independent database intelligence product connected through a lightweight bridge.\n\nThese boundaries should guide future design without prematurely deciding deployment or implementation architecture.\n\n---\n\n## 13. Research and Open Questions\n\nCodeAtlas is a substantial project. Several decisions require additional research.\n\n### Repository Intelligence\n- Supported programming languages.\n- AST parsing and graph representation.\n- Incremental repository indexing.\n- Large repository handling.\n- Dependency graph accuracy.\n- Search and retrieval quality.\n- Multi-repository analysis.\n\n### Chronos\n- Historical graph reconstruction.\n- Commit and PR relationship modelling.\n- Historical architecture comparison.\n- Efficient historical indexing.\n- Combining Git history with current code intelligence.\n\n### Developer Integrations\n- GitHub API capabilities and permissions.\n- GitHub Achievement Tracker integration.\n- Open-source issue discovery.\n- Contribution workflow automation.\n- GitHub review and CI/CD integration.\n\n### Sandbox\n- Isolated execution environments.\n- Temporary repository workspaces.\n- Safe GitHub integration.\n- Automated assessment.\n- Learning progression.\n- Protection against unauthorized repository modifications.\n\n### Credentials\n- Competency frameworks.\n- Assessment evidence.\n- Credential issuance.\n- Open Badges 3.0 compatibility.\n- Independent verification.\n- External recognition.\n\n### OmniQuery\n- Lightweight integration interface.\n- Database model linking.\n- Cross-tool context sharing.\n- Secure separation of database execution and repository analysis.\n\n### Platform\n- Deployment models.\n- Authentication and authorization.\n- Repository privacy.\n- Data ownership.\n- Scalability.\n- Performance and infrastructure requirements.\n\nThese are research areas, not finalized decisions.\n\n---\n\n## 14. Current Understanding\n\nCodeAtlas is a major, long-term developer intelligence project.\n\nIts foundational vision is to make software repositories easier to understand, investigate, maintain and contribute to.\n\nThe established product direction includes:\n- Interactive repository architecture mapping.\n- Issue-to-code mapping.\n- RAG-based architectural chat.\n- Git churn and hotspot analysis.\n- PR blast-radius analysis.\n- Chronos as an integrated codebase history engine.\n\nThe broader ecosystem also explores:\n- AI-powered Open Source Contribution Assistant.\n- GitHub Achievement Tracker.\n- Practical GitHub learning through a developer sandbox.\n- Evidence-backed developer achievements and verifiable credentials.\n- OmniQuery integration through an independent bridge.\n- Mapping and analysing selected DevBuildz and external Git repositories.\n\nThe exact implementation status of each capability must be verified against the existing source code and project records. No proposed capability should be described as implemented without evidence.\n\nCodeAtlas should evolve through research, experimentation and deliberate architectural decisions.\n\n> **The ultimate vision:** A connected environment where developers can understand software, investigate its history, assess the impact of changes, contribute to real projects and demonstrate their engineering capabilities.\n\n---\n\n## Project Information\n\n- **Project:** CodeAtlas\n- **Catalog Number:** 6\n- **Category:** Developer Tools / AI\n- **Status:** Major ongoing concept and development project\n\nThis folder documents the project vision and development direction. Implementation status must be established from the actual repository and verified project records.\n\n[← Back to the master project list](../README.md)\n"
+    "readme": "# CodeAtlas\n\n> Understand codebases. Explore their evolution. Navigate engineering complexity.\n\n**Project:** CodeAtlas  \n**Catalog Number:** 6  \n**Category:** Developer Tools / AI  \n**Status:** Major ongoing concept and development project  \n\n---\n\n## 1. About CodeAtlas\n\nCodeAtlas is an AI-powered codebase intelligence, developer onboarding and observability platform that converts Git repositories into interactive, searchable representations of software architecture.\n\nIts purpose is to reduce developer ramp-up time, improve codebase understanding and help developers make informed engineering decisions.\n\nUnderstanding an unfamiliar codebase often requires navigating thousands of files, tracing dependencies, reading historical commits, investigating issues and understanding how individual components interact.\n\nCodeAtlas aims to bring this information together into one connected developer experience.\n\nRather than treating a repository as a collection of disconnected files, CodeAtlas helps developers understand it as an interconnected system that evolves over time.\n\nThe broader vision extends beyond architecture visualization into development history, issue investigation, contribution assistance, GitHub activity and practical developer learning.\n\n> **Core vision:** Turn any Git repository into an understandable, explorable and intelligent engineering environment.\n\n---\n\n## 2. The Problem\n\nDevelopers regularly encounter challenges when entering unfamiliar repositories or working with large software systems.\n\nCommon problems include:\n- Understanding an unfamiliar project structure.\n- Finding where a particular feature is implemented.\n- Identifying dependencies between files and components.\n- Understanding API routes and internal relationships.\n- Determining which files are responsible for an issue.\n- Understanding why previous architectural decisions were made.\n- Identifying files with high development activity or maintenance risk.\n- Estimating the impact of proposed changes.\n- Understanding how an unfamiliar project has evolved.\n- Finding suitable open-source contribution opportunities.\n\nTraditional repository browsing, Git history and documentation provide pieces of this information, but developers still have to connect those pieces manually.\n\nCodeAtlas aims to make that process more connected, searchable and intelligent.\n\n---\n\n## 3. Core Codebase Intelligence\n\nThe primary CodeAtlas experience revolves around understanding and analysing software repositories.\n\n### 3.1 Interactive Architecture Map\nConvert supported repositories into interactive architecture graphs.\n\nPotentially represented elements include:\n- Files and folders.\n- Functions and symbols.\n- API routes.\n- Import dependencies.\n- Component relationships.\n- Internal module connections.\n\nThe architecture graph should allow developers to explore how different parts of a repository connect.\n\nThe current parsing direction includes JavaScript, TypeScript and Python repositories. Additional language support can be explored later.\n\n### 3.2 Issue-to-Code Mapping\nHelp developers identify the parts of a codebase potentially responsible for a GitHub issue.\n\nThe described ranking approach combines multiple signals:\n- Vector embeddings.\n- Trigram matching.\n- Graph topology.\n- Git churn.\n\nThe objective is to identify relevant files and provide developers with a more focused starting point for investigation.\n\nThe system should explain why particular files are considered relevant rather than presenting unexplained rankings.\n\n### 3.3 RAG Architectural Chat\nAllow developers to ask natural-language questions about a repository.\n\nExample:\n> *\"Where is session authentication handled?\"*\n\nThe system should retrieve relevant repository information and provide answers grounded in the codebase.\n\nResponses should include exact file references and supporting code citations wherever possible.\n\n### 3.4 Git Churn and Hotspot Analysis\nExplore repository development activity through:\n- Commit frequency.\n- Lines changed.\n- Author ownership.\n- Frequently modified files.\n- Concentrated maintenance responsibility.\n\nThis can help identify potential hotspots, brittle areas and single-maintainer knowledge silos.\n\nThese indicators should be treated as engineering signals rather than automatic proof of poor code quality.\n\n### 3.5 PR Blast Radius\nAnalyse the possible impact of modifying a particular file or component.\n\nUsing repository dependency relationships, CodeAtlas can identify downstream components and services that may be affected.\n\nThe objective is to help developers understand the potential consequences of a change before implementation.\n\n---\n\n## 4. Chronos — The Codebase Time Machine\n\nChronos should become an integrated part of CodeAtlas.\n\nCodeAtlas explains how a repository is structured.  \nChronos explains how that structure evolved.\n\nInstead of displaying Git commits as isolated historical events, Chronos aims to connect changes with the architecture and relationships that existed at different points in time.\n\n### Potential capabilities\n- Historical repository exploration.\n- Commit and change timelines.\n- File and component evolution.\n- Git blame and ownership exploration.\n- Historical architecture reconstruction.\n- PR and discussion context.\n- Understanding why particular changes occurred.\n- Exploring the consequences of earlier architectural decisions.\n\n### Example experience\nA developer selects a database model and asks:\n> *\"Why was the subscription_status enum added in July?\"*\n\nChronos could retrieve the relevant historical PR, discussion, commit and code changes. A timeline-based interface could allow developers to explore earlier versions of the architecture.\n\n### Historical Impact Exploration\nChronos could also support questions such as:\n> *\"If I refactor this file today, what downstream components might be affected?\"*\n\nThis would combine historical understanding with CodeAtlas's current dependency graph.\n\n> **Product direction:** Chronos is not intended to remain a separate, disconnected product. It is a core capability within CodeAtlas.\n\n---\n\n## 5. AI-Powered Open Source Contribution Assistant\n\nCodeAtlas is also intended to help developers discover and contribute to open-source software.\n\nFinding an issue is only one part of contributing. Developers often struggle to understand the repository, identify the correct files, understand contribution guidelines and prepare a valid pull request.\n\nThe contribution assistant aims to reduce this friction.\n\n### Potential capabilities\n- Discover relevant open-source repositories.\n- Find suitable GitHub issues.\n- Understand issue requirements.\n- Analyse repository architecture through CodeAtlas.\n- Identify relevant files and components.\n- Explain contribution guidelines.\n- Help developers understand the required changes.\n- Assist with implementation planning.\n- Support branch and pull request workflows.\n- Explain review feedback and requested changes.\n\n### Connected Workflow\nA possible experience:\n1. Discover a suitable open-source project.\n2. Select an issue.\n3. Explore the repository using CodeAtlas.\n4. Identify the relevant code through issue-to-code mapping.\n5. Understand historical context through Chronos.\n6. Prepare an implementation plan.\n7. Work on the contribution.\n8. Prepare and submit a pull request.\n9. Understand review comments and requested changes.\n\nThe assistant should support developers rather than misrepresenting automated work as their own independent contribution. Actual contribution actions should remain under the developer's control.\n\n---\n\n## 6. GitHub Achievement Tracker\n\nThe GitHub Achievement Tracker is another related capability intended to become part of the wider CodeAtlas experience.\n\nIts purpose is to help developers understand and track their GitHub achievements, contribution activity and development milestones.\n\n### Potential capabilities\n- GitHub achievement tracking.\n- Contribution activity monitoring.\n- Developer milestone tracking.\n- Progress visualization.\n- Achievement history.\n- Personal developer profiles.\n- Activity summaries.\n\nThe tracker should complement the wider developer intelligence experience rather than become an unrelated dashboard. The exact integration boundaries and available GitHub data should be investigated before implementation.\n\n---\n\n## 7. Developer Sandbox and GitHub Learning\n\nCodeAtlas could also provide a practical learning environment for developers who are unfamiliar with GitHub and collaborative software development.\n\nThe intention is to help developers understand real development workflows through practical exercises.\n\nThis is not intended to turn CodeAtlas into a generic programming course platform. Its focus should remain on repository understanding and the practical processes used in software development.\n\n### Potential Learning Areas\n- What Git and GitHub are.\n- Repository structure.\n- Cloning and forking repositories.\n- Branch creation and management.\n- Making changes.\n- Commit history and commit messages.\n- Push and pull operations.\n- Pull request creation.\n- Code review.\n- Review comments and requested changes.\n- Merge conflicts.\n- GitHub Issues.\n- Labels and milestones.\n- GitHub Actions and CI/CD basics.\n\n### Practical Sandbox\nDevelopers could work inside controlled practice repositories or isolated workspaces.\n\nA learning exercise might ask a developer to:\n1. Explore a repository.\n2. Create a branch.\n3. Make a small change.\n4. Commit the change.\n5. Push the branch.\n6. Open a pull request.\n7. Respond to review feedback.\n8. Complete the workflow.\n\nThe system could evaluate whether the required steps were correctly performed.\n\n### Learning and Real Contributions\nThe sandbox and the Open Source Contribution Assistant should complement each other. The sandbox can help developers understand unfamiliar workflows before they participate in actual projects. The contribution assistant can then help them transition into real repository contributions.\n\nPractice environments must be isolated from production repositories and must not modify a user's real projects without authorization.\n\n---\n\n## 8. Developer Achievements and Verifiable Credentials\n\nA further direction is to recognize practical developer competencies through customized achievements and badges.\n\nThe goal is to move beyond simple participation-based badges. Credentials should ideally represent demonstrated abilities.\n\n### Potential achievements\n- Git Fundamentals.\n- Repository Explorer.\n- Branch Management.\n- Commit Practitioner.\n- Pull Request Practitioner.\n- Code Review Contributor.\n- Open Source Contributor.\n- Repository Investigator.\n- Architecture Explorer.\n- CI/CD Workflow Practitioner.\n\n### Personalized Credentials\nA developer could receive customized achievements based on completed exercises and verified activities.\n\nPotential credential information:\n- Developer identity or profile.\n- Achievement name.\n- Competencies demonstrated.\n- Assessment criteria.\n- Completion evidence.\n- Issuing organization.\n- Issue date.\n- Unique credential identifier.\n- Verification status.\n\n### Verification and Standards\nInvestigate established credential standards, including Open Badges 3.0 and verifiable credentials.\n\nThe goal is to create credentials that can eventually be shared and independently verified. Industry recognition should not be assumed. It would require transparent assessment criteria, reliable evidence, external validation and partnerships with relevant organizations.\n\nThe exact credential system remains an area for research.\n\n---\n\n## 9. OmniQuery — Independent Database Intelligence Integration\n\nOmniQuery is a related but independent developer tool.\n\nIts purpose is to allow developers to interact with databases using natural language and perform database operations through controlled workflows.\n\nCodeAtlas should not become a full database query execution platform. Bundling database drivers, credentials, transaction handling and production database execution into CodeAtlas would introduce additional security and architectural complexity.\n\nThe intended direction is to keep OmniQuery independent and connect it through a lightweight integration bridge.\n\n### Example\nA developer selects a database model or relevant database node within CodeAtlas. An option could allow them to:\n> *\"Open in OmniQuery\"*\n\nOmniQuery then handles database-specific operations.\n\n### OmniQuery Workflow\n```text\nAsk → Preview → Simulate → Approve → Run → Rollback\n```\n\nCodeAtlas remains responsible for codebase understanding and architectural impact analysis.  \nOmniQuery remains responsible for database intelligence and execution.\n\n### Cross-Engine Example\nA developer wants to rename `subscription_status` to `plan_state` and backfill null values with `free`.\n\nA possible workflow:\n1. CodeAtlas identifies the relevant model and dependent components.\n2. Chronos retrieves the historical context behind the existing field.\n3. OmniQuery prepares the database migration.\n4. OmniQuery previews affected records and prepares a rollback strategy.\n5. CodeAtlas highlights the API routes and frontend components that may need corresponding changes.\n\nThis demonstrates the value of connected developer tools without merging their responsibilities.\n\n---\n\n## 10. Connected Repository Ecosystem\n\nCodeAtlas should be capable of analysing different Git repositories, including selected projects from the DevBuildz ecosystem.\n\nDevBuildz is a collection of independent project ideas and development efforts.\n\nSelected repositories could be connected to CodeAtlas to explore:\n- Architecture mapping.\n- File and module relationships.\n- Dependency analysis.\n- Codebase exploration.\n- Repository history.\n- Issue investigation.\n- Development activity.\n- Potential architectural improvements.\n\nDevBuildz is a source of repositories to analyse, not a training playground that users are expected to modify. The repository owner should control access and determine which projects are available for analysis.\n\nThe same architecture should eventually support other public or authorized private Git repositories.\n\n---\n\n## 11. Unified Developer Workflow\n\nThe broader CodeAtlas vision is to connect the different capabilities into one coherent developer experience.\n\nConsider a developer working on an unfamiliar application:\n\n- **Step 1 — Understand:** The developer connects a Git repository. CodeAtlas analyses its structure and builds an interactive architecture representation.\n- **Step 2 — Investigate:** The developer selects a component, issue or file. CodeAtlas explains relevant dependencies and identifies related code.\n- **Step 3 — Understand History:** Chronos helps investigate earlier changes, commits, discussions and architectural evolution.\n- **Step 4 — Plan:** The developer uses repository intelligence and historical context to understand the scope of a proposed change.\n- **Step 5 — Contribute:** The Open Source Contribution Assistant helps the developer work through the contribution process.\n- **Step 6 — Learn:** The Sandbox provides a controlled environment for understanding unfamiliar GitHub workflows.\n- **Step 7 — Track:** GitHub Achievement Tracker records relevant milestones and activity.\n- **Step 8 — Demonstrate:** The credential system can recognize verified competencies through evidence-backed achievements.\n- **Step 9 — Database Operations:** Where necessary, the developer can use the OmniQuery integration bridge for separate database operations.\n\nThe purpose is to connect understanding, investigation, contribution and learning without turning every capability into one monolithic system.\n\n---\n\n## 12. Product Architecture and Boundaries\n\nThe following represents a conceptual product organization, not a finalized technical architecture.\n\n```text\n                           CODEATLAS\n                 Unified Developer Intelligence\n                               │\n       ┌───────────────────────┼───────────────────────┐\n       ▼                       ▼                       ▼\nCODEBASE INTELLIGENCE       CHRONOS             DEVELOPER TOOLS\n  ├── Architecture Graph      └── Historical      ├── Open Source Assistant\n  ├── RAG Chat                    Exploration     └── GitHub Tracker\n  ├── Issue Mapping           └── Git Evolution\n  ├── Git Churn\n  └── PR Blast Radius\n                               │\n                               ▼\n                      LEARNING ENVIRONMENT\n                        ├── Sandbox\n                        └── Credentials & Badges\n                               │\n                               ▼\n                       EXTERNAL BRIDGES\n                               │\n                               ▼\n                           OMNIQUERY\n                   Independent Database Tool\n```\n\n### Important Product Boundaries\n\n- **CodeAtlas Core:** Responsible for repository understanding, architecture intelligence, issue mapping, RAG and change impact analysis.\n- **Chronos:** An integrated CodeAtlas capability for repository history and evolution.\n- **Developer Tools:** GitHub Achievement Tracker and AI-Powered Open Source Contribution Assistant.\n- **Learning Environment:** Sandbox-based GitHub learning and practical competency assessment.\n- **Credential System:** Evidence-backed achievements and verifiable credentials.\n- **OmniQuery:** An independent database intelligence product connected through a lightweight bridge.\n\nThese boundaries should guide future design without prematurely deciding deployment or implementation architecture.\n\n---\n\n## 13. Research and Open Questions\n\nCodeAtlas is a substantial project. Several decisions require additional research.\n\n### Repository Intelligence\n- Supported programming languages.\n- AST parsing and graph representation.\n- Incremental repository indexing.\n- Large repository handling.\n- Dependency graph accuracy.\n- Search and retrieval quality.\n- Multi-repository analysis.\n\n### Chronos\n- Historical graph reconstruction.\n- Commit and PR relationship modelling.\n- Historical architecture comparison.\n- Efficient historical indexing.\n- Combining Git history with current code intelligence.\n\n### Developer Integrations\n- GitHub API capabilities and permissions.\n- GitHub Achievement Tracker integration.\n- Open-source issue discovery.\n- Contribution workflow automation.\n- GitHub review and CI/CD integration.\n\n### Sandbox\n- Isolated execution environments.\n- Temporary repository workspaces.\n- Safe GitHub integration.\n- Automated assessment.\n- Learning progression.\n- Protection against unauthorized repository modifications.\n\n### Credentials\n- Competency frameworks.\n- Assessment evidence.\n- Credential issuance.\n- Open Badges 3.0 compatibility.\n- Independent verification.\n- External recognition.\n\n### OmniQuery\n- Lightweight integration interface.\n- Database model linking.\n- Cross-tool context sharing.\n- Secure separation of database execution and repository analysis.\n\n### Platform\n- Deployment models.\n- Authentication and authorization.\n- Repository privacy.\n- Data ownership.\n- Scalability.\n- Performance and infrastructure requirements.\n\nThese are research areas, not finalized decisions.\n\n---\n\n## 14. Current Understanding\n\nCodeAtlas is a major, long-term developer intelligence project.\n\nIts foundational vision is to make software repositories easier to understand, investigate, maintain and contribute to.\n\nThe established product direction includes:\n- Interactive repository architecture mapping.\n- Issue-to-code mapping.\n- RAG-based architectural chat.\n- Git churn and hotspot analysis.\n- PR blast-radius analysis.\n- Chronos as an integrated codebase history engine.\n\nThe broader ecosystem also explores:\n- AI-powered Open Source Contribution Assistant.\n- GitHub Achievement Tracker.\n- Practical GitHub learning through a developer sandbox.\n- Evidence-backed developer achievements and verifiable credentials.\n- OmniQuery integration through an independent bridge.\n- Mapping and analysing selected DevBuildz and external Git repositories.\n\nThe exact implementation status of each capability must be verified against the existing source code and project records. No proposed capability should be described as implemented without evidence.\n\nCodeAtlas should evolve through research, experimentation and deliberate architectural decisions.\n\n> **The ultimate vision:** A connected environment where developers can understand software, investigate its history, assess the impact of changes, contribute to real projects and demonstrate their engineering capabilities.\n\n---\n\n## Project Information\n\n- **Project:** CodeAtlas\n- **Catalog Number:** 6\n- **Category:** Developer Tools / AI\n- **Status:** Major ongoing concept and development project\n\nThis folder documents the project vision and development direction. Implementation status must be established from the actual repository and verified project records.\n\n[← Back to the master project list](../README.md)\n",
+    "mvpProgress": 90,
+    "linkedRepo": "Inkesk-Dozing/CodeAtlas",
+    "repoUrl": "https://github.com/Inkesk-Dozing/CodeAtlas",
+    "lastSyncedAt": "2026-11-28T18:20:43.372Z",
+    "lastCommitAt": "2026-11-23T04:26:30Z",
+    "phases": [
+      {
+        "name": "M0: Foundation",
+        "isMvp": false,
+        "status": "in_progress",
+        "progress": 67,
+        "doneItems": [
+          {
+            "id": "gh-19",
+            "title": "#19 Build repository explorer card grid and manual ingestion trigger interface",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/19",
+            "source": "issue"
+          },
+          {
+            "id": "gh-18",
+            "title": "#18 Implement client-side authentication context and protected route guards in Next.js",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/18",
+            "source": "issue"
+          },
+          {
+            "id": "gh-17",
+            "title": "#17 Establish code style formatting, contributor guidelines, and pre-commit hooks",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/17",
+            "source": "issue"
+          },
+          {
+            "id": "gh-16",
+            "title": "#16 Establish automated backend pytest and frontend vitest test suites",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/16",
+            "source": "issue"
+          },
+          {
+            "id": "gh-15",
+            "title": "#15 Expose container liveness and readiness health check probes with dependency tests",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/15",
+            "source": "issue"
+          },
+          {
+            "id": "gh-14",
+            "title": "#14 Manage application runtime configuration with strict Pydantic Settings validation",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/14",
+            "source": "issue"
+          },
+          {
+            "id": "gh-13",
+            "title": "#13 Document foundational architectural blueprint, component interactions, and PRD",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/13",
+            "source": "issue"
+          },
+          {
+            "id": "gh-11",
+            "title": "#11 Configure Celery distributed task queue worker with Redis broker and process recycling",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/11",
+            "source": "issue"
+          },
+          {
+            "id": "gh-10",
+            "title": "#10 Automate security scanning with CodeQL static analysis, TruffleHog, and Dependabot",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/10",
+            "source": "issue"
+          },
+          {
+            "id": "gh-9",
+            "title": "#9 Establish CI/CD GitHub Actions workflow for monorepo validation and container builds",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/9",
+            "source": "issue"
+          },
+          {
+            "id": "gh-8",
+            "title": "#8 Define shared TypeScript and Python domain contracts and Data Transfer Objects",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/8",
+            "source": "issue"
+          },
+          {
+            "id": "gh-7",
+            "title": "#7 Create Next.js 14 App Router baseline with Tailwind CSS dark mode design system",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/7",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [
+          {
+            "id": "gh-6",
+            "title": "#6 Build FastAPI application lifecycle, route registry, and exception middleware stack",
+            "completed": false,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/6",
+            "source": "issue"
+          },
+          {
+            "id": "gh-5",
+            "title": "#5 Establish 15-table relational database schema with async Alembic migrations and pgvector",
+            "completed": false,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/5",
+            "source": "issue"
+          },
+          {
+            "id": "gh-4",
+            "title": "#4 Implement GitHub OAuth 2.0 authentication and dual-mode JWT session handling",
+            "completed": false,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/4",
+            "source": "issue"
+          },
+          {
+            "id": "gh-3",
+            "title": "#3 Implement GitHub App webhook receiver with HMAC-SHA256 signature verification",
+            "completed": false,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/3",
+            "source": "issue"
+          },
+          {
+            "id": "gh-2",
+            "title": "#2 Configure multi-service local development stack with Docker Compose",
+            "completed": false,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/2",
+            "source": "issue"
+          },
+          {
+            "id": "gh-1",
+            "title": "#1 Support monorepo orchestration with Turborepo and pnpm workspaces",
+            "completed": false,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/1",
+            "source": "issue"
+          }
+        ],
+        "milestoneNumber": 1,
+        "url": "https://github.com/Inkesk-Dozing/CodeAtlas/milestone/1"
+      },
+      {
+        "name": "M1: Ingestion",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-42",
+            "title": "#42 Synthetic Golden Monorepo Fixture & Parser Test Suite",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/42",
+            "source": "issue"
+          },
+          {
+            "id": "gh-41",
+            "title": "#41 Repository Health Check & Ingestion Failure Rollback Mechanism",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/41",
+            "source": "issue"
+          },
+          {
+            "id": "gh-40",
+            "title": "#40 CodeNode & CodeEdge Composite Index Optimization for Subgraph Traversal",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/40",
+            "source": "issue"
+          },
+          {
+            "id": "gh-39",
+            "title": "#39 Tree-sitter Native Parser Integration (Upgrading from Regex)",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/39",
+            "source": "issue"
+          },
+          {
+            "id": "gh-38",
+            "title": "#38 Monorepo Workspace Package Boundary & Circular Dependency Detector",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/38",
+            "source": "issue"
+          },
+          {
+            "id": "gh-37",
+            "title": "#37 Celery Ingestion Worker Memory Leak Remediation & Process Recycling",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/37",
+            "source": "issue"
+          },
+          {
+            "id": "gh-36",
+            "title": "#36 Real-Time Ingestion Pipeline Progress Tracking via WebSocket & REST API",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/36",
+            "source": "issue"
+          },
+          {
+            "id": "gh-35",
+            "title": "#35 Incremental Git Diff Parser for Push Webhook Re-Indexing",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/35",
+            "source": "issue"
+          },
+          {
+            "id": "gh-34",
+            "title": "#34 pgvector HNSW Index Configuration & Fast Cosine Distance Queries",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/34",
+            "source": "issue"
+          },
+          {
+            "id": "gh-33",
+            "title": "#33 Vector Embeddings Generation Pipeline with Local Ollama Inference",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/33",
+            "source": "issue"
+          },
+          {
+            "id": "gh-32",
+            "title": "#32 Graph Persistence Layer with High-Speed PostgreSQL Batch Upsert",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/32",
+            "source": "issue"
+          },
+          {
+            "id": "gh-31",
+            "title": "#31 Database ORM Model Extraction (Prisma, SQLAlchemy, Django ORM)",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/31",
+            "source": "issue"
+          },
+          {
+            "id": "gh-30",
+            "title": "#30 React/Vue Component & Hook Hierarchy Extraction",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/30",
+            "source": "issue"
+          },
+          {
+            "id": "gh-29",
+            "title": "#29 API Route Extraction Engine for Express, FastAPI, Next.js & Spring",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/29",
+            "source": "issue"
+          },
+          {
+            "id": "gh-28",
+            "title": "#28 Rust Language AST Parser Integration (Crates, Traits & Implementations)",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/28",
+            "source": "issue"
+          },
+          {
+            "id": "gh-27",
+            "title": "#27 Go Language AST Parser Integration (Packages, Structs & Interfaces)",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/27",
+            "source": "issue"
+          },
+          {
+            "id": "gh-26",
+            "title": "#26 Python AST Parser Engine with Decorator & Type Hint Analysis",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/26",
+            "source": "issue"
+          },
+          {
+            "id": "gh-25",
+            "title": "#25 JavaScript & TypeScript AST Parser Engine",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/25",
+            "source": "issue"
+          },
+          {
+            "id": "gh-24",
+            "title": "#24 Base AST Parser Framework & Multi-Language Dispatch Registry",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/24",
+            "source": "issue"
+          },
+          {
+            "id": "gh-23",
+            "title": "#23 Shallow Repository Cloner with GitHub Installation Token & Sparse Checkout",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/23",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 2,
+        "url": "https://github.com/Inkesk-Dozing/CodeAtlas/milestone/2"
+      },
+      {
+        "name": "M2: Issue Mapping",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-43",
+            "title": "#43 React Flow Canvas Initialization with Custom AST Node Renderers",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/43",
+            "source": "issue"
+          },
+          {
+            "id": "gh-62",
+            "title": "#62 Issue Mapping Golden Set Accuracy Evaluation Suite",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/62",
+            "source": "issue"
+          },
+          {
+            "id": "gh-61",
+            "title": "#61 Hybrid Natural Language Search API & Real-Time Query UI",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/61",
+            "source": "issue"
+          },
+          {
+            "id": "gh-60",
+            "title": "#60 Node Detail Inspector Drawer (Source Preview, Relationships & Complexity)",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/60",
+            "source": "issue"
+          },
+          {
+            "id": "gh-59",
+            "title": "#59 Issue Detail Sidebar with Highlighting & Suggested Action Reasoning",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/59",
+            "source": "issue"
+          },
+          {
+            "id": "gh-58",
+            "title": "#58 5-Signal Combined Confidence Calibration & Tier Assignment (High/Med/Low)",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/58",
+            "source": "issue"
+          },
+          {
+            "id": "gh-57",
+            "title": "#57 Signal 5 - Hotspot Degree Centrality Prioritization",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/57",
+            "source": "issue"
+          },
+          {
+            "id": "gh-56",
+            "title": "#56 Signal 4 - Historical Reviewer Feedback Weighting",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/56",
+            "source": "issue"
+          },
+          {
+            "id": "gh-55",
+            "title": "#55 Signal 3 - Topological 1-Hop Graph Neighbor Propagation Algorithm",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/55",
+            "source": "issue"
+          },
+          {
+            "id": "gh-54",
+            "title": "#54 Signal 2 - Structural Heuristic Matcher via Trigram & Exact Symbol Match",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/54",
+            "source": "issue"
+          },
+          {
+            "id": "gh-53",
+            "title": "#53 Signal 1 - Semantic Issue Candidate Retrieval via pgvector Cosine Distance",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/53",
+            "source": "issue"
+          },
+          {
+            "id": "gh-52",
+            "title": "#52 Issue Intent Classifier (Bug, Feature, Refactor, Security, Docs)",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/52",
+            "source": "issue"
+          },
+          {
+            "id": "gh-51",
+            "title": "#51 Issue Text Preprocessor (Code Block Extraction, Stack Traces & Symbols)",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/51",
+            "source": "issue"
+          },
+          {
+            "id": "gh-50",
+            "title": "#50 GitHub Issues Fetcher Service with GraphQL Pagination & Comment Threads",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/50",
+            "source": "issue"
+          },
+          {
+            "id": "gh-49",
+            "title": "#49 Interactive Canvas Navigation Controls, Minimap & Center-on-Node",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/49",
+            "source": "issue"
+          },
+          {
+            "id": "gh-48",
+            "title": "#48 Subgraph Exploration & Neighborhood Extraction API",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/48",
+            "source": "issue"
+          },
+          {
+            "id": "gh-47",
+            "title": "#47 Collapsible Directory & Monorepo Package Clustering",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/47",
+            "source": "issue"
+          },
+          {
+            "id": "gh-46",
+            "title": "#46 Canvas Node Virtualization for 2,000+ Nodes at 60 FPS",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/46",
+            "source": "issue"
+          },
+          {
+            "id": "gh-45",
+            "title": "#45 Dagre Hierarchical Layered Layout & BFS Depth Calculation Engine",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/45",
+            "source": "issue"
+          },
+          {
+            "id": "gh-44",
+            "title": "#44 Typed Edge Rendering with Animated Data Flow & Relationship Colors",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/44",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 3,
+        "url": "https://github.com/Inkesk-Dozing/CodeAtlas/milestone/3"
+      },
+      {
+        "name": "M3: AI & Docs",
+        "isMvp": false,
+        "status": "pending",
+        "progress": 0,
+        "doneItems": [],
+        "pendingItems": [],
+        "milestoneNumber": 4,
+        "url": "https://github.com/Inkesk-Dozing/CodeAtlas/milestone/4"
+      },
+      {
+        "name": "M4: Beta Launch",
+        "isMvp": false,
+        "status": "pending",
+        "progress": 0,
+        "doneItems": [],
+        "pendingItems": [],
+        "milestoneNumber": 5,
+        "url": "https://github.com/Inkesk-Dozing/CodeAtlas/milestone/5"
+      },
+      {
+        "name": "M5: V2.0 / CodeAtlas Prime",
+        "isMvp": false,
+        "status": "pending",
+        "progress": 0,
+        "doneItems": [],
+        "pendingItems": [],
+        "milestoneNumber": 6,
+        "url": "https://github.com/Inkesk-Dozing/CodeAtlas/milestone/6"
+      },
+      {
+        "name": "M6: Prime Ecosystem & Credentialing",
+        "isMvp": false,
+        "status": "pending",
+        "progress": 0,
+        "doneItems": [],
+        "pendingItems": [],
+        "milestoneNumber": 7,
+        "url": "https://github.com/Inkesk-Dozing/CodeAtlas/milestone/7"
+      },
+      {
+        "name": "M7: IDE Extensions & Federation",
+        "isMvp": false,
+        "status": "pending",
+        "progress": 0,
+        "doneItems": [],
+        "pendingItems": [],
+        "milestoneNumber": 8,
+        "url": "https://github.com/Inkesk-Dozing/CodeAtlas/milestone/8"
+      },
+      {
+        "name": "M8: Autonomous Agents & Benchmarks",
+        "isMvp": false,
+        "status": "pending",
+        "progress": 0,
+        "doneItems": [],
+        "pendingItems": [],
+        "milestoneNumber": 9,
+        "url": "https://github.com/Inkesk-Dozing/CodeAtlas/milestone/9"
+      },
+      {
+        "name": "M9: Enterprise GA & Air-Gap",
+        "isMvp": false,
+        "status": "pending",
+        "progress": 0,
+        "doneItems": [],
+        "pendingItems": [],
+        "milestoneNumber": 10,
+        "url": "https://github.com/Inkesk-Dozing/CodeAtlas/milestone/10"
+      },
+      {
+        "name": "M10: Hyperscale Observability & Resilience",
+        "isMvp": false,
+        "status": "pending",
+        "progress": 0,
+        "doneItems": [],
+        "pendingItems": [],
+        "milestoneNumber": 11,
+        "url": "https://github.com/Inkesk-Dozing/CodeAtlas/milestone/11"
+      },
+      {
+        "name": "M11: WebGPU Canvas & Spatial Collaboration",
+        "isMvp": false,
+        "status": "pending",
+        "progress": 0,
+        "doneItems": [],
+        "pendingItems": [],
+        "milestoneNumber": 12,
+        "url": "https://github.com/Inkesk-Dozing/CodeAtlas/milestone/12"
+      },
+      {
+        "name": "M12: Neural AST & Quantized Intelligence",
+        "isMvp": false,
+        "status": "pending",
+        "progress": 0,
+        "doneItems": [],
+        "pendingItems": [],
+        "milestoneNumber": 13,
+        "url": "https://github.com/Inkesk-Dozing/CodeAtlas/milestone/13"
+      },
+      {
+        "name": "M13: Enterprise Federation & CI/CD Gates",
+        "isMvp": false,
+        "status": "pending",
+        "progress": 0,
+        "doneItems": [],
+        "pendingItems": [],
+        "milestoneNumber": 14,
+        "url": "https://github.com/Inkesk-Dozing/CodeAtlas/milestone/14"
+      }
+    ]
   },
   {
     "number": 7,
@@ -224,7 +781,11 @@
     "tags": [
       "Software"
     ],
-    "readme": "# XyRun\n\n## Digital Forensics & Secure Data Sanitization Platform\n\n- **Catalog Number:** 15  \n- **Status:** Idea / Future Project  \n- **Origin:** Smart India Hackathon 2026  \n- **Problem Statement:** SIH26149  \n- **Domain:** Blockchain & Cybersecurity  \n- **Category:** Software  \n\n---\n\n## 1. About XyRun\n\nXyRun is a proposed digital forensics and data sanitization platform designed to address two important aspects of digital storage:\n\n- Recovering and validating data that may still exist on storage media.\n- Securely sanitizing storage devices and verifying whether the intended result was achieved.\n\nThe idea is to bring forensic recovery, storage analysis, device-aware sanitization, evidence integrity, verification and reporting into one controlled platform.\n\n### Core Workflow\n\n```text\nAcquire → Analyse → Recover or Sanitize → Validate or Verify → Document\n```\n\nXyRun aims to make digital storage operations more transparent, reliable and auditable.\n\n---\n\n## 2. The Problem\n\nDigital storage creates two different challenges.\n\n### Data Recovery\n\nDeleting a file or formatting a device does not necessarily mean all traces of its data have disappeared.\n\nDepending on the storage technology and subsequent activity, useful information may remain in filesystem structures, metadata or raw storage data.\n\nForensic investigators may need to recover:\n\n- Deleted files\n- Partially overwritten files\n- Fragmented files\n- Data from damaged filesystems\n- Information outside normal filesystem structures\n\n### Secure Data Sanitization\n\nOrganizations also need to ensure that sensitive information is appropriately removed before storage devices are reused, transferred or disposed of.\n\nOrdinary file deletion may not provide sufficient assurance.\n\nThe challenge is to identify an appropriate sanitization method for the storage technology and verify the outcome.\n\n---\n\n## 3. Core Product Concept\n\nXyRun brings these workflows together while maintaining separate operational paths.\n\n**Forensic investigation:**\n```text\nEvidence → Acquisition → Analysis → Recovery → Validation → Reporting\n```\n\n**Secure sanitization:**\n```text\nStorage Identification → Method Selection → Sanitization → Verification → Certification\n```\n\nThe two paths share an evidence and audit foundation, but their operations and safety requirements remain distinct.\n\n---\n\n## 4. Forensic Acquisition and Analysis\n\nBefore analysis begins, XyRun should identify and document the storage source.\n\nPotential acquisition information includes:\n\n- Device characteristics\n- Storage technology\n- Evidence identifiers\n- Acquisition details\n- Timestamps\n- Cryptographic hashes\n\nThe original evidence should be preserved and protected from unintended modification.\n\nAnalysis may operate at several levels:\n\n### Filesystem Analysis\nExamine filesystem structures, directories, file entries, deleted entries and allocation information.\n\n### Metadata Analysis\nInvestigate file metadata and references that may provide information about previously existing data.\n\n### Raw Storage Analysis\nExamine underlying storage data when normal filesystem information is insufficient.\n\nThe proposed progression is filesystem analysis, metadata analysis and raw file carving.\n\n---\n\n## 5. Recovery Engine\n\nXyRun proposes a recovery workflow that can use multiple techniques rather than relying on a single method.\n\nPotential recovery capabilities:\n\n- Filesystem-based recovery\n- Metadata-based recovery\n- Raw file carving\n- Fragment identification\n- Fragment reconstruction\n- File validation\n\nFragment reconstruction is an especially ambitious research area. Identifying which fragments belong together and determining their correct order can be difficult.\n\nA recovered file must not automatically be treated as complete or valid simply because some bytes were extracted.\n\n---\n\n## 6. Recovery Validation and Confidence\n\nEvery recovery result should be evaluated before being presented as trustworthy.\n\nPotential validation indicators include:\n\n- File signature\n- Internal file structure\n- Metadata consistency\n- Fragment consistency\n- Integrity checks\n- Completeness\n\nPossible recovery classifications:\n\n- Recovered\n- Partially Recovered\n- Corrupted\n- Invalid\n- Uncertain\n\nXyRun also proposes explainable confidence scoring.\n\nInstead of presenting only a recovery status, the platform could explain which validation checks passed, failed or remain inconclusive.\n\nThe confidence model and scoring methodology remain open research questions.\n\n---\n\n## 7. Secure Data Sanitization\n\nThe second major component of XyRun is secure data sanitization.\n\nThe platform should identify the storage technology and evaluate an appropriate sanitization approach.\n\nPotential storage categories include:\n\n- HDD\n- SSD\n- USB storage\n- Other supported storage media\n\nDifferent storage technologies have different behaviours and limitations. Therefore, one generic sanitization procedure should not be assumed to work equally well for every device.\n\nSanitization execution and sanitization verification must be treated as separate stages.\n\nExecution completed does not automatically mean sanitization verified.\n\n---\n\n## 8. Verification and Certification\n\nAfter sanitization, XyRun should record the verification outcome.\n\nPossible results include:\n\n- Verified\n- Failed\n- Inconclusive\n\nThe platform could generate a digital sanitization certificate containing:\n\n- Target device information\n- Sanitization method\n- Operation timestamp\n- Execution result\n- Verification result\n- Relevant cryptographic hashes\n- Case or reference information\n\nA certificate should describe exactly what was performed and what was verified. It must not claim stronger assurance than the verification process supports.\n\n---\n\n## 9. Evidence Integrity and Audit Trail\n\nEvidence integrity is fundamental to digital forensics.\n\nXyRun proposes maintaining records of:\n\n- Evidence received\n- Acquisition details\n- Cryptographic hashes\n- Analysis operations\n- Recovery activities\n- Validation results\n- Sanitization operations\n- Verification outcomes\n- Generated reports and certificates\n\nCryptographic hashing approaches proposed in the original concept include:\n\n- SHA-256\n- BLAKE3\n\nA tamper-evident audit trail should help authorized users understand what happened, when it happened and which operations were performed.\n\nThe original idea includes blockchain within its domain. However, blockchain should not be assumed to be mandatory. Its value should be evaluated against alternatives such as signed, append-only audit records and cryptographically linked logs.\n\n---\n\n## 10. Reporting\n\nXyRun should generate structured reports rather than requiring investigators or operators to manually assemble information.\n\nPotential report sections:\n\n- Case information\n- Evidence information\n- Acquisition details\n- Analysis performed\n- Recovery results\n- Validation results\n- Sanitization details\n- Verification results\n- Integrity information\n- Audit history\n\nReports should distinguish observed facts, automated findings and conclusions that require human interpretation.\n\n---\n\n## 11. Platform Architecture\n\nThe long-term concept can be divided into specialized components:\n\n- **Acquisition Engine** — Identifies and records storage evidence.\n- **Forensic Analysis Engine** — Examines filesystems, metadata and raw storage.\n- **Recovery Engine** — Identifies and reconstructs recoverable files.\n- **Validation Engine** — Evaluates recovered results.\n- **Sanitization Engine** — Manages approved device-specific sanitization workflows.\n- **Verification Engine** — Evaluates sanitization outcomes.\n- **Evidence Core** — Maintains evidence identifiers, integrity information and operation history.\n- **Reporting and Certification** — Generates reports and verifiable records.\n\nThe architecture should keep recovery and sanitization operationally separated while allowing both to use shared evidence and reporting infrastructure.\n\n---\n\n## 12. Safety and Operational Principles\n\nXyRun deals with potentially sensitive evidence and irreversible storage operations.\n\nFuture development should follow these principles:\n\n- Preserve original forensic evidence.\n- Prefer read-only access during forensic examination.\n- Work on verified forensic copies where appropriate.\n- Require explicit authorization before sanitization.\n- Clearly identify the target device before destructive operations.\n- Provide safeguards against accidental device selection.\n- Record every significant operation.\n- Never equate command completion with successful verification.\n- Preserve uncertainty rather than inventing confidence.\n\nRecovery and sanitization should be separate workflows with appropriate permissions and safeguards.\n\n---\n\n## 13. Potential Users and Use Cases\n\nPotential areas of application include:\n\n- Digital forensics laboratories\n- Cybersecurity investigation teams\n- Incident response teams\n- Corporate IT departments\n- Secure IT asset disposal\n- Data security and compliance environments\n- Government and investigative organizations\n\nThese represent potential use cases, not a confirmed initial target market.\n\n---\n\n## 14. Technology Direction\n\nThe original proposal identifies the following technologies as initial possibilities:\n\n| Area | Proposed Technology |\n| :--- | :--- |\n| **Frontend** | React + TypeScript |\n| **Backend** | Python + FastAPI |\n| **Forensic Analysis** | The Sleuth Kit |\n| **File Identification** | libmagic |\n| **Database** | SQLite |\n| **Hashing** | SHA-256 / BLAKE3 |\n| **Reporting** | ReportLab |\n\nThese are exploratory technology choices rather than fixed architectural decisions.\n\nFuture evaluation should consider compatibility, reliability, forensic correctness, storage support and operational safety.\n\n---\n\n## 15. Future Research and Exploration\n\nThree major areas deserve deeper investigation before substantial development begins.\n\n### Advanced Fragment Reconstruction\nExplore methods for identifying, grouping and reconstructing fragmented files, including the limitations of raw file carving.\n\n### Storage-Specific Sanitization and Verification\nResearch appropriate sanitization approaches for different storage technologies and determine what can reliably be verified.\n\n### Evidence Integrity and Tamper-Evident Certification\nExplore cryptographically verifiable evidence histories, signed audit records, certificate integrity and whether blockchain provides meaningful additional value.\n\n---\n\n## 16. Open Questions\n\nImportant questions remain:\n\n- Which storage devices and filesystems should be supported first?\n- What is the initial target user: forensic investigators or organizations sanitizing retired devices?\n- Which recovery techniques are feasible for an initial prototype?\n- How should recovered-file confidence be evaluated?\n- What verification claims can each sanitization method legitimately support?\n- Is blockchain necessary, or can conventional cryptographic audit mechanisms meet the requirements?\n- What forensic standards and validation procedures should guide development?\n\nThese questions should be researched rather than prematurely resolved.\n\n---\n\n## 17. Current Understanding\n\nXyRun is an idea originating from Smart India Hackathon 2026, under problem statement SIH26149.\n\nIts vision is to combine digital forensics and secure data sanitization within an evidence-controlled platform.\n\nThe project is currently at the idea and research stage. The proposed capabilities, architecture and technology choices are not claims of an implemented product.\n\n> **One-line definition:**  \n> XyRun is an integrated digital forensics and data sanitization platform designed to recover, validate, securely erase, verify and document data throughout its storage lifecycle.\n\n---\n\n[← Back to the master project list](../README.md)\n"
+    "readme": "# XyRun\n\n## Digital Forensics & Secure Data Sanitization Platform\n\n- **Catalog Number:** 15  \n- **Status:** Idea / Future Project  \n- **Origin:** Smart India Hackathon 2026  \n- **Problem Statement:** SIH26149  \n- **Domain:** Blockchain & Cybersecurity  \n- **Category:** Software  \n\n---\n\n## 1. About XyRun\n\nXyRun is a proposed digital forensics and data sanitization platform designed to address two important aspects of digital storage:\n\n- Recovering and validating data that may still exist on storage media.\n- Securely sanitizing storage devices and verifying whether the intended result was achieved.\n\nThe idea is to bring forensic recovery, storage analysis, device-aware sanitization, evidence integrity, verification and reporting into one controlled platform.\n\n### Core Workflow\n\n```text\nAcquire → Analyse → Recover or Sanitize → Validate or Verify → Document\n```\n\nXyRun aims to make digital storage operations more transparent, reliable and auditable.\n\n---\n\n## 2. The Problem\n\nDigital storage creates two different challenges.\n\n### Data Recovery\n\nDeleting a file or formatting a device does not necessarily mean all traces of its data have disappeared.\n\nDepending on the storage technology and subsequent activity, useful information may remain in filesystem structures, metadata or raw storage data.\n\nForensic investigators may need to recover:\n\n- Deleted files\n- Partially overwritten files\n- Fragmented files\n- Data from damaged filesystems\n- Information outside normal filesystem structures\n\n### Secure Data Sanitization\n\nOrganizations also need to ensure that sensitive information is appropriately removed before storage devices are reused, transferred or disposed of.\n\nOrdinary file deletion may not provide sufficient assurance.\n\nThe challenge is to identify an appropriate sanitization method for the storage technology and verify the outcome.\n\n---\n\n## 3. Core Product Concept\n\nXyRun brings these workflows together while maintaining separate operational paths.\n\n**Forensic investigation:**\n```text\nEvidence → Acquisition → Analysis → Recovery → Validation → Reporting\n```\n\n**Secure sanitization:**\n```text\nStorage Identification → Method Selection → Sanitization → Verification → Certification\n```\n\nThe two paths share an evidence and audit foundation, but their operations and safety requirements remain distinct.\n\n---\n\n## 4. Forensic Acquisition and Analysis\n\nBefore analysis begins, XyRun should identify and document the storage source.\n\nPotential acquisition information includes:\n\n- Device characteristics\n- Storage technology\n- Evidence identifiers\n- Acquisition details\n- Timestamps\n- Cryptographic hashes\n\nThe original evidence should be preserved and protected from unintended modification.\n\nAnalysis may operate at several levels:\n\n### Filesystem Analysis\nExamine filesystem structures, directories, file entries, deleted entries and allocation information.\n\n### Metadata Analysis\nInvestigate file metadata and references that may provide information about previously existing data.\n\n### Raw Storage Analysis\nExamine underlying storage data when normal filesystem information is insufficient.\n\nThe proposed progression is filesystem analysis, metadata analysis and raw file carving.\n\n---\n\n## 5. Recovery Engine\n\nXyRun proposes a recovery workflow that can use multiple techniques rather than relying on a single method.\n\nPotential recovery capabilities:\n\n- Filesystem-based recovery\n- Metadata-based recovery\n- Raw file carving\n- Fragment identification\n- Fragment reconstruction\n- File validation\n\nFragment reconstruction is an especially ambitious research area. Identifying which fragments belong together and determining their correct order can be difficult.\n\nA recovered file must not automatically be treated as complete or valid simply because some bytes were extracted.\n\n---\n\n## 6. Recovery Validation and Confidence\n\nEvery recovery result should be evaluated before being presented as trustworthy.\n\nPotential validation indicators include:\n\n- File signature\n- Internal file structure\n- Metadata consistency\n- Fragment consistency\n- Integrity checks\n- Completeness\n\nPossible recovery classifications:\n\n- Recovered\n- Partially Recovered\n- Corrupted\n- Invalid\n- Uncertain\n\nXyRun also proposes explainable confidence scoring.\n\nInstead of presenting only a recovery status, the platform could explain which validation checks passed, failed or remain inconclusive.\n\nThe confidence model and scoring methodology remain open research questions.\n\n---\n\n## 7. Secure Data Sanitization\n\nThe second major component of XyRun is secure data sanitization.\n\nThe platform should identify the storage technology and evaluate an appropriate sanitization approach.\n\nPotential storage categories include:\n\n- HDD\n- SSD\n- USB storage\n- Other supported storage media\n\nDifferent storage technologies have different behaviours and limitations. Therefore, one generic sanitization procedure should not be assumed to work equally well for every device.\n\nSanitization execution and sanitization verification must be treated as separate stages.\n\nExecution completed does not automatically mean sanitization verified.\n\n---\n\n## 8. Verification and Certification\n\nAfter sanitization, XyRun should record the verification outcome.\n\nPossible results include:\n\n- Verified\n- Failed\n- Inconclusive\n\nThe platform could generate a digital sanitization certificate containing:\n\n- Target device information\n- Sanitization method\n- Operation timestamp\n- Execution result\n- Verification result\n- Relevant cryptographic hashes\n- Case or reference information\n\nA certificate should describe exactly what was performed and what was verified. It must not claim stronger assurance than the verification process supports.\n\n---\n\n## 9. Evidence Integrity and Audit Trail\n\nEvidence integrity is fundamental to digital forensics.\n\nXyRun proposes maintaining records of:\n\n- Evidence received\n- Acquisition details\n- Cryptographic hashes\n- Analysis operations\n- Recovery activities\n- Validation results\n- Sanitization operations\n- Verification outcomes\n- Generated reports and certificates\n\nCryptographic hashing approaches proposed in the original concept include:\n\n- SHA-256\n- BLAKE3\n\nA tamper-evident audit trail should help authorized users understand what happened, when it happened and which operations were performed.\n\nThe original idea includes blockchain within its domain. However, blockchain should not be assumed to be mandatory. Its value should be evaluated against alternatives such as signed, append-only audit records and cryptographically linked logs.\n\n---\n\n## 10. Reporting\n\nXyRun should generate structured reports rather than requiring investigators or operators to manually assemble information.\n\nPotential report sections:\n\n- Case information\n- Evidence information\n- Acquisition details\n- Analysis performed\n- Recovery results\n- Validation results\n- Sanitization details\n- Verification results\n- Integrity information\n- Audit history\n\nReports should distinguish observed facts, automated findings and conclusions that require human interpretation.\n\n---\n\n## 11. Platform Architecture\n\nThe long-term concept can be divided into specialized components:\n\n- **Acquisition Engine** — Identifies and records storage evidence.\n- **Forensic Analysis Engine** — Examines filesystems, metadata and raw storage.\n- **Recovery Engine** — Identifies and reconstructs recoverable files.\n- **Validation Engine** — Evaluates recovered results.\n- **Sanitization Engine** — Manages approved device-specific sanitization workflows.\n- **Verification Engine** — Evaluates sanitization outcomes.\n- **Evidence Core** — Maintains evidence identifiers, integrity information and operation history.\n- **Reporting and Certification** — Generates reports and verifiable records.\n\nThe architecture should keep recovery and sanitization operationally separated while allowing both to use shared evidence and reporting infrastructure.\n\n---\n\n## 12. Safety and Operational Principles\n\nXyRun deals with potentially sensitive evidence and irreversible storage operations.\n\nFuture development should follow these principles:\n\n- Preserve original forensic evidence.\n- Prefer read-only access during forensic examination.\n- Work on verified forensic copies where appropriate.\n- Require explicit authorization before sanitization.\n- Clearly identify the target device before destructive operations.\n- Provide safeguards against accidental device selection.\n- Record every significant operation.\n- Never equate command completion with successful verification.\n- Preserve uncertainty rather than inventing confidence.\n\nRecovery and sanitization should be separate workflows with appropriate permissions and safeguards.\n\n---\n\n## 13. Potential Users and Use Cases\n\nPotential areas of application include:\n\n- Digital forensics laboratories\n- Cybersecurity investigation teams\n- Incident response teams\n- Corporate IT departments\n- Secure IT asset disposal\n- Data security and compliance environments\n- Government and investigative organizations\n\nThese represent potential use cases, not a confirmed initial target market.\n\n---\n\n## 14. Technology Direction\n\nThe original proposal identifies the following technologies as initial possibilities:\n\n| Area | Proposed Technology |\n| :--- | :--- |\n| **Frontend** | React + TypeScript |\n| **Backend** | Python + FastAPI |\n| **Forensic Analysis** | The Sleuth Kit |\n| **File Identification** | libmagic |\n| **Database** | SQLite |\n| **Hashing** | SHA-256 / BLAKE3 |\n| **Reporting** | ReportLab |\n\nThese are exploratory technology choices rather than fixed architectural decisions.\n\nFuture evaluation should consider compatibility, reliability, forensic correctness, storage support and operational safety.\n\n---\n\n## 15. Future Research and Exploration\n\nThree major areas deserve deeper investigation before substantial development begins.\n\n### Advanced Fragment Reconstruction\nExplore methods for identifying, grouping and reconstructing fragmented files, including the limitations of raw file carving.\n\n### Storage-Specific Sanitization and Verification\nResearch appropriate sanitization approaches for different storage technologies and determine what can reliably be verified.\n\n### Evidence Integrity and Tamper-Evident Certification\nExplore cryptographically verifiable evidence histories, signed audit records, certificate integrity and whether blockchain provides meaningful additional value.\n\n---\n\n## 16. Open Questions\n\nImportant questions remain:\n\n- Which storage devices and filesystems should be supported first?\n- What is the initial target user: forensic investigators or organizations sanitizing retired devices?\n- Which recovery techniques are feasible for an initial prototype?\n- How should recovered-file confidence be evaluated?\n- What verification claims can each sanitization method legitimately support?\n- Is blockchain necessary, or can conventional cryptographic audit mechanisms meet the requirements?\n- What forensic standards and validation procedures should guide development?\n\nThese questions should be researched rather than prematurely resolved.\n\n---\n\n## 17. Current Understanding\n\nXyRun is an idea originating from Smart India Hackathon 2026, under problem statement SIH26149.\n\nIts vision is to combine digital forensics and secure data sanitization within an evidence-controlled platform.\n\nThe project is currently at the idea and research stage. The proposed capabilities, architecture and technology choices are not claims of an implemented product.\n\n> **One-line definition:**  \n> XyRun is an integrated digital forensics and data sanitization platform designed to recover, validate, securely erase, verify and document data throughout its storage lifecycle.\n\n---\n\n[← Back to the master project list](../README.md)\n",
+    "linkedRepo": "Inkesk-Dozing/Xyrun",
+    "repoUrl": "https://github.com/Inkesk-Dozing/Xyrun",
+    "lastSyncedAt": "2026-11-28T18:20:43.372Z",
+    "lastCommitAt": "2026-11-04T18:26:17Z"
   },
   {
     "number": 16,
@@ -627,8 +1188,8 @@
     "name": "LIAM",
     "folder": "43-liam",
     "category": "AI / Personal Agent / Automation",
-    "status": "Planned",
-    "progress": 0,
+    "status": "Completed",
+    "progress": 100,
     "parent": "VIBHU",
     "description": "Project 43: LIAM. AI / Personal Agent / Automation.",
     "tags": [
@@ -637,7 +1198,395 @@
       "Personal Agent",
       "VIBHU"
     ],
-    "readme": "# LIAM\n\n## Local Intelligence & Automation Module\n\n**Part of VIBHU**\n\n> You tell LIAM what to do. LIAM figures out how to do it.\n\n### 1. Overview\n\nLIAM (Local Intelligence & Automation Module) is a personal digital agent and automation component within VIBHU.\n\nLIAM is designed to turn natural-language instructions into actions on a user's computer.\n\nInstead of requiring users to learn how to operate every website, application, or workflow, LIAM allows them to describe what they want to accomplish.\n\nLIAM interprets the instruction, determines the required actions, executes them, verifies the outcome, and communicates the result.\n\nLIAM begins as a browser-based agent and is designed to evolve into a broader local intelligence and automation module.\n\n### 2. What Is LIAM?\n\nLIAM is not just a chatbot.\n\nA chatbot primarily answers.\n\nLIAM is designed to act.\n\nExamples:\n\n- \"LIAM, scroll down.\"\n- \"LIAM, find the patient ID.\"\n- \"LIAM, open the billing section.\"\n- \"LIAM, copy this table.\"\n- \"LIAM, find all the email addresses on this page and put them in my clipboard.\"\n\nThe objective is to move from:\n\n**User → Computer → Manual Steps**\n\nTo:\n\n**User → LIAM → Computer**\n\n### 3. Core Principle\n\nLIAM should understand intent, not just keywords.\n\nExamples:\n\n- Basic: \"Scroll down.\"\n- Goal-oriented: \"Go down until you reach the billing section.\"\n- Multi-action: \"Find the billing section, open it, and copy the outstanding amount.\"\n\nThe user describes the goal. LIAM determines the steps.\n\n### 4. The Basic LIAM Loop\n\n**INPUT → UNDERSTAND → DECIDE → ACT → VERIFY → RESPOND**\n\n**Input:** Receives user instructions through text, voice, keyboard shortcuts, buttons, APIs, or future automated triggers.\n\n**Understand:** Determines what the user intends.\n\nExample:\n\n\"Take me to the bottom.\"\n\n- Intent: SCROLL\n- Direction: DOWN\n- Target: BOTTOM\n\n**Decide:** Determines the action or sequence required.\n\n**Act:** Performs operations such as clicking, scrolling, typing, selecting, copying, opening, searching, extracting, and highlighting.\n\n**Verify:** Checks whether the requested action actually happened.\n\n**Respond:** Communicates the result, such as \"Done\" or \"I found three matching records.\"\n\n### 5. LIAM V1\n\nThe first version should be deliberately small.\n\n**V1 Goal:** Create a browser extension that allows users to give LIAM commands and perform basic actions on the current webpage.\n\nInitial capabilities:\n\n- Scroll up\n- Scroll down\n- Go to top\n- Go to bottom\n- Find text\n- Click an element\n- Type into a field\n- Select text\n- Copy text\n- Highlight text\n- Read visible page information\n\nThe objective is not to make LIAM intelligent immediately.\n\nThe objective is to make the action engine reliable.\n\n### 6. LIAM Architecture\n\nThe initial architecture should remain modular.\n\n```text\n                       LIAM\n                         |\n              +----------+----------+\n              |                     |\n             INPUT               COMMAND\n              |                   ENGINE\n         +----+----+                 |\n         |         |                 v\n       Voice      Text             INTENT\n                                    |\n                                    v\n                                 DECISION\n                                    |\n                                    v\n                               ACTION ENGINE\n                                    |\n                                    v\n                              BROWSER / PAGE\n                                    |\n                                    v\n                                  RESULT\n                                    |\n                                    v\n                                 RESPONSE\n```\n\n### 7. Core Modules\n\n**7.1 Input Layer**\n\nReceives commands through text and voice initially, with future support for shortcuts, buttons, external applications, APIs, and automation triggers.\n\n**7.2 Command / Intent Layer**\n\nConverts natural-language instructions into structured commands.\n\nExample:\n\n```json\n{\n  \"intent\": \"scroll\",\n  \"direction\": \"bottom\"\n}\n```\n\nInitially, command interpretation can be rule-based. Later, it can incorporate an LLM.\n\n**7.3 Action Engine**\n\nThe heart of LIAM.\n\nInitial action types:\n\n```text\nSCROLL\nCLICK\nTYPE\nSELECT\nCOPY\nOPEN\nSEARCH\nREAD\nHIGHLIGHT\nEXTRACT\n```\n\nEach action should ideally be a separate module so capabilities can be expanded without rewriting the core.\n\n**7.4 Browser Interface**\n\nProvides the connection to webpages.\n\nResponsibilities:\n\n- DOM interaction\n- Element detection\n- Page reading\n- Clicking\n- Typing\n- Scrolling\n- Selection\n- Highlighting\n- Data extraction\n\nThe browser interface must remain separate from the reasoning layer.\n\n**7.5 Response Layer**\n\nCommunicates outcomes through concise responses such as:\n\n- \"Done.\"\n- \"I found 12 matching items.\"\n- \"I couldn't find that section.\"\n- \"The page doesn't contain that information.\"\n\n### 8. AI Layer\n\nAI should not be the foundation of LIAM.\n\nThe foundation should be a deterministic and reliable action system.\n\nFuture architecture:\n\n```text\nNatural Language\n       |\n       v\n      LLM\n       |\n       v\nStructured Intent\n       |\n       v\nLIAM Action Engine\n       |\n       v\nBrowser\n```\n\nExample:\n\n\"Find every email address on this page and copy them.\"\n\nPotential AI-generated action plan:\n\n1. READ_PAGE\n2. FIND_EMAIL_ADDRESSES\n3. COPY_RESULTS\n\nThe AI determines what should happen. LIAM's execution system determines how to execute it safely.\n\n### 9. Local Intelligence\n\nOne of LIAM's long-term principles is that intelligence does not have to live entirely in the cloud.\n\nA future version may connect to a local backend.\n\n```text\nLIAM Extension\n       |\n       v\n   localhost\n       |\n       v\nFastAPI / Node\n       |\n       v\n  Local Model\n       |\n       v\n    Result\n       |\n       v\n     LIAM\n```\n\nPotential technologies:\n\n- Ollama\n- Python\n- FastAPI\n- Node.js\n- Local databases\n- Local LLMs\n\nLocal intelligence should be introduced only after the basic agent becomes reliable.\n\n### 10. Agent System\n\nLIAM should eventually support multiple agents.\n\nLIAM provides the underlying capabilities, while individual agents can have their own identities and configurations.\n\n```text\nLIAM\n |\n +-- Nova\n +-- Friday\n +-- Atlas\n +-- Custom Agent\n```\n\nEach agent could eventually have its own:\n\n- Name\n- Personality\n- Voice\n- Permissions\n- Tools\n- Memory\n- Instructions\n- Preferred workflows\n\nLIAM itself does not need to have one fixed personality.\n\nIt provides the platform capabilities that enable these agents.\n\n### 11. Memory\n\nLIAM should eventually remember useful user preferences.\n\nExamples:\n\n- Frequently used websites\n- Preferred commands\n- Custom shortcuts\n- Common workflows\n- Agent preferences\n- Approved permissions\n- Frequently used actions\n\nMemory must remain under user control.\n\nUsers should be able to:\n\n- View memory\n- Edit memory\n- Delete memory\n- Disable memory\n\n### 12. Permissions & Safety\n\n**Low-risk actions:**\n\n- Scroll\n- Read\n- Highlight\n- Search\n\n**Medium-risk actions:**\n\n- Send a message\n- Modify information\n- Submit a form\n\n**High-risk actions:**\n\n- Delete information\n- Make a purchase\n- Transfer money\n- Send sensitive information\n- Change important settings\n\nHigh-risk actions should require explicit confirmation unless the user has deliberately configured otherwise.\n\n> LIAM should never silently perform a consequential action just because an AI guessed that the user wanted it.\n\n### 13. Plugin / Tool Architecture\n\nLIAM should eventually support independent tools.\n\n```text\nLIAM\n |\n +-- Browser Tool\n +-- Search Tool\n +-- File Tool\n +-- Clipboard Tool\n +-- Email Tool\n +-- Calendar Tool\n +-- Database Tool\n +-- API Tool\n +-- Custom Tools\n```\n\nEach tool should have a clear interface.\n\nThis allows LIAM to grow without turning its core into one giant codebase.\n\n### 14. Long-Term Workflow\n\nThe eventual LIAM workflow:\n\n```text\nUSER\n |\n | Natural Language\n v\nLIAM\n |\n +-- Understand Intent\n |\n +-- Determine Goal\n |\n +-- Select Tools\n |\n +-- Create Action Plan\n |\n +-- Request Confirmation if Needed\n |\n +-- Execute\n |\n +-- Verify\n |\n +-- Report Result\n |\n v\nUSER\n```\n\nExample:\n\n\"LIAM, go through this page, find all patient IDs, remove duplicates, and save them.\"\n\nPotential execution:\n\n1. Read the page.\n2. Extract patient IDs.\n3. Remove duplicates.\n4. Create a file.\n5. Save the file.\n6. Confirm completion.\n\n### 15. Development Roadmap\n\n**Phase 1 — Foundation**\n\nBuild:\n\n- Manifest V3 extension\n- Basic UI\n- Command input\n- Content script\n- Background/service worker\n- Basic action engine\n\nTarget: LIAM can control the current webpage.\n\n**Phase 2 — Browser Actions**\n\nAdd:\n\n- Scroll\n- Click\n- Type\n- Select\n- Copy\n- Highlight\n- Find\n- Read\n\nTarget: LIAM can perform useful browser tasks.\n\n**Phase 3 — Voice**\n\nAdd:\n\n- Voice input\n- Speech recognition\n- Voice responses\n- Activation command\n\nTarget: Users can talk to LIAM.\n\n**Phase 4 — Natural Language**\n\nReplace basic command matching with structured intent recognition.\n\nTarget: Users no longer need to speak in predefined commands.\n\n**Phase 5 — Multi-Step Tasks**\n\nAllow LIAM to execute sequences of actions.\n\nTarget: LIAM can complete tasks rather than perform only one action.\n\n**Phase 6 — Memory & Agents**\n\nAdd:\n\n- Agent profiles\n- User preferences\n- Memory\n- Custom tools\n- Custom commands\n\nTarget: LIAM becomes personal.\n\n**Phase 7 — Local Intelligence**\n\nConnect:\n\n- Local backend\n- Local LLM\n- Python / Node\n- Local storage\n- Local processing\n\nTarget: LIAM can reason locally.\n\n**Phase 8 — Automation**\n\nAllow users to create workflows.\n\nExample:\n\n\"Every morning, open these websites, collect the required information, and prepare a summary.\"\n\nTarget: LIAM becomes an automation platform.\n\n### 16. The Long-Term Vision\n\nThe browser extension is only the beginning.\n\nLIAM should eventually interact with:\n\n- Browsers\n- Files\n- Applications\n- Websites\n- Local data\n- Agents\n- Memory\n- Automation systems\n\nLIAM can eventually evolve into a local digital operating layer between users and their computers.\n\nUsers describe the outcome. LIAM handles the execution.\n\n### 17. What LIAM Is NOT\n\nLIAM should not become:\n\n- Just another chatbot\n- A complicated dashboard nobody uses\n- An AI that randomly clicks around a webpage\n- A system that requires technical commands\n- A collection of unrelated features\n\nThe central experience must remain:\n\n**Tell LIAM what you want.**\n\n**LIAM understands.**\n\n**LIAM acts.**\n\n**LIAM confirms.**\n\nEverything else exists to make that loop better.\n\n### 18. First Milestone — LIAM V0.1\n\nDo not start by building the entire vision.\n\nThe first milestone is intentionally small.\n\nA browser extension where:\n\n1. The user enters a command.\n2. LIAM understands a small set of commands.\n3. LIAM performs the action on the current page.\n4. LIAM reports the result.\n\nExample:\n\n**User:** \"Scroll down.\"\n\n**LIAM:** Performs the scroll.\n\n**LIAM:** \"Done.\"\n\nAnother example:\n\n**User:** \"Find Billing.\"\n\n**LIAM:** Finds the matching text.\n\n**LIAM:** \"Found it.\"\n\nOnce this loop is reliable, everything else can be built on top of it.\n\n### 19. LIAM's Core Philosophy\n\n**Simple to use:** The user should not need to learn LIAM.\n\n**Modular to build:** Every capability should be replaceable or expandable.\n\n**Local-first where practical:** The user's data and intelligence should remain under their control whenever possible.\n\n**Action over conversation:** LIAM exists to accomplish tasks, not merely talk about them.\n\n**Safe by default:** The more consequential an action, the more explicit its authorization should be.\n\n**Expandable without rewriting the core:** New tools, agents, models, and integrations should plug into the existing system.\n\n---\n\n## LIAM in One Sentence\n\n**LIAM is a modular local intelligence and automation component of VIBHU that enables people to control their digital environment through natural language.**\n\n## LIAM in Five Words\n\n**Understand. Decide. Act. Verify. Done.**\n\n## The Starting Point\n\nDon't build the future version first.\n\nBuild the smallest LIAM that actually works.\n\nThen make it smarter.\n\nThen make it more capable.\n\nThen make it personal.\n\nThen make it autonomous.\n\n**The browser extension is V0.1. LIAM is the bigger idea.**\n\n---\n\n[← Back to the master project list](../README.md)\n"
+    "readme": "# LIAM\n\n## Local Intelligence & Automation Module\n\n**Part of VIBHU**\n\n> You tell LIAM what to do. LIAM figures out how to do it.\n\n### 1. Overview\n\nLIAM (Local Intelligence & Automation Module) is a personal digital agent and automation component within VIBHU.\n\nLIAM is designed to turn natural-language instructions into actions on a user's computer.\n\nInstead of requiring users to learn how to operate every website, application, or workflow, LIAM allows them to describe what they want to accomplish.\n\nLIAM interprets the instruction, determines the required actions, executes them, verifies the outcome, and communicates the result.\n\nLIAM begins as a browser-based agent and is designed to evolve into a broader local intelligence and automation module.\n\n### 2. What Is LIAM?\n\nLIAM is not just a chatbot.\n\nA chatbot primarily answers.\n\nLIAM is designed to act.\n\nExamples:\n\n- \"LIAM, scroll down.\"\n- \"LIAM, find the patient ID.\"\n- \"LIAM, open the billing section.\"\n- \"LIAM, copy this table.\"\n- \"LIAM, find all the email addresses on this page and put them in my clipboard.\"\n\nThe objective is to move from:\n\n**User → Computer → Manual Steps**\n\nTo:\n\n**User → LIAM → Computer**\n\n### 3. Core Principle\n\nLIAM should understand intent, not just keywords.\n\nExamples:\n\n- Basic: \"Scroll down.\"\n- Goal-oriented: \"Go down until you reach the billing section.\"\n- Multi-action: \"Find the billing section, open it, and copy the outstanding amount.\"\n\nThe user describes the goal. LIAM determines the steps.\n\n### 4. The Basic LIAM Loop\n\n**INPUT → UNDERSTAND → DECIDE → ACT → VERIFY → RESPOND**\n\n**Input:** Receives user instructions through text, voice, keyboard shortcuts, buttons, APIs, or future automated triggers.\n\n**Understand:** Determines what the user intends.\n\nExample:\n\n\"Take me to the bottom.\"\n\n- Intent: SCROLL\n- Direction: DOWN\n- Target: BOTTOM\n\n**Decide:** Determines the action or sequence required.\n\n**Act:** Performs operations such as clicking, scrolling, typing, selecting, copying, opening, searching, extracting, and highlighting.\n\n**Verify:** Checks whether the requested action actually happened.\n\n**Respond:** Communicates the result, such as \"Done\" or \"I found three matching records.\"\n\n### 5. LIAM V1\n\nThe first version should be deliberately small.\n\n**V1 Goal:** Create a browser extension that allows users to give LIAM commands and perform basic actions on the current webpage.\n\nInitial capabilities:\n\n- Scroll up\n- Scroll down\n- Go to top\n- Go to bottom\n- Find text\n- Click an element\n- Type into a field\n- Select text\n- Copy text\n- Highlight text\n- Read visible page information\n\nThe objective is not to make LIAM intelligent immediately.\n\nThe objective is to make the action engine reliable.\n\n### 6. LIAM Architecture\n\nThe initial architecture should remain modular.\n\n```text\n                       LIAM\n                         |\n              +----------+----------+\n              |                     |\n             INPUT               COMMAND\n              |                   ENGINE\n         +----+----+                 |\n         |         |                 v\n       Voice      Text             INTENT\n                                    |\n                                    v\n                                 DECISION\n                                    |\n                                    v\n                               ACTION ENGINE\n                                    |\n                                    v\n                              BROWSER / PAGE\n                                    |\n                                    v\n                                  RESULT\n                                    |\n                                    v\n                                 RESPONSE\n```\n\n### 7. Core Modules\n\n**7.1 Input Layer**\n\nReceives commands through text and voice initially, with future support for shortcuts, buttons, external applications, APIs, and automation triggers.\n\n**7.2 Command / Intent Layer**\n\nConverts natural-language instructions into structured commands.\n\nExample:\n\n```json\n{\n  \"intent\": \"scroll\",\n  \"direction\": \"bottom\"\n}\n```\n\nInitially, command interpretation can be rule-based. Later, it can incorporate an LLM.\n\n**7.3 Action Engine**\n\nThe heart of LIAM.\n\nInitial action types:\n\n```text\nSCROLL\nCLICK\nTYPE\nSELECT\nCOPY\nOPEN\nSEARCH\nREAD\nHIGHLIGHT\nEXTRACT\n```\n\nEach action should ideally be a separate module so capabilities can be expanded without rewriting the core.\n\n**7.4 Browser Interface**\n\nProvides the connection to webpages.\n\nResponsibilities:\n\n- DOM interaction\n- Element detection\n- Page reading\n- Clicking\n- Typing\n- Scrolling\n- Selection\n- Highlighting\n- Data extraction\n\nThe browser interface must remain separate from the reasoning layer.\n\n**7.5 Response Layer**\n\nCommunicates outcomes through concise responses such as:\n\n- \"Done.\"\n- \"I found 12 matching items.\"\n- \"I couldn't find that section.\"\n- \"The page doesn't contain that information.\"\n\n### 8. AI Layer\n\nAI should not be the foundation of LIAM.\n\nThe foundation should be a deterministic and reliable action system.\n\nFuture architecture:\n\n```text\nNatural Language\n       |\n       v\n      LLM\n       |\n       v\nStructured Intent\n       |\n       v\nLIAM Action Engine\n       |\n       v\nBrowser\n```\n\nExample:\n\n\"Find every email address on this page and copy them.\"\n\nPotential AI-generated action plan:\n\n1. READ_PAGE\n2. FIND_EMAIL_ADDRESSES\n3. COPY_RESULTS\n\nThe AI determines what should happen. LIAM's execution system determines how to execute it safely.\n\n### 9. Local Intelligence\n\nOne of LIAM's long-term principles is that intelligence does not have to live entirely in the cloud.\n\nA future version may connect to a local backend.\n\n```text\nLIAM Extension\n       |\n       v\n   localhost\n       |\n       v\nFastAPI / Node\n       |\n       v\n  Local Model\n       |\n       v\n    Result\n       |\n       v\n     LIAM\n```\n\nPotential technologies:\n\n- Ollama\n- Python\n- FastAPI\n- Node.js\n- Local databases\n- Local LLMs\n\nLocal intelligence should be introduced only after the basic agent becomes reliable.\n\n### 10. Agent System\n\nLIAM should eventually support multiple agents.\n\nLIAM provides the underlying capabilities, while individual agents can have their own identities and configurations.\n\n```text\nLIAM\n |\n +-- Nova\n +-- Friday\n +-- Atlas\n +-- Custom Agent\n```\n\nEach agent could eventually have its own:\n\n- Name\n- Personality\n- Voice\n- Permissions\n- Tools\n- Memory\n- Instructions\n- Preferred workflows\n\nLIAM itself does not need to have one fixed personality.\n\nIt provides the platform capabilities that enable these agents.\n\n### 11. Memory\n\nLIAM should eventually remember useful user preferences.\n\nExamples:\n\n- Frequently used websites\n- Preferred commands\n- Custom shortcuts\n- Common workflows\n- Agent preferences\n- Approved permissions\n- Frequently used actions\n\nMemory must remain under user control.\n\nUsers should be able to:\n\n- View memory\n- Edit memory\n- Delete memory\n- Disable memory\n\n### 12. Permissions & Safety\n\n**Low-risk actions:**\n\n- Scroll\n- Read\n- Highlight\n- Search\n\n**Medium-risk actions:**\n\n- Send a message\n- Modify information\n- Submit a form\n\n**High-risk actions:**\n\n- Delete information\n- Make a purchase\n- Transfer money\n- Send sensitive information\n- Change important settings\n\nHigh-risk actions should require explicit confirmation unless the user has deliberately configured otherwise.\n\n> LIAM should never silently perform a consequential action just because an AI guessed that the user wanted it.\n\n### 13. Plugin / Tool Architecture\n\nLIAM should eventually support independent tools.\n\n```text\nLIAM\n |\n +-- Browser Tool\n +-- Search Tool\n +-- File Tool\n +-- Clipboard Tool\n +-- Email Tool\n +-- Calendar Tool\n +-- Database Tool\n +-- API Tool\n +-- Custom Tools\n```\n\nEach tool should have a clear interface.\n\nThis allows LIAM to grow without turning its core into one giant codebase.\n\n### 14. Long-Term Workflow\n\nThe eventual LIAM workflow:\n\n```text\nUSER\n |\n | Natural Language\n v\nLIAM\n |\n +-- Understand Intent\n |\n +-- Determine Goal\n |\n +-- Select Tools\n |\n +-- Create Action Plan\n |\n +-- Request Confirmation if Needed\n |\n +-- Execute\n |\n +-- Verify\n |\n +-- Report Result\n |\n v\nUSER\n```\n\nExample:\n\n\"LIAM, go through this page, find all patient IDs, remove duplicates, and save them.\"\n\nPotential execution:\n\n1. Read the page.\n2. Extract patient IDs.\n3. Remove duplicates.\n4. Create a file.\n5. Save the file.\n6. Confirm completion.\n\n### 15. Development Roadmap\n\n**Phase 1 — Foundation**\n\nBuild:\n\n- Manifest V3 extension\n- Basic UI\n- Command input\n- Content script\n- Background/service worker\n- Basic action engine\n\nTarget: LIAM can control the current webpage.\n\n**Phase 2 — Browser Actions**\n\nAdd:\n\n- Scroll\n- Click\n- Type\n- Select\n- Copy\n- Highlight\n- Find\n- Read\n\nTarget: LIAM can perform useful browser tasks.\n\n**Phase 3 — Voice**\n\nAdd:\n\n- Voice input\n- Speech recognition\n- Voice responses\n- Activation command\n\nTarget: Users can talk to LIAM.\n\n**Phase 4 — Natural Language**\n\nReplace basic command matching with structured intent recognition.\n\nTarget: Users no longer need to speak in predefined commands.\n\n**Phase 5 — Multi-Step Tasks**\n\nAllow LIAM to execute sequences of actions.\n\nTarget: LIAM can complete tasks rather than perform only one action.\n\n**Phase 6 — Memory & Agents**\n\nAdd:\n\n- Agent profiles\n- User preferences\n- Memory\n- Custom tools\n- Custom commands\n\nTarget: LIAM becomes personal.\n\n**Phase 7 — Local Intelligence**\n\nConnect:\n\n- Local backend\n- Local LLM\n- Python / Node\n- Local storage\n- Local processing\n\nTarget: LIAM can reason locally.\n\n**Phase 8 — Automation**\n\nAllow users to create workflows.\n\nExample:\n\n\"Every morning, open these websites, collect the required information, and prepare a summary.\"\n\nTarget: LIAM becomes an automation platform.\n\n### 16. The Long-Term Vision\n\nThe browser extension is only the beginning.\n\nLIAM should eventually interact with:\n\n- Browsers\n- Files\n- Applications\n- Websites\n- Local data\n- Agents\n- Memory\n- Automation systems\n\nLIAM can eventually evolve into a local digital operating layer between users and their computers.\n\nUsers describe the outcome. LIAM handles the execution.\n\n### 17. What LIAM Is NOT\n\nLIAM should not become:\n\n- Just another chatbot\n- A complicated dashboard nobody uses\n- An AI that randomly clicks around a webpage\n- A system that requires technical commands\n- A collection of unrelated features\n\nThe central experience must remain:\n\n**Tell LIAM what you want.**\n\n**LIAM understands.**\n\n**LIAM acts.**\n\n**LIAM confirms.**\n\nEverything else exists to make that loop better.\n\n### 18. First Milestone — LIAM V0.1\n\nDo not start by building the entire vision.\n\nThe first milestone is intentionally small.\n\nA browser extension where:\n\n1. The user enters a command.\n2. LIAM understands a small set of commands.\n3. LIAM performs the action on the current page.\n4. LIAM reports the result.\n\nExample:\n\n**User:** \"Scroll down.\"\n\n**LIAM:** Performs the scroll.\n\n**LIAM:** \"Done.\"\n\nAnother example:\n\n**User:** \"Find Billing.\"\n\n**LIAM:** Finds the matching text.\n\n**LIAM:** \"Found it.\"\n\nOnce this loop is reliable, everything else can be built on top of it.\n\n### 19. LIAM's Core Philosophy\n\n**Simple to use:** The user should not need to learn LIAM.\n\n**Modular to build:** Every capability should be replaceable or expandable.\n\n**Local-first where practical:** The user's data and intelligence should remain under their control whenever possible.\n\n**Action over conversation:** LIAM exists to accomplish tasks, not merely talk about them.\n\n**Safe by default:** The more consequential an action, the more explicit its authorization should be.\n\n**Expandable without rewriting the core:** New tools, agents, models, and integrations should plug into the existing system.\n\n---\n\n## LIAM in One Sentence\n\n**LIAM is a modular local intelligence and automation component of VIBHU that enables people to control their digital environment through natural language.**\n\n## LIAM in Five Words\n\n**Understand. Decide. Act. Verify. Done.**\n\n## The Starting Point\n\nDon't build the future version first.\n\nBuild the smallest LIAM that actually works.\n\nThen make it smarter.\n\nThen make it more capable.\n\nThen make it personal.\n\nThen make it autonomous.\n\n**The browser extension is V0.1. LIAM is the bigger idea.**\n\n---\n\n[← Back to the master project list](../README.md)\n",
+    "mvpProgress": 100,
+    "linkedRepo": "anveshna25/LIAM",
+    "repoUrl": "https://github.com/anveshna25/LIAM",
+    "lastSyncedAt": "2026-11-28T18:20:43.372Z",
+    "lastCommitAt": "2026-11-11T15:53:11Z",
+    "phases": [
+      {
+        "name": "M0 — Project Inception & Governance",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-21",
+            "title": "#21 M0 — Stage 8: Technical Risk Register & Milestone M0 Exit Verification Gate",
+            "completed": true,
+            "url": "https://github.com/anveshna25/LIAM/issues/21",
+            "source": "issue"
+          },
+          {
+            "id": "gh-20",
+            "title": "#20 M0 — Stage 6 & 7: Product Discovery Framework, User Personas & Competitive Analysis",
+            "completed": true,
+            "url": "https://github.com/anveshna25/LIAM/issues/20",
+            "source": "issue"
+          },
+          {
+            "id": "gh-19",
+            "title": "#19 M0 — Stage 5: GitHub Wiki Architecture & Navigation Blueprint",
+            "completed": true,
+            "url": "https://github.com/anveshna25/LIAM/issues/19",
+            "source": "issue"
+          },
+          {
+            "id": "gh-18",
+            "title": "#18 M0 — Stage 4.2: High-Level Architecture, Module Boundaries & ADR Framework",
+            "completed": true,
+            "url": "https://github.com/anveshna25/LIAM/issues/18",
+            "source": "issue"
+          },
+          {
+            "id": "gh-17",
+            "title": "#17 M0 — Stage 4.1: Product Vision, Canonical Execution Loop & PRD Baseline",
+            "completed": true,
+            "url": "https://github.com/anveshna25/LIAM/issues/17",
+            "source": "issue"
+          },
+          {
+            "id": "gh-16",
+            "title": "#16 M0 — Stage 3.2: Reusable GitHub Issue & Pull Request Templates",
+            "completed": true,
+            "url": "https://github.com/anveshna25/LIAM/issues/16",
+            "source": "issue"
+          },
+          {
+            "id": "gh-15",
+            "title": "#15 M0 — Stage 3.1: Complete Roadmap Milestones M0–M12 & Label Taxonomy Rationalization",
+            "completed": true,
+            "url": "https://github.com/anveshna25/LIAM/issues/15",
+            "source": "issue"
+          },
+          {
+            "id": "gh-14",
+            "title": "#14 M0 — Stage 2.3: Repository Security Configuration & Actions Hardening",
+            "completed": true,
+            "url": "https://github.com/anveshna25/LIAM/issues/14",
+            "source": "issue"
+          },
+          {
+            "id": "gh-13",
+            "title": "#13 M0 — Stage 2.2: Threat Model Baseline & Extension Security Architecture",
+            "completed": true,
+            "url": "https://github.com/anveshna25/LIAM/issues/13",
+            "source": "issue"
+          },
+          {
+            "id": "gh-12",
+            "title": "#12 M0 — Stage 2.1: Canonical Security Policy, Vulnerability Reporting & Permission Policy",
+            "completed": true,
+            "url": "https://github.com/anveshna25/LIAM/issues/12",
+            "source": "issue"
+          },
+          {
+            "id": "gh-11",
+            "title": "#11 M0 — Master Phase Tracking & Delivery Matrix",
+            "completed": true,
+            "url": "https://github.com/anveshna25/LIAM/issues/11",
+            "source": "issue"
+          },
+          {
+            "id": "gh-9",
+            "title": "#9 M0 — Stage 1: Repository Governance & Branch Protection",
+            "completed": true,
+            "url": "https://github.com/anveshna25/LIAM/issues/9",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 5,
+        "url": "https://github.com/anveshna25/LIAM/milestone/5"
+      },
+      {
+        "name": "M1 — Engineering Foundation",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-27",
+            "title": "#27 M1 — Stage 2: Testing Harness, Code Quality Tooling & GitHub Actions CI Pipeline",
+            "completed": true,
+            "url": "https://github.com/anveshna25/LIAM/issues/27",
+            "source": "issue"
+          },
+          {
+            "id": "gh-26",
+            "title": "#26 M1 — Stage 1: TypeScript Build Pipeline & Manifest V3 Extension Scaffolding",
+            "completed": true,
+            "url": "https://github.com/anveshna25/LIAM/issues/26",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 6,
+        "url": "https://github.com/anveshna25/LIAM/milestone/6"
+      },
+      {
+        "name": "M2 — Browser Extension Foundation",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-30",
+            "title": "#30 M2 — Stage 2: Typed Inter-Component Messaging Bus, Command Routing & Extension Popup",
+            "completed": true,
+            "url": "https://github.com/anveshna25/LIAM/issues/30",
+            "source": "issue"
+          },
+          {
+            "id": "gh-29",
+            "title": "#29 M2 — Stage 1: Finite State Machine & Session Storage Resilience",
+            "completed": true,
+            "url": "https://github.com/anveshna25/LIAM/issues/29",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 7,
+        "url": "https://github.com/anveshna25/LIAM/milestone/7"
+      },
+      {
+        "name": "M3 — Deterministic Browser Action Engine",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-34",
+            "title": "#34 M3 — Stage 2: Deterministic Action Primitives (Click, Type, Scroll, Extract, Highlight)",
+            "completed": true,
+            "url": "https://github.com/anveshna25/LIAM/issues/34",
+            "source": "issue"
+          },
+          {
+            "id": "gh-33",
+            "title": "#33 M3 — Stage 1: Semantic DOM Inspection, Element Detection & Resilient Selectors",
+            "completed": true,
+            "url": "https://github.com/anveshna25/LIAM/issues/33",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 8,
+        "url": "https://github.com/anveshna25/LIAM/milestone/8"
+      },
+      {
+        "name": "M4 — Reliability, Security & Verification",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-37",
+            "title": "#37 M4 — Stage 2: Security Guardrails, Prompt Injection Defense & Risk Authorization",
+            "completed": true,
+            "url": "https://github.com/anveshna25/LIAM/issues/37",
+            "source": "issue"
+          },
+          {
+            "id": "gh-36",
+            "title": "#36 M4 — Stage 1: Action Verification, DOM Mutation Observers & Retry Engine",
+            "completed": true,
+            "url": "https://github.com/anveshna25/LIAM/issues/36",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 9,
+        "url": "https://github.com/anveshna25/LIAM/milestone/9"
+      },
+      {
+        "name": "M5 — Intent & Natural Language Intelligence",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-40",
+            "title": "#40 M5 — Stage 2: Intent Validation, Contextual Follow-ups & Clarification Protocol",
+            "completed": true,
+            "url": "https://github.com/anveshna25/LIAM/issues/40",
+            "source": "issue"
+          },
+          {
+            "id": "gh-39",
+            "title": "#39 M5 — Stage 1: Natural Language Command Parsing & Structured Intent Recognition",
+            "completed": true,
+            "url": "https://github.com/anveshna25/LIAM/issues/39",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 10,
+        "url": "https://github.com/anveshna25/LIAM/milestone/10"
+      },
+      {
+        "name": "M6 — Task Planning & Multi-Step Execution",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-43",
+            "title": "#43 M6 — Stage 2: Sequential Step Execution Coordinator, Lifecycle Controls & History",
+            "completed": true,
+            "url": "https://github.com/anveshna25/LIAM/issues/43",
+            "source": "issue"
+          },
+          {
+            "id": "gh-42",
+            "title": "#42 M6 — Stage 1: Task Planner & Multi-Step Action Decomposition",
+            "completed": true,
+            "url": "https://github.com/anveshna25/LIAM/issues/42",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 11,
+        "url": "https://github.com/anveshna25/LIAM/milestone/11"
+      },
+      {
+        "name": "M7 — Voice & Conversational Interface",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-50",
+            "title": "#50 M7 — Stage 4: Browser Auto-Activation, Global Keyboard Shortcuts & Floating Voice Orb",
+            "completed": true,
+            "url": "https://github.com/anveshna25/LIAM/issues/50",
+            "source": "issue"
+          },
+          {
+            "id": "gh-48",
+            "title": "#48 M7 — Stage 3: End-to-End Worker Pipeline Wiring, Tab Navigation & Voice UI Integration",
+            "completed": true,
+            "url": "https://github.com/anveshna25/LIAM/issues/48",
+            "source": "issue"
+          },
+          {
+            "id": "gh-46",
+            "title": "#46 M7 — Stage 2: Text-to-Speech Feedback, Multi-Turn Context & Voice Interruption",
+            "completed": true,
+            "url": "https://github.com/anveshna25/LIAM/issues/46",
+            "source": "issue"
+          },
+          {
+            "id": "gh-45",
+            "title": "#45 M7 — Stage 1: Speech-to-Text Audio Capture & Voice Command Activation",
+            "completed": true,
+            "url": "https://github.com/anveshna25/LIAM/issues/45",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 12,
+        "url": "https://github.com/anveshna25/LIAM/milestone/12"
+      },
+      {
+        "name": "M8 — Agents, Profiles & Memory",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-53",
+            "title": "#53 M8 — Stage 2: Configurable Agent Personas, Contextual Retrieval & Memory Controls",
+            "completed": true,
+            "url": "https://github.com/anveshna25/LIAM/issues/53",
+            "source": "issue"
+          },
+          {
+            "id": "gh-52",
+            "title": "#52 M8 — Stage 1: User Profiles & Privacy-Preserving Persistent Memory",
+            "completed": true,
+            "url": "https://github.com/anveshna25/LIAM/issues/52",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 13,
+        "url": "https://github.com/anveshna25/LIAM/milestone/13"
+      },
+      {
+        "name": "M9 — Local Intelligence & Runtime",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-54",
+            "title": "#54 M9 — Stage 1: Local AI Runtime Architecture, On-Device Drivers & Offline Engine",
+            "completed": true,
+            "url": "https://github.com/anveshna25/LIAM/issues/54",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 14,
+        "url": "https://github.com/anveshna25/LIAM/milestone/14"
+      },
+      {
+        "name": "M10 — Tools, Integrations & Ecosystem",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-55",
+            "title": "#55 M10 — Stage 1: Extensible Tool Registry, Clipboard & Tab Management Tools",
+            "completed": true,
+            "url": "https://github.com/anveshna25/LIAM/issues/55",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 15,
+        "url": "https://github.com/anveshna25/LIAM/milestone/15"
+      },
+      {
+        "name": "M11 — Automation & Workflow Orchestration",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-56",
+            "title": "#56 M11 — Stage 1: Declarative Workflows, Scheduled Triggers & Automation Engine",
+            "completed": true,
+            "url": "https://github.com/anveshna25/LIAM/issues/56",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 16,
+        "url": "https://github.com/anveshna25/LIAM/milestone/16"
+      },
+      {
+        "name": "M12 — Beta, Distribution & Product Maturity",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-57",
+            "title": "#57 M12 — Stage 1: End-to-End Verification, Security Audit & Production Packaging",
+            "completed": true,
+            "url": "https://github.com/anveshna25/LIAM/issues/57",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 17,
+        "url": "https://github.com/anveshna25/LIAM/milestone/17"
+      }
+    ]
   },
   {
     "number": 44,
