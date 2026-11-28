@@ -1,0 +1,36 @@
+name: Sync Phase-Wise MVP Status
+
+on:
+  schedule:
+    - cron: '0 6 * * *' # Daily at 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Sync catalog metadata & preserve MVP phases
+        run: python scripts/sync_projects.py
+
+      - name: Commit updated projects.json if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/projects.json dashboard/public/data/projects.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(sync): update phase-wise MVP progress"
+            git push
+          else
+            echo "No changes to projects.json"
+          fi

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { X, Key, ShieldCheck, AlertCircle, Loader2, ExternalLink, CheckCircle2, LogOut } from 'lucide-react';
-import { verifyAndSetGitHubToken, clearGitHubSession } from '../services/github';
+import { X, Key, ShieldCheck, AlertCircle, Loader2, ExternalLink, CheckCircle2, LogOut, Github, ChevronDown, ChevronUp } from 'lucide-react';
+import { verifyAndSetGitHubToken, clearGitHubSession, startGitHubOAuthLogin } from '../services/github';
 import { GitHubAuth } from '../types/project';
 
 interface GitHubConnectModalProps {
@@ -20,6 +20,7 @@ export const GitHubConnectModal: React.FC<GitHubConnectModalProps> = ({
 }) => {
   const [tokenInput, setTokenInput] = useState('');
   const [remember, setRemember] = useState(true);
+  const [showPatFallback, setShowPatFallback] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -43,6 +44,7 @@ export const GitHubConnectModal: React.FC<GitHubConnectModalProps> = ({
         username: user.login,
         avatarUrl: user.avatar_url,
         authenticated: true,
+        authMethod: 'pat',
         repo: 'Inkesk-Dozing/DevBuildz',
         branch: 'main'
       });
@@ -135,12 +137,17 @@ export const GitHubConnectModal: React.FC<GitHubConnectModalProps> = ({
                         border: '1px solid rgba(16, 185, 129, 0.4)'
                       }}
                     >
-                      Connected
+                      Connected ({auth.authMethod === 'oauth' ? 'OAuth' : auth.authMethod === 'shared' ? 'Shared' : 'PAT'})
                     </span>
                   </div>
                   <span style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
                     Target: <strong style={{ color: '#cbd5e1' }}>Inkesk-Dozing/DevBuildz</strong> (main)
                   </span>
+                  {auth.scopes && auth.scopes.length > 0 && (
+                    <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: '4px' }}>
+                      Scopes: <code style={{ color: '#38bdf8' }}>{auth.scopes.join(', ')}</code>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -165,7 +172,7 @@ export const GitHubConnectModal: React.FC<GitHubConnectModalProps> = ({
             </div>
           </div>
         ) : (
-          <form onSubmit={handleConnect} className="modal-body">
+          <div className="modal-body">
             {error && (
               <div
                 style={{
@@ -191,74 +198,106 @@ export const GitHubConnectModal: React.FC<GitHubConnectModalProps> = ({
                 background: 'rgba(14, 22, 38, 0.8)',
                 border: '1px solid rgba(56, 189, 248, 0.2)',
                 borderRadius: '10px',
-                padding: '14px 16px',
+                padding: '16px',
                 marginBottom: '18px'
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', color: '#38bdf8' }}>
                 <ShieldCheck size={18} />
-                <span style={{ fontSize: '0.85rem', fontWeight: 700 }}>Direct GitHub Connection</span>
+                <span style={{ fontSize: '0.9rem', fontWeight: 700 }}>Primary: Sign in with GitHub OAuth</span>
               </div>
-              <p style={{ fontSize: '0.8rem', color: '#94a3b8', lineHeight: '1.6', margin: 0 }}>
-                Your token connects directly to official <code>api.github.com</code>. It is never routed through any third-party server or external proxy.
+              <p style={{ fontSize: '0.8rem', color: '#94a3b8', lineHeight: '1.6', margin: '0 0 14px 0' }}>
+                Authorize DevBuildz with your GitHub account to automatically discover repositories, track phase-wise MVP milestones, and sync progress.
               </p>
-            </div>
-
-            <div className="form-group">
-              <label className="form-label">GitHub Personal Access Token (PAT)</label>
-              <input
-                type="password"
-                className="form-input"
-                placeholder="ghp_... or github_pat_..."
-                value={tokenInput}
-                onChange={(e) => setTokenInput(e.target.value)}
-                autoFocus
-                required
-              />
-            </div>
-
-            <div style={{ marginBottom: '16px' }}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '0.82rem', color: '#cbd5e1' }}>
-                <input
-                  type="checkbox"
-                  checked={remember}
-                  onChange={(e) => setRemember(e.target.checked)}
-                  style={{ accentColor: '#38bdf8' }}
-                />
-                <span>Remember on this browser (stay logged in across refreshes)</span>
-              </label>
-            </div>
-
-            <div style={{ fontSize: '0.78rem', color: '#64748b', lineHeight: '1.5' }}>
-              <a
-                href="https://github.com/settings/tokens"
-                target="_blank"
-                rel="noreferrer"
-                style={{ color: '#38bdf8', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={startGitHubOAuthLogin}
+                style={{ width: '100%', justifyContent: 'center', padding: '10px 16px', fontSize: '0.9rem' }}
               >
-                Generate a Personal Access Token on GitHub <ExternalLink size={12} />
-              </a>
+                <Github size={18} />
+                <span>Continue with GitHub</span>
+              </button>
             </div>
+
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => setShowPatFallback(!showPatFallback)}
+              style={{
+                width: '100%',
+                justifyContent: 'space-between',
+                color: '#94a3b8',
+                padding: '8px 10px',
+                border: '1px solid rgba(148, 163, 184, 0.15)',
+                borderRadius: '8px'
+              }}
+            >
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem' }}>
+                <Key size={14} />
+                Advanced: Use Personal Access Token (PAT)
+              </span>
+              {showPatFallback ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+            </button>
+
+            {showPatFallback && (
+              <form onSubmit={handleConnect} style={{ marginTop: '14px' }}>
+                <div className="form-group">
+                  <label className="form-label">GitHub Personal Access Token (PAT)</label>
+                  <input
+                    type="password"
+                    className="form-input"
+                    placeholder="ghp_... or github_pat_..."
+                    value={tokenInput}
+                    onChange={(e) => setTokenInput(e.target.value)}
+                    required
+                  />
+                </div>
+
+                <div style={{ marginBottom: '12px' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '0.82rem', color: '#cbd5e1' }}>
+                    <input
+                      type="checkbox"
+                      checked={remember}
+                      onChange={(e) => setRemember(e.target.checked)}
+                      style={{ accentColor: '#38bdf8' }}
+                    />
+                    <span>Remember on this browser (stay logged in across refreshes)</span>
+                  </label>
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
+                  <a
+                    href="https://github.com/settings/tokens"
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{ color: '#38bdf8', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '0.78rem' }}
+                  >
+                    Generate PAT <ExternalLink size={12} />
+                  </a>
+                  <button type="submit" className="btn btn-secondary btn-sm" disabled={loading}>
+                    {loading ? (
+                      <>
+                        <Loader2 size={14} className="animate-spin" />
+                        <span>Connecting...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Key size={14} />
+                        <span>Connect with PAT</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </form>
+            )}
 
             <div className="modal-footer" style={{ margin: '20px -24px -24px -24px' }}>
               <button type="button" className="btn btn-secondary" onClick={onClose} disabled={loading}>
-                Cancel
-              </button>
-              <button type="submit" className="btn btn-primary" disabled={loading}>
-                {loading ? (
-                  <>
-                    <Loader2 size={16} className="animate-spin" />
-                    <span>Connecting...</span>
-                  </>
-                ) : (
-                  <>
-                    <Key size={16} />
-                    <span>Connect Repository</span>
-                  </>
-                )}
+                Close
               </button>
             </div>
-          </form>
+          </div>
         )}
       </div>
     </div>

@@ -51,7 +51,23 @@ def run_tests():
     assert './assets/' in html, "Relative assets must be used for GitHub Pages subpath compatibility"
     print("[PASS] Test 4: Production build verified with relative asset paths for GitHub Pages")
 
-    print("\nAll 4 automated validation tests passed successfully!")
+    # Test 5: Phase-wise MVP & linkedRepo schema integrity
+    for p in projects:
+        if 'linkedRepo' in p and p['linkedRepo'] is not None:
+            assert isinstance(p['linkedRepo'], str) and '/' in p['linkedRepo'], f"Invalid linkedRepo on #{p['number']}: {p['linkedRepo']}"
+        if 'mvpProgress' in p and p['mvpProgress'] is not None:
+            assert isinstance(p['mvpProgress'], (int, float)) and 0 <= p['mvpProgress'] <= 100, f"Invalid mvpProgress on #{p['number']}"
+        if 'phases' in p and p['phases'] is not None:
+            assert isinstance(p['phases'], list), f"phases must be a list on #{p['number']}"
+            for ph in p['phases']:
+                assert isinstance(ph.get('name'), str) and ph['name'], f"Phase missing name on #{p['number']}"
+                assert isinstance(ph.get('isMvp'), bool), f"Phase missing isMvp bool on #{p['number']}"
+                assert isinstance(ph.get('progress'), (int, float)) and 0 <= ph['progress'] <= 100, f"Invalid phase progress on #{p['number']}"
+                assert isinstance(ph.get('doneItems'), list), f"doneItems must be list on #{p['number']}"
+                assert isinstance(ph.get('pendingItems'), list), f"pendingItems must be list on #{p['number']}"
+    print("[PASS] Test 5: Phase-wise MVP and linkedRepo schema integrity verified")
+
+    print("\nAll 5 automated validation tests passed successfully!")
 
 if __name__ == '__main__':
     run_tests()
