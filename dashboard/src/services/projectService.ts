@@ -20,6 +20,7 @@ import {
   getFileFromRepo,
   getGitHubSession
 } from './github';
+import { computeMvpProgress } from './mvpParser';
 
 /**
  * Loads projects catalogue.
@@ -94,14 +95,41 @@ function normalizeProjects(data: Project[]): Project[] {
       status = 'Planned';
     }
 
-    const progress = typeof p.progress === 'number' ? Math.max(0, Math.min(100, Math.round(p.progress))) : 0;
+    const mvpProgress = p.phases && p.phases.length > 0
+      ? computeMvpProgress(p.phases)
+      : p.mvpProgress;
+
+    const progress = typeof p.progress === 'number'
+      ? Math.max(0, Math.min(100, Math.round(p.progress)))
+      : (typeof mvpProgress === 'number' ? mvpProgress : 0);
+
+    if (p.phases && p.phases.length > 0 && typeof mvpProgress === 'number') {
+      if (mvpProgress === 100) status = 'Completed';
+      else if (mvpProgress > 0 && status === 'Planned') status = 'In Progress';
+    }
 
     return {
       ...p,
       status,
-      progress
+      progress,
+      mvpProgress
     };
   }).sort((a, b) => a.number - b.number);
+}
+
+/**
+ * Determines whether a project is pending kickoff or stalled (>30 days without commit while MVP < 100%).
+ */
+export function isProjectPending(project: Project): boolean {
+  if (project.status === 'Completed') return false;
+  if (!project.linkedRepo) return true;
+  const pct = project.mvpProgress ?? project.progress ?? 0;
+  if (pct === 0) return true;
+  if (project.lastCommitAt && pct < 100) {
+    const daysSince = (Date.now() - new Date(project.lastCommitAt).getTime()) / (1000 * 60 * 60 * 24);
+    if (daysSince > 30) return true;
+  }
+  return false;
 }
 
 /**
@@ -237,6 +265,10 @@ export function filterProjects(projects: Project[], filter: ProjectFilter): Proj
   const searchLower = filter.search.trim().toLowerCase();
 
   return projects.filter(project => {
+    if (filter.pendingOnly && !isProjectPending(project)) {
+      return false;
+    }
+
     // Search matching
     if (searchLower) {
       const numMatch = String(project.number).includes(searchLower) || `#${project.number}`.includes(searchLower);
@@ -457,6 +489,12 @@ export async function updateProject(
     category,
     status,
     progress,
+    linkedRepo: payload.linkedRepo !== undefined ? payload.linkedRepo : existing.linkedRepo,
+    repoUrl: payload.repoUrl !== undefined ? payload.repoUrl : existing.repoUrl,
+    phases: payload.phases !== undefined ? payload.phases : existing.phases,
+    mvpProgress: payload.mvpProgress !== undefined ? payload.mvpProgress : existing.mvpProgress,
+    lastSyncedAt: payload.lastSyncedAt !== undefined ? payload.lastSyncedAt : existing.lastSyncedAt,
+    lastCommitAt: payload.lastCommitAt !== undefined ? payload.lastCommitAt : existing.lastCommitAt,
     parent,
     description,
     tags,
