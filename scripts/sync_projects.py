@@ -135,18 +135,23 @@ def sync_projects():
 
             tags = sorted(list(raw_tags))
 
-            # Preserve status and progress
+            # Preserve status, progress, and GitHub phase-wise MVP sync metadata
             progress = 0
+            existing_extra = {}
             if num in existing_map:
-                if 'status' in existing_map[num] and existing_map[num]['status'] in ['Planned', 'In Progress', 'On Hold', 'Completed']:
-                    status = existing_map[num]['status']
-                if 'progress' in existing_map[num]:
-                    progress = existing_map[num]['progress']
+                existing_proj = existing_map[num]
+                if 'status' in existing_proj and existing_proj['status'] in ['Planned', 'In Progress', 'On Hold', 'Completed']:
+                    status = existing_proj['status']
+                if 'progress' in existing_proj:
+                    progress = existing_proj['progress']
+                for key in ('linkedRepo', 'repoUrl', 'lastSyncedAt', 'lastCommitAt', 'phases', 'mvpProgress'):
+                    if key in existing_proj and existing_proj[key] is not None:
+                        existing_extra[key] = existing_proj[key]
 
             if status not in ['Planned', 'In Progress', 'On Hold', 'Completed']:
                 status = 'Planned'
 
-            projects.append({
+            project_entry = {
                 'number': num,
                 'name': name,
                 'folder': folder,
@@ -157,7 +162,9 @@ def sync_projects():
                 'description': description[:250] + ('...' if len(description) > 250 else ''),
                 'tags': tags,
                 'readme': readme_content
-            })
+            }
+            project_entry.update(existing_extra)
+            projects.append(project_entry)
 
     # Sort by project number
     projects.sort(key=lambda p: p['number'])
