@@ -42,7 +42,20 @@ Discovers all numbered folders in the repository and updates metadata:
 npm run sync-data
 ```
 
-### 3. Start Development Server
+### 3. Configure GitHub OAuth (Primary) or PAT (Optional)
+Create a `.env.local` in the repository root (see `.env.example`):
+```bash
+GITHUB_CLIENT_ID=your_oauth_app_client_id
+GITHUB_CLIENT_SECRET=your_oauth_app_client_secret
+# Optional custom callback URL (defaults to <origin>/api/auth/github/callback)
+OAUTH_REDIRECT_URI=http://localhost:5173/api/auth/github/callback
+```
+Register your GitHub OAuth App at **GitHub Settings → Developer settings → OAuth Apps** with callback URLs:
+- Local Vite dev: `http://localhost:5173/api/auth/github/callback`
+- Local Node server (`npm start`): `http://localhost:4173/api/auth/github/callback`
+- Netlify production: `https://devbuildz.netlify.app/api/auth/github/callback`
+
+### 4. Start Development Server
 ```bash
 npm run dev
 ```
