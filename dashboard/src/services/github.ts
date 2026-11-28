@@ -1,13 +1,17 @@
-import { Project, Ecosystem } from '../types/project';
+import { Project, Ecosystem, GitHubAuthMethod } from '../types/project';
 
 const REPO_OWNER = 'Inkesk-Dozing';
 const REPO_NAME = 'DevBuildz';
 const DEFAULT_BRANCH = 'main';
 const STORAGE_KEY = 'devbuildz_gh_token';
+const AUTH_METHOD_KEY = 'devbuildz_gh_auth_method';
+const AUTH_SCOPES_KEY = 'devbuildz_gh_scopes';
 
 // In-memory authentication state
 let activeToken: string | null = null;
 let activeUser: { login: string; avatar_url?: string } | null = null;
+let activeAuthMethod: GitHubAuthMethod | undefined = undefined;
+let activeScopes: string[] = [];
 let activeBackendBaseUrl: string = '';
 let isBackendConnected: boolean = false;
 
@@ -21,16 +25,57 @@ export function base64ToUtf8(str: string): string {
 }
 
 /**
- * Initializes authentication by checking localStorage first, then Netlify/local serverless backends.
+ * Initiates 1-click GitHub OAuth login flow via Netlify or local dev server.
+ */
+export function startGitHubOAuthLogin(): void {
+  const isLocalOrNetlify =
+    window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1' ||
+    window.location.hostname.endsWith('netlify.app');
+  const base = isLocalOrNetlify ? '' : 'https://devbuildz.netlify.app';
+  const returnTo = encodeURIComponent(window.location.origin + window.location.pathname);
+  window.location.href = `${base}/api/auth/github/login?return_to=${returnTo}`;
+}
+
+/**
+ * Initializes authentication by checking OAuth callback hash, localStorage, then serverless backends.
  */
 export async function initGitHubSession(): Promise<{
   authenticated: boolean;
   username: string | null;
   avatarUrl?: string;
   token?: string | null;
+  authMethod?: GitHubAuthMethod;
+  scopes?: string[];
+  oauthError?: string;
   shared?: boolean;
 }> {
-  // 1. Check browser localStorage for saved token
+  // 0. Check for OAuth callback parameters in URL hash
+  let oauthError: string | undefined;
+  try {
+    const rawHash = window.location.hash.replace(/^#/, '');
+    if (rawHash.includes('gh_oauth_token=') || rawHash.includes('gh_oauth_error=')) {
+      const hashParams = new URLSearchParams(rawHash);
+      const oauthToken = hashParams.get('gh_oauth_token');
+      const oauthScope = hashParams.get('gh_oauth_scope') || '';
+      const errParam = hashParams.get('gh_oauth_error');
+
+      // Clean sensitive params from URL bar
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+
+      if (errParam) {
+        oauthError = errParam;
+      } else if (oauthToken) {
+        localStorage.setItem(STORAGE_KEY, oauthToken);
+        localStorage.setItem(AUTH_METHOD_KEY, 'oauth');
+        localStorage.setItem(AUTH_SCOPES_KEY, oauthScope);
+      }
+    }
+  } catch {
+    // Ignore hash/localStorage errors
+  }
+
+  // 1. Check browser localStorage for saved token (OAuth or PAT)
   try {
     const savedToken = localStorage.getItem(STORAGE_KEY);
     if (savedToken && savedToken.trim()) {
@@ -44,18 +89,28 @@ export async function initGitHubSession(): Promise<{
 
       if (userRes.ok) {
         const userData = await userRes.json();
+        const savedMethod = (localStorage.getItem(AUTH_METHOD_KEY) as GitHubAuthMethod) || 'pat';
+        const headerScopes = userRes.headers.get('x-oauth-scopes') || localStorage.getItem(AUTH_SCOPES_KEY) || '';
+        const parsedScopes = headerScopes.split(/[,\s]+/).map(s => s.trim()).filter(Boolean);
+
         activeToken = cleanToken;
         activeUser = { login: userData.login, avatar_url: userData.avatar_url };
+        activeAuthMethod = savedMethod;
+        activeScopes = parsedScopes;
         return {
           authenticated: true,
           username: userData.login,
           avatarUrl: userData.avatar_url,
           token: cleanToken,
+          authMethod: savedMethod,
+          scopes: parsedScopes,
           shared: false
         };
       } else {
         // Token was revoked or invalid, remove stale entry
         localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(AUTH_METHOD_KEY);
+        localStorage.removeItem(AUTH_SCOPES_KEY);
       }
     }
   } catch {
@@ -80,6 +135,8 @@ export async function initGitHubSession(): Promise<{
         const data = await res.json();
         if (data.authenticated && data.username) {
           activeUser = { login: data.username, avatar_url: data.avatarUrl };
+          activeAuthMethod = 'shared';
+          activeScopes = [];
           activeBackendBaseUrl = candidate;
           isBackendConnected = true;
           return {
@@ -87,6 +144,8 @@ export async function initGitHubSession(): Promise<{
             username: data.username,
             avatarUrl: data.avatarUrl,
             token: null,
+            authMethod: 'shared',
+            scopes: [],
             shared: true
           };
         }
@@ -98,10 +157,13 @@ export async function initGitHubSession(): Promise<{
 
   activeToken = null;
   activeUser = null;
+  activeAuthMethod = undefined;
+  activeScopes = [];
   isBackendConnected = false;
   return {
     authenticated: false,
-    username: null
+    username: null,
+    oauthError
   };
 }
 
@@ -149,10 +211,15 @@ export async function verifyAndSetGitHubToken(
   // Save token
   activeToken = cleanToken;
   activeUser = { login: userData.login, avatar_url: userData.avatar_url };
+  activeAuthMethod = 'pat';
+  const headerScopes = userRes.headers.get('x-oauth-scopes') || '';
+  activeScopes = headerScopes.split(/[,\s]+/).map(s => s.trim()).filter(Boolean);
 
   if (remember) {
     try {
       localStorage.setItem(STORAGE_KEY, cleanToken);
+      localStorage.setItem(AUTH_METHOD_KEY, 'pat');
+      localStorage.setItem(AUTH_SCOPES_KEY, headerScopes);
     } catch {}
   }
 
@@ -165,9 +232,13 @@ export async function verifyAndSetGitHubToken(
 export function clearGitHubSession(): void {
   activeToken = null;
   activeUser = null;
+  activeAuthMethod = undefined;
+  activeScopes = [];
   isBackendConnected = false;
   try {
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(AUTH_METHOD_KEY);
+    localStorage.removeItem(AUTH_SCOPES_KEY);
   } catch {}
 }
 
@@ -179,6 +250,8 @@ export function getGitHubSession(): {
   token: string | null;
   username: string | null;
   avatarUrl?: string;
+  authMethod?: GitHubAuthMethod;
+  scopes?: string[];
   shared?: boolean;
 } {
   return {
@@ -186,6 +259,8 @@ export function getGitHubSession(): {
     token: activeToken,
     username: activeUser?.login || null,
     avatarUrl: activeUser?.avatar_url,
+    authMethod: activeAuthMethod,
+    scopes: activeScopes,
     shared: isBackendConnected
   };
 }

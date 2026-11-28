@@ -1,5 +1,24 @@
 export type ProjectStatus = 'Planned' | 'In Progress' | 'On Hold' | 'Completed';
 
+export interface PhaseTask {
+  id: string;
+  title: string;
+  completed: boolean;
+  url?: string;
+  source: 'issue' | 'markdown';
+}
+
+export interface ProjectPhase {
+  name: string;
+  isMvp: boolean;
+  status: 'pending' | 'in_progress' | 'completed';
+  progress: number; // 0 - 100
+  doneItems: PhaseTask[];
+  pendingItems: PhaseTask[];
+  milestoneNumber?: number;
+  url?: string;
+}
+
 export interface Project {
   number: number;
   name: string;
@@ -7,6 +26,12 @@ export interface Project {
   category: string;
   status: ProjectStatus | string;
   progress?: number; // 0 - 100 percentage
+  mvpProgress?: number; // 0 - 100 percentage derived from MVP phases
+  linkedRepo?: string; // e.g. "owner/repo"
+  repoUrl?: string;
+  lastSyncedAt?: string;
+  lastCommitAt?: string;
+  phases?: ProjectPhase[];
   parent: string | null;
   description: string;
   tags: string[];
@@ -30,6 +55,7 @@ export interface ProjectFilter {
   tag: string;
   parent: string;
   status: string; // 'all' | ProjectStatus
+  pendingOnly?: boolean;
   sortBy: SortOption;
 }
 
@@ -55,10 +81,14 @@ export interface StatusStats {
   count: number;
 }
 
+export type GitHubAuthMethod = 'oauth' | 'pat' | 'shared';
+
 export interface GitHubAuth {
   token: string | null;
   username: string | null;
   authenticated: boolean;
+  authMethod?: GitHubAuthMethod;
+  scopes?: string[];
   configured?: boolean;
   avatarUrl?: string;
   repo: string;
@@ -89,6 +119,12 @@ export interface EditProjectPayload {
   parent?: string | null;
   status?: ProjectStatus | string;
   progress?: number;
+  mvpProgress?: number;
+  linkedRepo?: string;
+  repoUrl?: string;
+  lastSyncedAt?: string;
+  lastCommitAt?: string;
+  phases?: ProjectPhase[];
   description: string;
   readme: string;
 }
