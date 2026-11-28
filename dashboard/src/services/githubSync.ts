@@ -132,3 +132,47 @@ export async function fetchUserRepositories(token: string): Promise<{
   return { repos, rateLimitRemaining };
 }
 
+/**
+ * Fuzzy-matches a DevBuildz catalog project against a list of GitHub repositories.
+ */
+export function suggestMatchingRepo(
+  project: Project,
+  repos: GitHubRepoSummary[]
+): { repo: GitHubRepoSummary; score: number } | null {
+  const folderSlug = normalizeSlug(project.folder);
+  const nameSlug = normalizeSlug(project.name);
+  const folderCompact = folderSlug.replace(/\s+/g, '');
+  const nameCompact = nameSlug.replace(/\s+/g, '');
+
+  let best: { repo: GitHubRepoSummary; score: number } | null = null;
+
+  for (const repo of repos) {
+    if (repo.nameWithOwner.toLowerCase() === 'inkesk-dozing/devbuildz') continue;
+    const repoSlug = normalizeSlug(repo.name);
+    const repoCompact = repoSlug.replace(/\s+/g, '');
+
+    let score = 0;
+    if (repoCompact === folderCompact || repoCompact === nameCompact) {
+      score = 100;
+    } else if (
+      (folderCompact.length >= 4 && repoCompact.includes(folderCompact)) ||
+      (nameCompact.length >= 4 && repoCompact.includes(nameCompact))
+    ) {
+      score = 75;
+    } else {
+      const projectWords = new Set([...folderSlug.split(' '), ...nameSlug.split(' ')].filter(w => w.length >= 3));
+      const repoWords = repoSlug.split(' ').filter(w => w.length >= 3);
+      const overlap = repoWords.filter(w => projectWords.has(w)).length;
+      if (overlap > 0 && projectWords.size > 0) {
+        score = Math.round((overlap / projectWords.size) * 65);
+      }
+    }
+
+    if (score >= 60 && (!best || score > best.score)) {
+      best = { repo, score };
+    }
+  }
+
+  return best;
+}
+
