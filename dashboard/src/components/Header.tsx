@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plus, Menu, Github, RefreshCw, Network, CheckCircle2 } from 'lucide-react';
+import { Plus, Menu, Github, RefreshCw, Network, CheckCircle2, GitBranch } from 'lucide-react';
 import { GitHubAuth } from '../types/project';
 import { DashboardSection } from './Sidebar';
 
@@ -11,6 +11,9 @@ interface HeaderProps {
   onOpenEcosystemModal: () => void;
   onRefresh: () => void;
   isRefreshing: boolean;
+  onSyncAccount?: () => void;
+  isSyncingAccount?: boolean;
+  syncStatusText?: string | null;
   auth: GitHubAuth;
   onToggleSidebar: () => void;
 }
@@ -23,6 +26,9 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenEcosystemModal,
   onRefresh,
   isRefreshing,
+  onSyncAccount,
+  isSyncingAccount,
+  syncStatusText,
   auth,
   onToggleSidebar
 }) => {
@@ -61,6 +67,23 @@ export const Header: React.FC<HeaderProps> = ({
             <RefreshCw size={15} className={isRefreshing ? 'animate-spin' : ''} />
             <span>{isRefreshing ? 'Syncing...' : 'Refresh'}</span>
           </button>
+
+          {/* Sync from User GitHub Account (OAuth / PAT) */}
+          {!isResources && auth.authenticated && auth.token && onSyncAccount && (
+            <button
+              className="btn btn-secondary btn-sm"
+              onClick={onSyncAccount}
+              disabled={isSyncingAccount}
+              title={syncStatusText || 'Scan your GitHub account repos & sync phase-wise MVP progress'}
+              style={{
+                borderColor: 'rgba(56, 189, 248, 0.35)',
+                color: '#38bdf8'
+              }}
+            >
+              <GitBranch size={15} className={isSyncingAccount ? 'animate-spin' : ''} />
+              <span>{isSyncingAccount ? (syncStatusText || 'Syncing...') : 'Sync GitHub'}</span>
+            </button>
+          )}
 
           {/* Ecosystem Management Button (relevant for projects) */}
           {!isResources && (
@@ -101,6 +124,19 @@ export const Header: React.FC<HeaderProps> = ({
               )}
               <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#34d399' }}>
                 {auth.username || 'Connected'}
+              </span>
+              <span
+                style={{
+                  fontSize: '0.65rem',
+                  fontWeight: 700,
+                  textTransform: 'uppercase',
+                  padding: '1px 6px',
+                  borderRadius: '9999px',
+                  background: 'rgba(56, 189, 248, 0.15)',
+                  color: '#38bdf8'
+                }}
+              >
+                {auth.authMethod === 'oauth' ? 'OAuth' : auth.authMethod === 'shared' ? 'Shared' : 'PAT'}
               </span>
               <span
                 style={{
