@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 
@@ -9,6 +10,9 @@ export interface EnvConfig {
   token: string;
   owner: string;
   repo: string;
+  clientId: string;
+  clientSecret: string;
+  oauthRedirectUri: string;
   envExists: boolean;
   activeEnvPath?: string;
 }
@@ -59,8 +63,11 @@ export function loadEnvConfig(baseDir: string = currentDir): EnvConfig {
     owner = 'Inkesk-Dozing';
   }
   const repo = config['GITHUB_REPO'] || process.env.GITHUB_REPO || 'DevBuildz';
+  const clientId = (config['GITHUB_CLIENT_ID'] || process.env.GITHUB_CLIENT_ID || '').trim();
+  const clientSecret = (config['GITHUB_CLIENT_SECRET'] || process.env.GITHUB_CLIENT_SECRET || '').trim();
+  const oauthRedirectUri = (config['OAUTH_REDIRECT_URI'] || process.env.OAUTH_REDIRECT_URI || '').trim();
 
-  return { token, owner, repo, envExists, activeEnvPath };
+  return { token, owner, repo, clientId, clientSecret, oauthRedirectUri, envExists, activeEnvPath };
 }
 
 export function createGithubApiMiddleware(baseDir: string = currentDir) {
@@ -80,6 +87,91 @@ export function createGithubApiMiddleware(baseDir: string = currentDir) {
     }
 
     const rawUrl = req.url || '';
+
+    // Handle local GitHub OAuth endpoints
+    if (rawUrl.includes('/api/auth/github/')) {
+      const host = req.headers?.host || 'localhost:5173';
+      const proto = req.headers?.['x-forwarded-proto'] || 'http';
+      const baseOrigin = `${proto}://${host}`;
+      const parsedAuthUrl = new URL(rawUrl, baseOrigin);
+      const { clientId, clientSecret, oauthRedirectUri } = loadEnvConfig(baseDir);
+
+      if (parsedAuthUrl.pathname.endsWith('/api/auth/github/login')) {
+        if (!clientId) {
+          res.writeHead(500, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({
+            error: 'GITHUB_CLIENT_ID is not configured in .env.local.',
+            setupInstruction: 'Add GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET to .env.local.'
+          }));
+        }
+        const returnTo = parsedAuthUrl.searchParams.get('return_to') || baseOrigin;
+        const callbackUrl = oauthRedirectUri || `${baseOrigin}/api/auth/github/callback`;
+        const statePayload = Buffer.from(
+          JSON.stringify({ nonce: crypto.randomBytes(12).toString('hex'), returnTo }),
+          'utf-8'
+        ).toString('base64url');
+
+        const authorizeUrl = new URL('https://github.com/login/oauth/authorize');
+        authorizeUrl.searchParams.set('client_id', clientId);
+        authorizeUrl.searchParams.set('redirect_uri', callbackUrl);
+        authorizeUrl.searchParams.set('scope', 'repo read:user');
+        authorizeUrl.searchParams.set('state', statePayload);
+
+        res.writeHead(302, { Location: authorizeUrl.toString() });
+        return res.end();
+      }
+
+      if (parsedAuthUrl.pathname.endsWith('/api/auth/github/callback')) {
+        const code = parsedAuthUrl.searchParams.get('code');
+        const rawState = parsedAuthUrl.searchParams.get('state') || '';
+        const oauthError = parsedAuthUrl.searchParams.get('error');
+        let returnTo = baseOrigin;
+        try {
+          if (rawState) {
+            const decoded = JSON.parse(Buffer.from(rawState, 'base64url').toString('utf-8'));
+            if (decoded?.returnTo && typeof decoded.returnTo === 'string') {
+              returnTo = decoded.returnTo;
+            }
+          }
+        } catch {}
+
+        if (oauthError || !code || !clientId || !clientSecret) {
+          const errRedirect = new URL(returnTo);
+          errRedirect.hash = `gh_oauth_error=${encodeURIComponent(oauthError || 'Missing OAuth code or client credentials.')}`;
+          res.writeHead(302, { Location: errRedirect.toString() });
+          return res.end();
+        }
+
+        try {
+          const tokenRes = await fetch('https://github.com/login/oauth/access_token', {
+            method: 'POST',
+            headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+            body: JSON.stringify({ client_id: clientId, client_secret: clientSecret, code })
+          });
+          const tokenData = await tokenRes.json();
+          if (!tokenRes.ok || !tokenData.access_token) {
+            const errRedirect = new URL(returnTo);
+            errRedirect.hash = `gh_oauth_error=${encodeURIComponent(tokenData.error_description || tokenData.error || 'OAuth exchange failed')}`;
+            res.writeHead(302, { Location: errRedirect.toString() });
+            return res.end();
+          }
+
+          const successRedirect = new URL(returnTo);
+          successRedirect.hash = new URLSearchParams({
+            gh_oauth_token: tokenData.access_token,
+            gh_oauth_scope: tokenData.scope || 'repo,read:user'
+          }).toString();
+          res.writeHead(302, { Location: successRedirect.toString() });
+          return res.end();
+        } catch (err: any) {
+          const errRedirect = new URL(returnTo);
+          errRedirect.hash = `gh_oauth_error=${encodeURIComponent(err.message || 'OAuth exchange failed')}`;
+          res.writeHead(302, { Location: errRedirect.toString() });
+          return res.end();
+        }
+      }
+    }
+
     if (!rawUrl.includes('/api/github/')) {
       return next();
     }
