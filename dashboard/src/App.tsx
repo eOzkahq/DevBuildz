@@ -24,7 +24,13 @@ import {
   deleteEcosystem
 } from './services/projectService';
 import { loadInitialResources } from './services/resourceService';
-import { initGitHubSession } from './services/github';
+import { initGitHubSession, putFileToRepo } from './services/github';
+import {
+  syncProjectsWithGitHubAccount,
+  createKickoffRepoForProject,
+  fetchUserRepositories,
+  GitHubRepoSummary
+} from './services/githubSync';
 import { Sidebar, DashboardSection } from './components/Sidebar';
 import { Header } from './components/Header';
 import { StatsBar } from './components/StatsBar';
@@ -45,6 +51,9 @@ export const App: React.FC = () => {
   const [resources, setResources] = useState<ResourceItem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
+  const [isSyncingAccount, setIsSyncingAccount] = useState<boolean>(false);
+  const [syncStatusText, setSyncStatusText] = useState<string | null>(null);
+  const [userRepos, setUserRepos] = useState<GitHubRepoSummary[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   const [filter, setFilter] = useState<ProjectFilter>({
@@ -106,9 +115,16 @@ export const App: React.FC = () => {
           username: session.username,
           avatarUrl: session.avatarUrl,
           authenticated: true,
+          authMethod: session.authMethod,
+          scopes: session.scopes,
           repo: 'Inkesk-Dozing/DevBuildz',
           branch: 'main'
         });
+        if (session.token) {
+          fetchUserRepositories(session.token)
+            .then(({ repos }) => setUserRepos(repos))
+            .catch(() => {});
+        }
       }
     });
   }, []);
@@ -164,8 +180,71 @@ export const App: React.FC = () => {
       tag: 'all',
       parent: 'all',
       status: 'all',
+      pendingOnly: false,
       sortBy: 'number-asc'
     });
+  };
+
+  const handleSyncGitHubAccount = async () => {
+    if (!auth.token || isSyncingAccount) return;
+    setIsSyncingAccount(true);
+    setSyncStatusText('Scanning...');
+    try {
+      const result = await syncProjectsWithGitHubAccount(projects, auth.token, (msg) => {
+        setSyncStatusText(msg);
+      });
+      setProjects(result.updatedProjects);
+      setUserRepos(result.repos);
+
+      // Persist updated projects.json back to GitHub catalog
+      const jsonContent = JSON.stringify(result.updatedProjects, null, 2);
+      await putFileToRepo(
+        'data/projects.json',
+        jsonContent,
+        `chore(sync): sync phase-wise MVP progress (${result.syncedCount} linked, ${result.matchedCount} matched)`
+      );
+      await putFileToRepo(
+        'dashboard/public/data/projects.json',
+        jsonContent,
+        `chore(sync): update public projects.json MVP progress`
+      );
+      setSyncStatusText(`Synced ${result.syncedCount} repos`);
+      setTimeout(() => setSyncStatusText(null), 4000);
+    } catch (err: any) {
+      setError(err.message || 'Failed to sync GitHub account.');
+      setSyncStatusText(null);
+    } finally {
+      setIsSyncingAccount(false);
+    }
+  };
+
+  const handleKickoffRepo = async (project: Project) => {
+    if (!auth.token) {
+      throw new Error('Connect with GitHub OAuth or PAT first to create a repository.');
+    }
+    const { linkedRepo, repoUrl, phases } = await createKickoffRepoForProject(auth.token, project);
+    const updated = await updateProject(
+      {
+        number: project.number,
+        name: project.name,
+        category: project.category,
+        tags: project.tags,
+        parent: project.parent,
+        status: 'In Progress',
+        progress: 0,
+        mvpProgress: 0,
+        linkedRepo,
+        repoUrl,
+        phases,
+        lastSyncedAt: new Date().toISOString(),
+        lastCommitAt: new Date().toISOString(),
+        description: project.description,
+        readme: project.readme
+      },
+      projects
+    );
+    setProjects((prev) => prev.map((p) => (p.number === updated.project.number ? updated.project : p)));
+    setSelectedProject(updated.project);
   };
 
   const handleTagClick = (tag: string) => {
@@ -260,6 +339,9 @@ export const App: React.FC = () => {
           onOpenEcosystemModal={() => setIsEcosystemOpen(true)}
           onRefresh={() => fetchAllData(true)}
           isRefreshing={isRefreshing}
+          onSyncAccount={handleSyncGitHubAccount}
+          isSyncingAccount={isSyncingAccount}
+          syncStatusText={syncStatusText}
           auth={auth}
           onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
         />
@@ -282,6 +364,8 @@ export const App: React.FC = () => {
               projects={projects}
               categories={categories}
               tags={tags}
+              pendingOnly={filter.pendingOnly}
+              onTogglePending={() => handleFilterChange({ pendingOnly: !filter.pendingOnly })}
             />
 
             {/* Filter & Search Toolbar with Status Summary */}
@@ -340,6 +424,8 @@ export const App: React.FC = () => {
           project={selectedProject}
           onClose={() => setSelectedProject(null)}
           onEdit={(proj) => setEditingProject(proj)}
+          auth={auth}
+          onKickoffRepo={handleKickoffRepo}
         />
       )}
 
@@ -366,6 +452,7 @@ export const App: React.FC = () => {
         availableCategories={availableCategoryNames}
         ecosystems={ecosystems}
         auth={auth}
+        userRepos={userRepos}
         onOpenConnectModal={() => {
           setEditingProject(null);
           setIsConnectOpen(true);
