@@ -1,11 +1,25 @@
 import { Project, Ecosystem, GitHubAuthMethod } from '../types/project';
 
-const REPO_OWNER = 'Inkesk-Dozing';
-const REPO_NAME = 'DevBuildz';
-const DEFAULT_BRANCH = 'main';
+let activeRepoOwner = (import.meta.env.VITE_GITHUB_OWNER || '').trim();
+let activeRepoName = (import.meta.env.VITE_GITHUB_REPO || '').trim();
+const DEFAULT_BRANCH = (import.meta.env.VITE_GITHUB_BRANCH || 'main').trim();
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
 const STORAGE_KEY = 'devbuildz_gh_token';
 const AUTH_METHOD_KEY = 'devbuildz_gh_auth_method';
 const AUTH_SCOPES_KEY = 'devbuildz_gh_scopes';
+const LOGGED_OUT_KEY = 'devbuildz_gh_logged_out';
+
+export function getRepoFullName(): string {
+  if (activeRepoOwner && activeRepoName) {
+    return `${activeRepoOwner}/${activeRepoName}`;
+  }
+  return '';
+}
+
+export function setTargetRepo(owner: string, repo: string): void {
+  activeRepoOwner = owner.trim();
+  activeRepoName = repo.trim();
+}
 
 // In-memory authentication state
 let activeToken: string | null = null;
@@ -25,16 +39,11 @@ export function base64ToUtf8(str: string): string {
 }
 
 /**
- * Initiates 1-click GitHub OAuth login flow via Netlify or local dev server.
+ * Initiates 1-click GitHub OAuth login flow via configured API base or same-origin backend.
  */
 export function startGitHubOAuthLogin(): void {
-  const isLocalOrNetlify =
-    window.location.hostname === 'localhost' ||
-    window.location.hostname === '127.0.0.1' ||
-    window.location.hostname.endsWith('netlify.app');
-  const base = isLocalOrNetlify ? '' : 'https://devbuildz.netlify.app';
   const returnTo = encodeURIComponent(window.location.origin + window.location.pathname);
-  window.location.href = `${base}/api/auth/github/login?return_to=${returnTo}`;
+  window.location.href = `${API_BASE_URL}/api/auth/github/login?return_to=${returnTo}`;
 }
 
 /**
@@ -69,6 +78,7 @@ export async function initGitHubSession(): Promise<{
         localStorage.setItem(STORAGE_KEY, oauthToken);
         localStorage.setItem(AUTH_METHOD_KEY, 'oauth');
         localStorage.setItem(AUTH_SCOPES_KEY, oauthScope);
+        localStorage.removeItem(LOGGED_OUT_KEY);
       }
     }
   } catch {
@@ -97,6 +107,21 @@ export async function initGitHubSession(): Promise<{
         activeUser = { login: userData.login, avatar_url: userData.avatar_url };
         activeAuthMethod = savedMethod;
         activeScopes = parsedScopes;
+
+        // Populate target catalog repo from backend config if not set via VITE_* env
+        if (!activeRepoOwner || !activeRepoName) {
+          try {
+            const sessEndpoint = API_BASE_URL ? `${API_BASE_URL}/api/github/session` : '/api/github/session';
+            const sessRes = await fetch(sessEndpoint, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+            if (sessRes.ok) {
+              const sessData = await sessRes.json();
+              if (sessData.owner && sessData.repo) {
+                setTargetRepo(sessData.owner, sessData.repo);
+              }
+            }
+          } catch {}
+        }
+
         return {
           authenticated: true,
           username: userData.login,
@@ -117,22 +142,27 @@ export async function initGitHubSession(): Promise<{
     // LocalStorage or network error
   }
 
-  // 2. Check Netlify and local serverless backend endpoints
-  const backendCandidates = [
-    '', // Relative (/api/github/session on devbuildz.netlify.app or local server)
-    'https://devbuildz.netlify.app' // Fallback for GitHub Pages or external access
-  ];
+  // 2. Check same-origin or configured API backend (unless user explicitly logged out)
+  let explicitlyLoggedOut = false;
+  try {
+    explicitlyLoggedOut = localStorage.getItem(LOGGED_OUT_KEY) === '1';
+  } catch {}
+
+  const backendCandidates = explicitlyLoggedOut ? [] : [API_BASE_URL];
 
   for (const candidate of backendCandidates) {
     try {
-      const endpoint = candidate ? `${candidate}/api/github/session` : './api/github/session';
+      const endpoint = candidate ? `${candidate}/api/github/session` : '/api/github/session';
       const res = await fetch(endpoint, {
         headers: { Accept: 'application/json' },
         cache: 'no-store'
-      }).catch(() => (candidate ? null : fetch('/api/github/session', { cache: 'no-store' })));
+      });
 
       if (res && res.ok) {
         const data = await res.json();
+        if (data.owner && data.repo) {
+          setTargetRepo(data.owner, data.repo);
+        }
         if (data.authenticated && data.username) {
           activeUser = { login: data.username, avatar_url: data.avatarUrl };
           activeAuthMethod = 'shared';
@@ -196,19 +226,7 @@ export async function verifyAndSetGitHubToken(
 
   const userData = await userRes.json();
 
-  // 2. Verify repository write access
-  const repoRes = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}`, {
-    headers: {
-      Accept: 'application/vnd.github.v3+json',
-      Authorization: `Bearer ${cleanToken}`
-    }
-  });
-
-  if (!repoRes.ok) {
-    throw new Error(`Access check failed (${repoRes.status}): This token cannot access ${REPO_OWNER}/${REPO_NAME}.`);
-  }
-
-  // Save token
+  // Save token (do not hard-fail if target catalog repo is not configured)
   activeToken = cleanToken;
   activeUser = { login: userData.login, avatar_url: userData.avatar_url };
   activeAuthMethod = 'pat';
@@ -220,6 +238,7 @@ export async function verifyAndSetGitHubToken(
       localStorage.setItem(STORAGE_KEY, cleanToken);
       localStorage.setItem(AUTH_METHOD_KEY, 'pat');
       localStorage.setItem(AUTH_SCOPES_KEY, headerScopes);
+      localStorage.removeItem(LOGGED_OUT_KEY);
     } catch {}
   }
 
@@ -239,6 +258,7 @@ export function clearGitHubSession(): void {
     localStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem(AUTH_METHOD_KEY);
     localStorage.removeItem(AUTH_SCOPES_KEY);
+    localStorage.setItem(LOGGED_OUT_KEY, '1');
   } catch {}
 }
 
@@ -279,9 +299,7 @@ export async function getFileFromRepo(path: string): Promise<GitHubFileResponse>
   if (isBackendConnected) {
     const endpointsToTry = [
       activeBackendBaseUrl ? `${activeBackendBaseUrl}/api/github/file?path=${encodeURIComponent(path)}` : null,
-      `./api/github/file?path=${encodeURIComponent(path)}`,
-      `/api/github/file?path=${encodeURIComponent(path)}`,
-      `https://devbuildz.netlify.app/api/github/file?path=${encodeURIComponent(path)}`
+      `/api/github/file?path=${encodeURIComponent(path)}`
     ].filter(Boolean) as string[];
 
     for (const url of endpointsToTry) {
@@ -299,48 +317,50 @@ export async function getFileFromRepo(path: string): Promise<GitHubFileResponse>
     }
   }
 
-  // 2. Try GitHub Contents API directly if token is available
-  const headers: Record<string, string> = {
-    Accept: 'application/vnd.github.v3+json'
-  };
-  if (activeToken) {
-    headers['Authorization'] = `Bearer ${activeToken}`;
-  }
-
-  try {
-    const res = await fetch(
-      `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${path}?ref=${DEFAULT_BRANCH}&t=${Date.now()}`,
-      { headers, cache: 'no-store' }
-    );
-
-    if (res.ok) {
-      const data = await res.json();
-      const rawContent = data.content ? base64ToUtf8(data.content.replace(/\n/g, '')) : '';
-      return {
-        content: rawContent,
-        sha: data.sha,
-        path: data.path
-      };
+  // 2. Try GitHub Contents API directly if token and target repo are available
+  if (activeRepoOwner && activeRepoName) {
+    const headers: Record<string, string> = {
+      Accept: 'application/vnd.github.v3+json'
+    };
+    if (activeToken) {
+      headers['Authorization'] = `Bearer ${activeToken}`;
     }
-  } catch (err) {
-    console.warn(`[Sync] Failed fetching ${path} from GitHub API:`, err);
-  }
 
-  // 3. Try raw.githubusercontent.com fallback with cache-busting
-  try {
-    const rawRes = await fetch(
-      `https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${DEFAULT_BRANCH}/${path}?t=${Date.now()}`,
-      { cache: 'no-store' }
-    );
-    if (rawRes.ok) {
-      const text = await rawRes.text();
-      return {
-        content: text,
-        sha: '',
-        path
-      };
+    try {
+      const res = await fetch(
+        `https://api.github.com/repos/${activeRepoOwner}/${activeRepoName}/contents/${path}?ref=${DEFAULT_BRANCH}&t=${Date.now()}`,
+        { headers, cache: 'no-store' }
+      );
+
+      if (res.ok) {
+        const data = await res.json();
+        const rawContent = data.content ? base64ToUtf8(data.content.replace(/\n/g, '')) : '';
+        return {
+          content: rawContent,
+          sha: data.sha,
+          path: data.path
+        };
+      }
+    } catch (err) {
+      console.warn(`[Sync] Failed fetching ${path} from GitHub API:`, err);
     }
-  } catch {}
+
+    // 3. Try raw.githubusercontent.com fallback with cache-busting
+    try {
+      const rawRes = await fetch(
+        `https://raw.githubusercontent.com/${activeRepoOwner}/${activeRepoName}/${DEFAULT_BRANCH}/${path}?t=${Date.now()}`,
+        { cache: 'no-store' }
+      );
+      if (rawRes.ok) {
+        const text = await rawRes.text();
+        return {
+          content: text,
+          sha: '',
+          path
+        };
+      }
+    } catch {}
+  }
 
   throw new Error(`Failed to load ${path} from repository.`);
 }
@@ -359,9 +379,7 @@ export async function putFileToRepo(
   if (isBackendConnected || !activeToken) {
     const endpointsToTry = [
       activeBackendBaseUrl ? `${activeBackendBaseUrl}/api/github/file` : null,
-      './api/github/file',
-      '/api/github/file',
-      'https://devbuildz.netlify.app/api/github/file'
+      '/api/github/file'
     ].filter(Boolean) as string[];
 
     for (const endpoint of endpointsToTry) {
@@ -378,8 +396,12 @@ export async function putFileToRepo(
     }
 
     if (!activeToken) {
-      throw new Error('GitHub token not connected. Please ensure GITHUB_TOKEN is configured in Netlify or click "Connect GitHub".');
+      throw new Error('GitHub token not connected. Please connect your GitHub account.');
     }
+  }
+
+  if (!activeRepoOwner || !activeRepoName) {
+    throw new Error('Target catalog repository is not configured (GITHUB_OWNER / GITHUB_REPO).');
   }
 
   // 2. Direct client-side commit if token is available
@@ -387,7 +409,7 @@ export async function putFileToRepo(
   if (!currentSha) {
     try {
       const getRes = await fetch(
-        `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${path}?ref=${DEFAULT_BRANCH}&t=${Date.now()}`,
+        `https://api.github.com/repos/${activeRepoOwner}/${activeRepoName}/contents/${path}?ref=${DEFAULT_BRANCH}&t=${Date.now()}`,
         {
           headers: {
             Accept: 'application/vnd.github.v3+json',
@@ -418,7 +440,7 @@ export async function putFileToRepo(
   }
 
   const putRes = await fetch(
-    `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${path}`,
+    `https://api.github.com/repos/${activeRepoOwner}/${activeRepoName}/contents/${path}`,
     {
       method: 'PUT',
       headers: {
