@@ -87,7 +87,27 @@ export function parsePhasesFromMarkdown(markdown: string, repoUrl?: string): Pro
 }
 
 /**
- * Computes aggregate MVP completion percentage (0-100) from phases.
+ * Computes overall completion percentage (0-100) across ALL phases.
+ */
+export function computeOverallProgress(phases?: ProjectPhase[]): number | undefined {
+  if (!phases || phases.length === 0) return undefined;
+
+  let totalDone = 0;
+  let totalTasks = 0;
+  for (const phase of phases) {
+    totalDone += phase.doneItems.length;
+    totalTasks += phase.doneItems.length + phase.pendingItems.length;
+  }
+
+  if (totalTasks === 0) {
+    const avg = phases.reduce((acc, p) => acc + p.progress, 0) / phases.length;
+    return Math.round(avg);
+  }
+  return Math.round((totalDone / totalTasks) * 100);
+}
+
+/**
+ * Computes aggregate MVP completion percentage (0-100) from MVP-flagged phases.
  */
 export function computeMvpProgress(phases?: ProjectPhase[]): number | undefined {
   if (!phases || phases.length === 0) return undefined;
