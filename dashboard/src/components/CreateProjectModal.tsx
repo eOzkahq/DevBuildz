@@ -1,7 +1,21 @@
 import React, { useState } from 'react';
 import { Project, ProjectStatus, CreateProjectPayload, GitHubAuth, Ecosystem } from '../types/project';
+import { GitHubRepoSummary } from '../services/githubSync';
 import { getNextAvailableNumber, generateFolderName, createDefaultReadme } from '../services/projectService';
-import { X, Plus, AlertCircle, CheckCircle2, Loader2, Github, Activity, ShieldAlert, Sparkles, Folder } from 'lucide-react';
+import { X, Plus, AlertCircle, CheckCircle2, Loader2, Github, Activity, ShieldAlert, Sparkles, Folder, GitBranch } from 'lucide-react';
+
+function parseGitHubRepoInput(raw: string): string | undefined {
+  const trimmed = raw.trim();
+  if (!trimmed) return undefined;
+  const urlMatch = trimmed.match(/github\.com\/([^/\s]+\/[^/\s#?]+)/i);
+  if (urlMatch) {
+    return urlMatch[1].replace(/\.git$/i, '');
+  }
+  if (/^[^/\s]+\/[^/\s]+$/.test(trimmed)) {
+    return trimmed.replace(/\.git$/i, '');
+  }
+  return undefined;
+}
 
 interface CreateProjectModalProps {
   isOpen: boolean;
@@ -10,6 +24,7 @@ interface CreateProjectModalProps {
   ecosystems: Ecosystem[];
   availableCategories: string[];
   auth: GitHubAuth;
+  userRepos?: GitHubRepoSummary[];
   onOpenConnectModal: () => void;
   onSubmit: (payload: CreateProjectPayload) => Promise<void>;
 }
@@ -21,12 +36,14 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
   ecosystems,
   availableCategories,
   auth,
+  userRepos = [],
   onOpenConnectModal,
   onSubmit
 }) => {
   // Automatic Numbering: Always sequential, never manual
   const assignedNumber = getNextAvailableNumber(existingProjects);
 
+  const [repoInput, setRepoInput] = useState('');
   const [name, setName] = useState('');
   const [category, setCategory] = useState(availableCategories[0] || 'AI / Developer Tools');
   const [customCategory, setCustomCategory] = useState('');
@@ -52,8 +69,15 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
     setError(null);
     setSuccess(null);
 
-    if (!name.trim()) {
-      setError('Please provide a project name.');
+    const parsedRepo = parseGitHubRepoInput(repoInput);
+    if (repoInput.trim() && !parsedRepo) {
+      setError('Enter a valid GitHub URL (https://github.com/owner/repo) or owner/repo.');
+      return;
+    }
+
+    const effectiveName = name.trim() || (parsedRepo ? parsedRepo.split('/')[1] : '');
+    if (!effectiveName) {
+      setError('Please provide a project name or GitHub repository.');
       return;
     }
 
@@ -69,25 +93,28 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
 
     const initialReadme = isCustomReadme && readme.trim()
       ? readme
-      : createDefaultReadme(assignedNumber, name, targetCategory, description, parent || null, status);
+      : createDefaultReadme(assignedNumber, effectiveName, targetCategory, description, parent || null, status);
 
     setLoading(true);
     try {
       await onSubmit({
-        name: name.trim(),
+        name: effectiveName,
         number: assignedNumber,
         category: targetCategory,
         description: description.trim(),
         parent: parent.trim() || null,
         status,
         progress: Math.max(0, Math.min(100, progress)),
+        linkedRepo: parsedRepo,
+        repoUrl: parsedRepo ? `https://github.com/${parsedRepo}` : undefined,
         tags,
         readme: initialReadme
       });
 
-      setSuccess(`Project #${assignedNumber} created successfully!`);
+      setSuccess(`Project #${assignedNumber} created${parsedRepo ? ' & synced from GitHub' : ''} successfully!`);
       setTimeout(() => {
         onClose();
+        setRepoInput('');
         setName('');
         setDescription('');
         setTagsInput('');
@@ -211,6 +238,40 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
               <Folder size={13} />
               <span>{previewFolder}/</span>
             </div>
+          </div>
+
+          {/* GitHub Repository Link / owner/repo (Auto-Sync) */}
+          <div className="form-group" style={{ background: 'rgba(14, 22, 38, 0.7)', padding: '14px', borderRadius: '10px', border: '1px solid rgba(56, 189, 248, 0.2)', marginBottom: '16px' }}>
+            <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#38bdf8' }}>
+              <GitBranch size={14} />
+              GitHub Repository Link or <code>owner/repo</code> (Auto-Syncs README & Milestones)
+            </label>
+            <input
+              type="text"
+              className="form-input"
+              placeholder="https://github.com/owner/repo or owner/repo"
+              list="devbuildz-create-user-repos"
+              value={repoInput}
+              onChange={(e) => {
+                const val = e.target.value;
+                setRepoInput(val);
+                const parsed = parseGitHubRepoInput(val);
+                if (parsed && !name.trim()) {
+                  setName(parsed.split('/')[1]);
+                }
+              }}
+              autoFocus
+            />
+            {userRepos.length > 0 && (
+              <datalist id="devbuildz-create-user-repos">
+                {userRepos.map((r) => (
+                  <option key={r.nameWithOwner} value={r.nameWithOwner} />
+                ))}
+              </datalist>
+            )}
+            <span style={{ fontSize: '0.73rem', color: '#94a3b8', display: 'block', marginTop: '6px' }}>
+              Optional: Paste a GitHub repo URL or pick from your account to automatically fetch README, milestones, and phase-wise progress on creation.
+            </span>
           </div>
 
           {/* Row 1: Name & Status */}
