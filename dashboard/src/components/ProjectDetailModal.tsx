@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Project, GitHubAuth } from '../types/project';
+import { Project, GitHubAuth, PhaseTask } from '../types/project';
 import { MarkdownViewer } from './MarkdownViewer';
 import { getStatusBadgeStyle } from './ProjectCard';
 import {
@@ -13,11 +13,16 @@ import {
   Network,
   Activity,
   GitBranch,
+  GitPullRequest,
   CheckCircle2,
   Circle,
   ExternalLink,
   Rocket,
-  Loader2
+  Loader2,
+  ChevronDown,
+  ChevronRight,
+  User,
+  Calendar
 } from 'lucide-react';
 
 interface ProjectDetailModalProps {
@@ -38,13 +43,189 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
   const [activeTab, setActiveTab] = useState<'readme' | 'raw'>('readme');
   const [kickingOff, setKickingOff] = useState(false);
   const [kickoffError, setKickoffError] = useState<string | null>(null);
+  const [expandedPhases, setExpandedPhases] = useState<Record<number, boolean>>({});
+  const [expandedTasks, setExpandedTasks] = useState<Record<string, boolean>>({});
 
   if (!project) return null;
 
+  const togglePhase = (idx: number) => {
+    setExpandedPhases((prev) => ({ ...prev, [idx]: !prev[idx] }));
+  };
+
+  const toggleTask = (taskId: string) => {
+    setExpandedTasks((prev) => ({ ...prev, [taskId]: !prev[taskId] }));
+  };
+
+  const renderTaskRow = (item: PhaseTask, isPrRow = false) => {
+    const isExpanded = Boolean(expandedTasks[item.id]);
+    const stateLabel = item.state || (item.completed ? 'closed' : 'open');
+    const stateColor =
+      stateLabel === 'merged'
+        ? '#a855f7'
+        : stateLabel === 'closed'
+        ? '#10b981'
+        : '#f59e0b';
+
+    return (
+      <li
+        key={item.id}
+        style={{
+          background: 'rgba(7, 11, 20, 0.55)',
+          border: '1px solid rgba(148, 163, 184, 0.12)',
+          borderRadius: '8px',
+          overflow: 'hidden'
+        }}
+      >
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => toggleTask(item.id)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              toggleTask(item.id);
+            }
+          }}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '8px',
+            padding: '7px 10px',
+            cursor: 'pointer'
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '7px', minWidth: 0, flex: 1 }}>
+            {isExpanded ? <ChevronDown size={13} color="#94a3b8" /> : <ChevronRight size={13} color="#94a3b8" />}
+            {isPrRow ? (
+              <GitPullRequest size={13} color={stateColor} style={{ flexShrink: 0 }} />
+            ) : item.completed ? (
+              <CheckCircle2 size={13} color="#10b981" style={{ flexShrink: 0 }} />
+            ) : (
+              <Circle size={13} color="#f59e0b" style={{ flexShrink: 0 }} />
+            )}
+            <span
+              style={{
+                fontSize: '0.78rem',
+                color: item.completed && !isPrRow ? '#94a3b8' : '#e2e8f0',
+                textDecoration: item.completed && !isPrRow ? 'line-through' : 'none',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap'
+              }}
+            >
+              {item.title}
+            </span>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+            {item.linkedPrs && item.linkedPrs.length > 0 && (
+              <span style={{ fontSize: '0.65rem', padding: '1px 6px', borderRadius: '9999px', background: 'rgba(168, 85, 247, 0.18)', color: '#c084fc' }}>
+                {item.linkedPrs.length} PR{item.linkedPrs.length > 1 ? 's' : ''}
+              </span>
+            )}
+            <span
+              style={{
+                fontSize: '0.65rem',
+                fontWeight: 700,
+                textTransform: 'uppercase',
+                padding: '1px 6px',
+                borderRadius: '9999px',
+                background: `${stateColor}22`,
+                color: stateColor
+              }}
+            >
+              {stateLabel}
+            </span>
+          </div>
+        </div>
+
+        {isExpanded && (
+          <div
+            style={{
+              padding: '10px 12px',
+              borderTop: '1px solid rgba(148, 163, 184, 0.1)',
+              background: 'rgba(2, 6, 23, 0.65)',
+              fontSize: '0.76rem',
+              color: '#cbd5e1',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '8px'
+            }}
+          >
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', color: '#94a3b8', fontSize: '0.72rem' }}>
+              {item.author && (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  <User size={11} /> @{item.author}
+                </span>
+              )}
+              {item.updatedAt && (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  <Calendar size={11} /> Updated {new Date(item.updatedAt).toLocaleDateString()}
+                </span>
+              )}
+              {item.url && (
+                <a
+                  href={item.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', color: '#38bdf8', textDecoration: 'none' }}
+                >
+                  Open on GitHub <ExternalLink size={11} />
+                </a>
+              )}
+            </div>
+
+            {item.labels && item.labels.length > 0 && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
+                {item.labels.map((lbl) => (
+                  <span key={lbl} className="tag-chip" style={{ fontSize: '0.68rem', padding: '1px 6px' }}>
+                    {lbl}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {item.body ? (
+              <p style={{ margin: 0, whiteSpace: 'pre-wrap', lineHeight: 1.5, color: '#cbd5e1' }}>
+                {item.body}
+              </p>
+            ) : (
+              <span style={{ color: '#64748b', fontStyle: 'italic' }}>No description provided on GitHub.</span>
+            )}
+
+            {item.linkedPrs && item.linkedPrs.length > 0 && (
+              <div style={{ paddingTop: '6px', borderTop: '1px solid rgba(148, 163, 184, 0.1)' }}>
+                <div style={{ fontSize: '0.68rem', fontWeight: 700, color: '#c084fc', marginBottom: '4px', textTransform: 'uppercase' }}>
+                  Linked Pull Requests
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  {item.linkedPrs.map((pr) => (
+                    <a
+                      key={pr.id}
+                      href={pr.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', color: '#38bdf8', textDecoration: 'none', fontSize: '0.74rem' }}
+                    >
+                      <GitPullRequest size={12} />
+                      <span>{pr.title}</span>
+                      <span style={{ color: '#94a3b8' }}>({pr.state})</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </li>
+    );
+  };
+
   const statusStyle = getStatusBadgeStyle(project.status);
-  const progress = typeof project.mvpProgress === 'number'
-    ? Math.max(0, Math.min(100, project.mvpProgress))
-    : (typeof project.progress === 'number' ? Math.max(0, Math.min(100, project.progress)) : 0);
+  const progress = typeof project.progress === 'number'
+    ? Math.max(0, Math.min(100, project.progress))
+    : (typeof project.mvpProgress === 'number' ? Math.max(0, Math.min(100, project.mvpProgress)) : 0);
 
   const handleKickoff = async () => {
     if (!onKickoffRepo) return;
@@ -237,75 +418,110 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                 Phase-Wise MVP Breakdown
               </span>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                {project.phases.map((phase, idx) => (
-                  <div
-                    key={`${phase.name}-${idx}`}
-                    style={{
-                      background: 'rgba(15, 23, 42, 0.7)',
-                      border: '1px solid rgba(56, 189, 248, 0.15)',
-                      borderRadius: '10px',
-                      padding: '12px 14px'
-                    }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', gap: '8px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <strong style={{ fontSize: '0.88rem', color: '#f1f5f9' }}>{phase.name}</strong>
-                        {phase.isMvp && (
-                          <span style={{ fontSize: '0.66rem', fontWeight: 700, padding: '1px 7px', borderRadius: '9999px', background: 'rgba(16, 185, 129, 0.18)', color: '#34d399', border: '1px solid rgba(16, 185, 129, 0.35)' }}>
-                            MVP
+                {project.phases.map((phase, idx) => {
+                  const isPhaseExpanded = Boolean(expandedPhases[idx]);
+                  const prList = phase.pullRequests || [];
+                  const totalIssues = phase.doneItems.length + phase.pendingItems.length;
+
+                  return (
+                    <div
+                      key={`${phase.name}-${idx}`}
+                      style={{
+                        background: 'rgba(15, 23, 42, 0.7)',
+                        border: '1px solid rgba(56, 189, 248, 0.18)',
+                        borderRadius: '10px',
+                        overflow: 'hidden'
+                      }}
+                    >
+                      <div
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => togglePhase(idx)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            togglePhase(idx);
+                          }
+                        }}
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          padding: '12px 14px',
+                          cursor: 'pointer',
+                          gap: '10px'
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+                          {isPhaseExpanded ? (
+                            <ChevronDown size={16} color="#38bdf8" style={{ flexShrink: 0 }} />
+                          ) : (
+                            <ChevronRight size={16} color="#94a3b8" style={{ flexShrink: 0 }} />
+                          )}
+                          <strong style={{ fontSize: '0.88rem', color: '#f1f5f9', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {phase.name}
+                          </strong>
+                          {phase.isMvp && (
+                            <span style={{ fontSize: '0.66rem', fontWeight: 700, padding: '1px 7px', borderRadius: '9999px', background: 'rgba(16, 185, 129, 0.18)', color: '#34d399', border: '1px solid rgba(16, 185, 129, 0.35)' }}>
+                              MVP
+                            </span>
+                          )}
+                        </div>
+
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
+                          <span style={{ fontSize: '0.7rem', color: '#94a3b8' }}>
+                            Open: {phase.pendingItems.length} · Closed: {phase.doneItems.length}
+                            {prList.length > 0 ? ` · PRs: ${prList.length}` : ''}
                           </span>
-                        )}
-                      </div>
-                      <span style={{ fontSize: '0.78rem', fontWeight: 700, color: phase.progress === 100 ? '#34d399' : '#38bdf8' }}>
-                        {phase.progress}% ({phase.doneItems.length}/{phase.doneItems.length + phase.pendingItems.length})
-                      </span>
-                    </div>
-
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '10px' }}>
-                      <div>
-                        <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#34d399', marginBottom: '4px', textTransform: 'uppercase' }}>
-                          Done ({phase.doneItems.length})
+                          <span style={{ fontSize: '0.78rem', fontWeight: 700, color: phase.progress === 100 ? '#34d399' : '#38bdf8' }}>
+                            {phase.progress}% ({phase.doneItems.length}/{totalIssues})
+                          </span>
                         </div>
-                        {phase.doneItems.length === 0 ? (
-                          <span style={{ fontSize: '0.75rem', color: '#64748b' }}>None completed yet</span>
-                        ) : (
-                          <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                            {phase.doneItems.map((item) => (
-                              <li key={item.id} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.76rem', color: '#94a3b8' }}>
-                                <CheckCircle2 size={12} color="#10b981" style={{ flexShrink: 0 }} />
-                                <span style={{ textDecoration: 'line-through' }}>{item.title}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        )}
                       </div>
 
-                      <div>
-                        <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#fbbf24', marginBottom: '4px', textTransform: 'uppercase' }}>
-                          What&apos;s Left ({phase.pendingItems.length})
+                      {isPhaseExpanded && (
+                        <div style={{ padding: '0 14px 14px 14px', borderTop: '1px solid rgba(148, 163, 184, 0.1)', display: 'flex', flexDirection: 'column', gap: '12px', paddingTop: '12px' }}>
+                          {phase.pendingItems.length > 0 && (
+                            <div>
+                              <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#fbbf24', marginBottom: '6px', textTransform: 'uppercase' }}>
+                                Open Issues / What&apos;s Left ({phase.pendingItems.length})
+                              </div>
+                              <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '5px' }}>
+                                {phase.pendingItems.map((item) => renderTaskRow(item, false))}
+                              </ul>
+                            </div>
+                          )}
+
+                          {phase.doneItems.length > 0 && (
+                            <div>
+                              <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#34d399', marginBottom: '6px', textTransform: 'uppercase' }}>
+                                Closed / Done Issues ({phase.doneItems.length})
+                              </div>
+                              <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '5px' }}>
+                                {phase.doneItems.map((item) => renderTaskRow(item, false))}
+                              </ul>
+                            </div>
+                          )}
+
+                          {prList.length > 0 && (
+                            <div>
+                              <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#c084fc', marginBottom: '6px', textTransform: 'uppercase' }}>
+                                Pull Requests ({prList.length})
+                              </div>
+                              <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '5px' }}>
+                                {prList.map((pr) => renderTaskRow(pr, true))}
+                              </ul>
+                            </div>
+                          )}
+
+                          {totalIssues === 0 && prList.length === 0 && (
+                            <span style={{ fontSize: '0.76rem', color: '#64748b' }}>No issues or pull requests in this milestone yet.</span>
+                          )}
                         </div>
-                        {phase.pendingItems.length === 0 ? (
-                          <span style={{ fontSize: '0.75rem', color: '#34d399' }}>All items complete!</span>
-                        ) : (
-                          <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '3px' }}>
-                            {phase.pendingItems.map((item) => (
-                              <li key={item.id} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.76rem', color: '#e2e8f0' }}>
-                                <Circle size={12} color="#f59e0b" style={{ flexShrink: 0 }} />
-                                {item.url ? (
-                                  <a href={item.url} target="_blank" rel="noreferrer" style={{ color: '#e2e8f0', textDecoration: 'none' }}>
-                                    {item.title}
-                                  </a>
-                                ) : (
-                                  <span>{item.title}</span>
-                                )}
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </div>
+                      )}
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}
