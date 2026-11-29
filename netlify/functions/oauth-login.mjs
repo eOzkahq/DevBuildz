@@ -36,6 +36,7 @@ export default async (req) => {
   authorizeUrl.searchParams.set('client_id', clientId);
   authorizeUrl.searchParams.set('redirect_uri', callbackUrl);
   authorizeUrl.searchParams.set('scope', 'repo read:user');
+  authorizeUrl.searchParams.set('prompt', 'select_account');
   authorizeUrl.searchParams.set('state', statePayload);
 
   return Response.redirect(authorizeUrl.toString(), 302);

@@ -125,6 +125,7 @@ const server = http.createServer(async (req, res) => {
       authorizeUrl.searchParams.set('client_id', clientId);
       authorizeUrl.searchParams.set('redirect_uri', callbackUrl);
       authorizeUrl.searchParams.set('scope', 'repo read:user');
+      authorizeUrl.searchParams.set('prompt', 'select_account');
       authorizeUrl.searchParams.set('state', statePayload);
 
       res.writeHead(302, { Location: authorizeUrl.toString() });
