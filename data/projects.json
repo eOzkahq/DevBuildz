@@ -11,6 +11,1555 @@
     "tags": [
       "Zenoska"
     ],
-    "readme": "# Project 1 — Alisa\n\n- **Catalog number:** 1\n- **Category:** AI / Developer Tools\n- **Status:** In Progress\n\n### A Zenoska Component\n\n## Overview\n\nProject 1 is an exploratory initiative.\n\n## Current Status\n\n**In Progress**\n\nThe exact functionality, technical approach, and scope are defined according to current project phase.\n\n## Project Relationship\n\n- **Parent Project:** Zenoska\n- **Component:** Alisa\n- **Project Type:** Research / Prototype\n\n## Guiding Principle\n\n**Build with purpose. Define meaningful outcomes. Move from concept to execution.**\n\n---\n\n## Project Information\n\nThis folder documents an idea and concept only. No implementation is included here, and this description is not a claim that a working project exists.\n\n[← Back to the master project list](../README.md)"
+    "readme": "# ALISA OS (Artificial Lifeform & Integrated Super-Assistant)\n\n> **Version:** 1.0  \n> **Status:** Architecture baseline approved (Milestone M0)  \n> **Architecture:** Unified Modular Monolith  \n> **Strategy:** Contract-first parallel development  \n> **Deployment:** Local-first (offline-capable, optional cloud extensions)  \n\n---\n\n## Executive Summary\n\n**ALISA OS** is a persistent, multimodal personal AI companion and local ecosystem controller. It integrates a continuous conversational identity, episodic and semantic memory, multimodal perception, supervised agent orchestration, permission-governed tools, system integrations, an expressive 3D avatar, and a physical four-sided Pepper's Ghost holographic enclosure.\n\nALISA is not merely a model, an avatar, or a hardware display: it is a unified software platform. The exact same identity, conversational memory, task state, and security permissions are maintained synchronously across the Desktop HUD, voice interface, mobile companion, web dashboard, CLI, and holographic display node.\n\n---\n\n## Architecture Invariants\n\n- **Unified Modular Monolith (ADR-001):** Single deployable backend with strict module boundaries. Zero circular imports.\n- **Local-First & Offline Resilience (ADR-002):** Core text conversation, avatar rendering, local memory, and system diagnostics require no internet connection.\n- **Python 3.12+ Backend (ADR-003):** FastAPI, Pydantic v2, and asyncio for robust, typed asynchronous execution.\n- **React 18+ & TypeScript Frontend (ADR-004):** Monorepo workspace powering Desktop HUD, holographic renderer, and web dashboards.\n- **VRM Humanoid Avatar & Three.js (ADR-005):** Standard humanoid avatar with 60 FPS multi-viewport WebGL rendering.\n- **Provider-Neutral Intelligence (ADR-006):** Pluggable model adapters. Initial local runtime powered by Ollama; Whisper for STT and Piper for TTS.\n- **Dual Persistence Architecture (ADR-007, ADR-016):** SQLite with WAL mode for local single-user relational truth; ChromaDB for vector retrieval.\n- **Supervised Capability Plane (ADR-009, ADR-010, ADR-017):** Deny-by-default capability registry. No arbitrary shell strings. Consequential actions require explicit, scoped user approvals.\n- **Untrusted Presentation Boundary (ADR-012):** Renderer client receives only visual state and audio chunks; cryptographically barred from host capability execution.\n- **Four-View Synchronized Hologram (ADR-013):** Synchronized 0°, 90°, 180°, and 270° perspective views for four-sided Pepper's Ghost physical enclosure.\n\n---\n\n## Repository Structure\n\n```text\nAlisa/\n├── apps/\n│   ├── desktop/             # Desktop HUD companion (React, Vite, TS)\n│   ├── renderer/            # 3D VRM 4-view holographic renderer (Three.js)\n│   ├── dashboard/           # System, memory & skill management web dashboard\n│   ├── mobile/              # Mobile companion responsive PWA\n│   └── cli/                 # Safe administrative & diagnostics CLI\n├── backend/\n│   └── alisa/\n│       ├── api/             # FastAPI REST endpoints, WebSocket manager & schemas\n│       ├── core/            # Identity, session context, lifecycle, event bus\n│       ├── intelligence/    # Provider-neutral model adapters (Ollama, STT, TTS)\n│       ├── memory/          # Relational memory repository, ChromaDB, hybrid retrieval\n│       ├── agents/          # Orchestrator, specialist agents, task graph planner\n│       ├── skills/          # Typed capability registry and allowlisted system tools\n│       ├── security/        # Policy evaluation, approval tokens, audit log\n│       ├── integrations/    # Opt-in connectors (OS, Git, Browser, MQTT IoT)\n│       └── infrastructure/  # Storage, configuration, and logging infrastructure\n├── packages/\n│   ├── contracts/           # OpenAPI specs, WebSocket event schemas, task/skill contracts\n│   ├── typescript-client/   # Generated / typed TypeScript client SDK\n│   └── ui/                  # Shared React component library & styling tokens\n├── hardware/\n│   ├── hologram/            # Pepper's Ghost optical drawings & reflector CAD/specs\n│   ├── esp32/               # Physical enclosure sensor & ambient lighting firmware\n│   └── calibration/         # Alignment grids and display calibration tools\n├── config/                  # Environment presets and configuration schemas\n├── migrations/              # Relational database migration scripts (SQLite/PostgreSQL)\n├── scripts/                 # Development, verification, and packaging scripts\n├── tests/                   # Unit, contract, integration, security, and e2e test suites\n├── docs/\n│   ├── architecture/        # System architecture blueprints & flowcharts\n│   ├── adr/                 # Architecture Decision Records (ADR-001 through ADR-018)\n│   ├── api/                 # API documentation & WebSocket protocol catalogs\n│   ├── security/            # Threat model, risk policies, and audit specs\n│   ├── hardware/            # Holographic display assembly & calibration guide\n│   └── operations/          # Backup, restore, and offline operation guides\n└── .github/\n    ├── workflows/           # CI/CD pipelines (ruff, mypy, pytest, eslint, tsc)\n    ├── ISSUE_TEMPLATE/      # Standardized issue templates\n    ├── issues/              # All 96 planning issues in Markdown\n    ├── CODEOWNERS           # Workstream ownership rules\n    └── PULL_REQUEST_TEMPLATE.md\n```\n\n---\n\n## Cross-Workstream Ownership\n\n| Workstream | Area | Accountable Owner | Primary Deliverables |\n|---|---|---|---|\n| **A** | Core & Intelligence | Backend / Core Owner | Gateway, model adapters, context builder, memory |\n| **B** | Avatar & Hologram | Renderer Owner | VRM loader, 4-view renderer, optical calibration |\n| **C** | Autonomous Agents | Agent Owner | Planner, capability registry, task graph, verifier |\n| **D** | Interfaces & Voice | UI / Voice Owner | Desktop HUD, voice pipeline UX, approval inbox |\n| **E** | System & Ecosystem | Integration Owner | OS, browser, files, connectors, MQTT IoT |\n| **F** | Security & Infra | Platform / Security Owner | Policy engine, audit, CI, packaging, recovery |\n\n---\n\n## Getting Started\n\n### Prerequisites\n\n- **Python:** 3.12+ (managed with `uv` recommended)\n- **Node.js:** 20+ and `pnpm` (or `npm`)\n- **Ollama:** Running locally on `http://127.0.0.1:11434` with model `qwen2.5:7b` (or configured equivalent)\n- **Git**\n\n### Installation\n\n1. Clone the repository:\n   ```bash\n   git clone https://github.com/Kush05Bhardwaj/Alisa.git\n   cd Alisa\n   ```\n\n2. Setup backend virtual environment and dependencies:\n   ```bash\n   cd backend\n   python -m venv .venv\n   source .venv/bin/activate  # On Windows: .venv\\Scripts\\activate\n   pip install -e .\n   ```\n\n3. Setup frontend workspace dependencies:\n   ```bash\n   cd ..\n   npm install\n   ```\n\n4. Initialize database migrations:\n   ```bash\n   sqlite3 ./data/alisa.db < migrations/001_initial_schema.sql\n   ```\n\n5. Launch local runtime:\n   ```bash\n   uvicorn alisa.api.main:app --host 127.0.0.1 --port 8765 --reload\n   ```\n\n---\n\n## License & Compliance\n\nALISA OS is licensed under the Apache 2.0 License. All integrations and third-party dependencies must comply with their respective open-source licenses.\n",
+    "mvpProgress": 0,
+    "linkedRepo": "ZenOska/Alisa",
+    "repoUrl": "https://github.com/ZenOska/Alisa",
+    "phases": [
+      {
+        "name": "M0 - Architecture freeze",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-96",
+            "title": "#96 [ALISA-096] Run V1 release review and publish signed release artifacts",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/96",
+            "source": "issue"
+          },
+          {
+            "id": "gh-95",
+            "title": "#95 [ALISA-095] Publish installation, troubleshooting and recovery docs",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/95",
+            "source": "issue"
+          },
+          {
+            "id": "gh-94",
+            "title": "#94 [ALISA-094] Package local runtime and first-run setup wizard",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/94",
+            "source": "issue"
+          },
+          {
+            "id": "gh-93",
+            "title": "#93 [ALISA-093] Add resource monitoring and configurable model budgets",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/93",
+            "source": "issue"
+          },
+          {
+            "id": "gh-92",
+            "title": "#92 [ALISA-092] Add end-to-end acceptance suite across interfaces",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/92",
+            "source": "issue"
+          },
+          {
+            "id": "gh-91",
+            "title": "#91 [ALISA-091] Add offline-mode and dependency degradation tests",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/91",
+            "source": "issue"
+          },
+          {
+            "id": "gh-90",
+            "title": "#90 [ALISA-090] Add backup, restore and data export workflow",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/90",
+            "source": "issue"
+          },
+          {
+            "id": "gh-89",
+            "title": "#89 [ALISA-089] Add threat-model review and security test suite",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/89",
+            "source": "issue"
+          },
+          {
+            "id": "gh-88",
+            "title": "#88 [ALISA-088] Implement LAN device discovery and secure pairing UX",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/88",
+            "source": "issue"
+          },
+          {
+            "id": "gh-87",
+            "title": "#87 [ALISA-087] Implement mobile companion responsive experience",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/87",
+            "source": "issue"
+          },
+          {
+            "id": "gh-86",
+            "title": "#86 [ALISA-086] Implement project knowledge indexing workflow",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/86",
+            "source": "issue"
+          },
+          {
+            "id": "gh-85",
+            "title": "#85 [ALISA-085] Implement optional vision adapter and explicit capture UX",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/85",
+            "source": "issue"
+          },
+          {
+            "id": "gh-84",
+            "title": "#84 [ALISA-084] Implement failure recovery and interrupted-task reconciliation",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/84",
+            "source": "issue"
+          },
+          {
+            "id": "gh-83",
+            "title": "#83 [ALISA-083] Implement proactive notification preferences",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/83",
+            "source": "issue"
+          },
+          {
+            "id": "gh-82",
+            "title": "#82 [ALISA-082] Implement bounded trigger execution and rate limits",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/82",
+            "source": "issue"
+          },
+          {
+            "id": "gh-81",
+            "title": "#81 [ALISA-081] Implement event-trigger rule schema and validator",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/81",
+            "source": "issue"
+          },
+          {
+            "id": "gh-80",
+            "title": "#80 [ALISA-080] Implement scheduled task service",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/80",
+            "source": "issue"
+          },
+          {
+            "id": "gh-79",
+            "title": "#79 [ALISA-079] Implement typed internal event bus",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/79",
+            "source": "issue"
+          },
+          {
+            "id": "gh-78",
+            "title": "#78 [ALISA-078] Add integration health and disconnected-state UI",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/78",
+            "source": "issue"
+          },
+          {
+            "id": "gh-77",
+            "title": "#77 [ALISA-077] Add opt-in GitHub integration",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/77",
+            "source": "issue"
+          },
+          {
+            "id": "gh-76",
+            "title": "#76 [ALISA-076] Implement MQTT device adapter and device registry",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/76",
+            "source": "issue"
+          },
+          {
+            "id": "gh-75",
+            "title": "#75 [ALISA-075] Implement local notification skill",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/75",
+            "source": "issue"
+          },
+          {
+            "id": "gh-74",
+            "title": "#74 [ALISA-074] Implement connector interface and credential abstraction",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/74",
+            "source": "issue"
+          },
+          {
+            "id": "gh-73",
+            "title": "#73 [ALISA-073] Implement browser adapter and isolated browser session",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/73",
+            "source": "issue"
+          },
+          {
+            "id": "gh-72",
+            "title": "#72 [ALISA-072] Implement test-run skill with workspace and timeout limits",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/72",
+            "source": "issue"
+          },
+          {
+            "id": "gh-71",
+            "title": "#71 [ALISA-071] Implement Git status and read-only repository skills",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/71",
+            "source": "issue"
+          },
+          {
+            "id": "gh-70",
+            "title": "#70 [ALISA-070] Implement allowlisted application launch capability",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/70",
+            "source": "issue"
+          },
+          {
+            "id": "gh-69",
+            "title": "#69 [ALISA-069] Implement system process/status read capabilities",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/69",
+            "source": "issue"
+          },
+          {
+            "id": "gh-68",
+            "title": "#68 [ALISA-068] Implement filesystem create operation with path allowlist",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/68",
+            "source": "issue"
+          },
+          {
+            "id": "gh-67",
+            "title": "#67 [ALISA-067] Implement safe filesystem search capability",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/67",
+            "source": "issue"
+          },
+          {
+            "id": "gh-66",
+            "title": "#66 [ALISA-066] Add end-to-end supervised multi-step task example",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/66",
+            "source": "issue"
+          },
+          {
+            "id": "gh-65",
+            "title": "#65 [ALISA-065] Implement audit events for policy and tool lifecycle",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/65",
+            "source": "issue"
+          },
+          {
+            "id": "gh-64",
+            "title": "#64 [ALISA-064] Implement task approval inbox and progress timeline",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/64",
+            "source": "issue"
+          },
+          {
+            "id": "gh-63",
+            "title": "#63 [ALISA-063] Implement orchestrator and specialist-agent interface",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/63",
+            "source": "issue"
+          },
+          {
+            "id": "gh-62",
+            "title": "#62 [ALISA-062] Implement execution verifier interface",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/62",
+            "source": "issue"
+          },
+          {
+            "id": "gh-61",
+            "title": "#61 [ALISA-061] Implement tool dispatcher with timeout/cancellation",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/61",
+            "source": "issue"
+          },
+          {
+            "id": "gh-60",
+            "title": "#60 [ALISA-060] Implement scoped approval lifecycle and expiry",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/60",
+            "source": "issue"
+          },
+          {
+            "id": "gh-59",
+            "title": "#59 [ALISA-059] Implement policy evaluation and deny-by-default rules",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/59",
+            "source": "issue"
+          },
+          {
+            "id": "gh-58",
+            "title": "#58 [ALISA-058] Implement capability registry and manifest loader",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/58",
+            "source": "issue"
+          },
+          {
+            "id": "gh-57",
+            "title": "#57 [ALISA-057] Implement dependency-aware task graph executor",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/57",
+            "source": "issue"
+          },
+          {
+            "id": "gh-56",
+            "title": "#56 [ALISA-056] Implement task planner schema and validator",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/56",
+            "source": "issue"
+          },
+          {
+            "id": "gh-55",
+            "title": "#55 [ALISA-055] Implement task and task-step persistence",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/55",
+            "source": "issue"
+          },
+          {
+            "id": "gh-54",
+            "title": "#54 [ALISA-054] Build memory inspector UI and retention settings",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/54",
+            "source": "issue"
+          },
+          {
+            "id": "gh-53",
+            "title": "#53 [ALISA-053] Implement vector/relational deletion reconciliation",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/53",
+            "source": "issue"
+          },
+          {
+            "id": "gh-52",
+            "title": "#52 [ALISA-052] Implement memory inspect, correct, export and delete APIs",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/52",
+            "source": "issue"
+          },
+          {
+            "id": "gh-51",
+            "title": "#51 [ALISA-051] Implement hybrid memory retrieval",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/51",
+            "source": "issue"
+          },
+          {
+            "id": "gh-50",
+            "title": "#50 [ALISA-050] Implement memory extraction with provenance metadata",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/50",
+            "source": "issue"
+          },
+          {
+            "id": "gh-49",
+            "title": "#49 [ALISA-049] Implement conversation context builder",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/49",
+            "source": "issue"
+          },
+          {
+            "id": "gh-48",
+            "title": "#48 [ALISA-048] Implement embedding provider interface",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/48",
+            "source": "issue"
+          },
+          {
+            "id": "gh-47",
+            "title": "#47 [ALISA-047] Implement ChromaDB adapter behind vector interface",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/47",
+            "source": "issue"
+          },
+          {
+            "id": "gh-46",
+            "title": "#46 [ALISA-046] Implement memory repository and typed memory models",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/46",
+            "source": "issue"
+          },
+          {
+            "id": "gh-45",
+            "title": "#45 [ALISA-045] Add database migration framework and initial schema",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/45",
+            "source": "issue"
+          },
+          {
+            "id": "gh-44",
+            "title": "#44 [ALISA-044] Add voice diagnostics and offline fallback behavior",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/44",
+            "source": "issue"
+          },
+          {
+            "id": "gh-43",
+            "title": "#43 [ALISA-043] Synchronize speech state, lip-sync and avatar expressions",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/43",
+            "source": "issue"
+          },
+          {
+            "id": "gh-42",
+            "title": "#42 [ALISA-042] Implement transcript-to-conversation pipeline",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/42",
+            "source": "issue"
+          },
+          {
+            "id": "gh-41",
+            "title": "#41 [ALISA-041] Implement audio playback streaming and cancellation",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/41",
+            "source": "issue"
+          },
+          {
+            "id": "gh-40",
+            "title": "#40 [ALISA-040] Integrate local TTS adapter and voice configuration",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/40",
+            "source": "issue"
+          },
+          {
+            "id": "gh-39",
+            "title": "#39 [ALISA-039] Implement TTS provider interface",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/39",
+            "source": "issue"
+          },
+          {
+            "id": "gh-38",
+            "title": "#38 [ALISA-038] Integrate local Whisper transcription adapter",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/38",
+            "source": "issue"
+          },
+          {
+            "id": "gh-37",
+            "title": "#37 [ALISA-037] Implement STT provider interface",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/37",
+            "source": "issue"
+          },
+          {
+            "id": "gh-36",
+            "title": "#36 [ALISA-036] Integrate VAD and push-to-talk mode",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/36",
+            "source": "issue"
+          },
+          {
+            "id": "gh-35",
+            "title": "#35 [ALISA-035] Implement microphone device selection and permission UX",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/35",
+            "source": "issue"
+          },
+          {
+            "id": "gh-34",
+            "title": "#34 [ALISA-034] Define audio input/output event contracts",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/34",
+            "source": "issue"
+          },
+          {
+            "id": "gh-33",
+            "title": "#33 [ALISA-033] Document physical reflector and LCD calibration procedure",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/33",
+            "source": "issue"
+          },
+          {
+            "id": "gh-32",
+            "title": "#32 [ALISA-032] Add renderer diagnostics and FPS monitoring",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/32",
+            "source": "issue"
+          },
+          {
+            "id": "gh-31",
+            "title": "#31 [ALISA-031] Connect renderer to avatar-state WebSocket events",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/31",
+            "source": "issue"
+          },
+          {
+            "id": "gh-30",
+            "title": "#30 [ALISA-030] Implement authenticated renderer pairing",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/30",
+            "source": "issue"
+          },
+          {
+            "id": "gh-29",
+            "title": "#29 [ALISA-029] Implement four-view rotation/mirror/crop calibration",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/29",
+            "source": "issue"
+          },
+          {
+            "id": "gh-28",
+            "title": "#28 [ALISA-028] Implement four synchronized directional cameras",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/28",
+            "source": "issue"
+          },
+          {
+            "id": "gh-27",
+            "title": "#27 [ALISA-027] Implement expression mapping and blend-shape controls",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/27",
+            "source": "issue"
+          },
+          {
+            "id": "gh-26",
+            "title": "#26 [ALISA-026] Implement idle, listening, thinking and speaking states",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/26",
+            "source": "issue"
+          },
+          {
+            "id": "gh-25",
+            "title": "#25 [ALISA-025] Implement shared avatar state store",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/25",
+            "source": "issue"
+          },
+          {
+            "id": "gh-24",
+            "title": "#24 [ALISA-024] Implement VRM/GLB asset loader and validation",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/24",
+            "source": "issue"
+          },
+          {
+            "id": "gh-23",
+            "title": "#23 [ALISA-023] Create Three.js renderer application",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/23",
+            "source": "issue"
+          },
+          {
+            "id": "gh-22",
+            "title": "#22 [ALISA-022] Add runtime/model status panel",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/22",
+            "source": "issue"
+          },
+          {
+            "id": "gh-21",
+            "title": "#21 [ALISA-021] Connect UI chat to streaming API",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/21",
+            "source": "issue"
+          },
+          {
+            "id": "gh-20",
+            "title": "#20 [ALISA-020] Build desktop companion chat shell",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/20",
+            "source": "issue"
+          },
+          {
+            "id": "gh-19",
+            "title": "#19 [ALISA-019] Implement model provider interface and Ollama adapter",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/19",
+            "source": "issue"
+          },
+          {
+            "id": "gh-18",
+            "title": "#18 [ALISA-018] Implement identity/persona configuration service",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/18",
+            "source": "issue"
+          },
+          {
+            "id": "gh-17",
+            "title": "#17 [ALISA-017] Implement WebSocket connection manager",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/17",
+            "source": "issue"
+          },
+          {
+            "id": "gh-16",
+            "title": "#16 [ALISA-016] Implement conversation REST endpoints",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/16",
+            "source": "issue"
+          },
+          {
+            "id": "gh-15",
+            "title": "#15 [ALISA-015] Implement session and conversation repositories",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/15",
+            "source": "issue"
+          },
+          {
+            "id": "gh-14",
+            "title": "#14 [ALISA-014] Implement correlation IDs and structured logging",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/14",
+            "source": "issue"
+          },
+          {
+            "id": "gh-13",
+            "title": "#13 [ALISA-013] Implement configuration loading and validation",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/13",
+            "source": "issue"
+          },
+          {
+            "id": "gh-12",
+            "title": "#12 [ALISA-012] Implement health, readiness and system status endpoints",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/12",
+            "source": "issue"
+          },
+          {
+            "id": "gh-11",
+            "title": "#11 [ALISA-011] Implement FastAPI application factory and lifecycle",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/11",
+            "source": "issue"
+          },
+          {
+            "id": "gh-10",
+            "title": "#10 [ALISA-010] Add CI pipeline, PR template and CODEOWNERS",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/10",
+            "source": "issue"
+          },
+          {
+            "id": "gh-9",
+            "title": "#9 [ALISA-009] Create ADR index and publish ADR-001 to ADR-018",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/9",
+            "source": "issue"
+          },
+          {
+            "id": "gh-8",
+            "title": "#8 [ALISA-008] Define avatar state and expression contract",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/8",
+            "source": "issue"
+          },
+          {
+            "id": "gh-7",
+            "title": "#7 [ALISA-007] Define skill manifest and capability schema",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/7",
+            "source": "issue"
+          },
+          {
+            "id": "gh-6",
+            "title": "#6 [ALISA-006] Define task and task-step state machine",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/6",
+            "source": "issue"
+          },
+          {
+            "id": "gh-5",
+            "title": "#5 [ALISA-005] Define WebSocket event envelope and event catalog",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/5",
+            "source": "issue"
+          },
+          {
+            "id": "gh-4",
+            "title": "#4 [ALISA-004] Define API response and error envelope",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/4",
+            "source": "issue"
+          },
+          {
+            "id": "gh-3",
+            "title": "#3 [ALISA-003] Establish React/Vite/TypeScript workspace",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/3",
+            "source": "issue"
+          },
+          {
+            "id": "gh-2",
+            "title": "#2 [ALISA-002] Establish Python backend tooling and lint/type checks",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/2",
+            "source": "issue"
+          },
+          {
+            "id": "gh-1",
+            "title": "#1 [ALISA-001] Create repository structure and module ownership map",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/1",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 1,
+        "url": "https://github.com/ZenOska/Alisa/milestone/1"
+      },
+      {
+        "name": "M1 - Core skeleton",
+        "isMvp": true,
+        "status": "pending",
+        "progress": 0,
+        "doneItems": [],
+        "pendingItems": [],
+        "milestoneNumber": 2,
+        "url": "https://github.com/ZenOska/Alisa/milestone/2"
+      },
+      {
+        "name": "M2 - Presence alpha",
+        "isMvp": false,
+        "status": "pending",
+        "progress": 0,
+        "doneItems": [],
+        "pendingItems": [],
+        "milestoneNumber": 3,
+        "url": "https://github.com/ZenOska/Alisa/milestone/3"
+      },
+      {
+        "name": "M3 - Voice alpha",
+        "isMvp": false,
+        "status": "pending",
+        "progress": 0,
+        "doneItems": [],
+        "pendingItems": [],
+        "milestoneNumber": 4,
+        "url": "https://github.com/ZenOska/Alisa/milestone/4"
+      },
+      {
+        "name": "M4 - Memory alpha",
+        "isMvp": false,
+        "status": "pending",
+        "progress": 0,
+        "doneItems": [],
+        "pendingItems": [],
+        "milestoneNumber": 5,
+        "url": "https://github.com/ZenOska/Alisa/milestone/5"
+      },
+      {
+        "name": "M5 - Agent alpha",
+        "isMvp": false,
+        "status": "pending",
+        "progress": 0,
+        "doneItems": [],
+        "pendingItems": [],
+        "milestoneNumber": 6,
+        "url": "https://github.com/ZenOska/Alisa/milestone/6"
+      },
+      {
+        "name": "M6 - System integration",
+        "isMvp": false,
+        "status": "pending",
+        "progress": 0,
+        "doneItems": [],
+        "pendingItems": [],
+        "milestoneNumber": 7,
+        "url": "https://github.com/ZenOska/Alisa/milestone/7"
+      },
+      {
+        "name": "M7 - Ecosystem beta",
+        "isMvp": false,
+        "status": "pending",
+        "progress": 0,
+        "doneItems": [],
+        "pendingItems": [],
+        "milestoneNumber": 8,
+        "url": "https://github.com/ZenOska/Alisa/milestone/8"
+      },
+      {
+        "name": "M8 - ALISA V1",
+        "isMvp": false,
+        "status": "pending",
+        "progress": 0,
+        "doneItems": [],
+        "pendingItems": [],
+        "milestoneNumber": 9,
+        "url": "https://github.com/ZenOska/Alisa/milestone/9"
+      },
+      {
+        "name": "M9 - Intelligence Expansion",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-200",
+            "title": "#200 [ALISA-104] Multimodal fusion and duplex interaction coordinator",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/200",
+            "source": "issue"
+          },
+          {
+            "id": "gh-199",
+            "title": "#199 [ALISA-103] Screen observation and UI-context adapter",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/199",
+            "source": "issue"
+          },
+          {
+            "id": "gh-198",
+            "title": "#198 [ALISA-102] Real-time vision and image understanding adapter",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/198",
+            "source": "issue"
+          },
+          {
+            "id": "gh-197",
+            "title": "#197 [ALISA-101] Streaming STT and transcript confidence adapter",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/197",
+            "source": "issue"
+          },
+          {
+            "id": "gh-196",
+            "title": "#196 [ALISA-100] Real-time audio streaming and VAD pipeline",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/196",
+            "source": "issue"
+          },
+          {
+            "id": "gh-195",
+            "title": "#195 [ALISA-099] Capture consent and privacy lifecycle service",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/195",
+            "source": "issue"
+          },
+          {
+            "id": "gh-194",
+            "title": "#194 [ALISA-098] Unified multimodal perception event contract",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/194",
+            "source": "issue"
+          },
+          {
+            "id": "gh-193",
+            "title": "#193 [ALISA-097] V1 integration inventory and compatibility baseline",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/193",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 10,
+        "url": "https://github.com/ZenOska/Alisa/milestone/10"
+      },
+      {
+        "name": "M10 - Autonomous Intelligence",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-208",
+            "title": "#208 [ALISA-112] Agent recovery, retry budgets and escalation engine",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/208",
+            "source": "issue"
+          },
+          {
+            "id": "gh-207",
+            "title": "#207 [ALISA-111] Supervised long-running task lifecycle",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/207",
+            "source": "issue"
+          },
+          {
+            "id": "gh-206",
+            "title": "#206 [ALISA-110] Agent result evaluation and quality scoring",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/206",
+            "source": "issue"
+          },
+          {
+            "id": "gh-205",
+            "title": "#205 [ALISA-109] Parallel specialist execution coordinator",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/205",
+            "source": "issue"
+          },
+          {
+            "id": "gh-204",
+            "title": "#204 [ALISA-108] Shared task context and agent message exchange",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/204",
+            "source": "issue"
+          },
+          {
+            "id": "gh-203",
+            "title": "#203 [ALISA-107] Agent delegation and assignment protocol",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/203",
+            "source": "issue"
+          },
+          {
+            "id": "gh-202",
+            "title": "#202 [ALISA-106] Dynamic agent selection and routing engine",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/202",
+            "source": "issue"
+          },
+          {
+            "id": "gh-201",
+            "title": "#201 [ALISA-105] Agent capability and task contract extension",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/201",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 11,
+        "url": "https://github.com/ZenOska/Alisa/milestone/11"
+      },
+      {
+        "name": "M11 - Computer Control",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-216",
+            "title": "#216 [ALISA-120] Computer action verification and execution timeline",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/216",
+            "source": "issue"
+          },
+          {
+            "id": "gh-215",
+            "title": "#215 [ALISA-119] Cross-application workflow coordinator",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/215",
+            "source": "issue"
+          },
+          {
+            "id": "gh-214",
+            "title": "#214 [ALISA-118] Isolated terminal execution and command policy",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/214",
+            "source": "issue"
+          },
+          {
+            "id": "gh-213",
+            "title": "#213 [ALISA-117] Controlled keyboard, mouse and clipboard operations",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/213",
+            "source": "issue"
+          },
+          {
+            "id": "gh-212",
+            "title": "#212 [ALISA-116] Window management and desktop navigation engine",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/212",
+            "source": "issue"
+          },
+          {
+            "id": "gh-211",
+            "title": "#211 [ALISA-115] Linux desktop observation and accessibility adapter",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/211",
+            "source": "issue"
+          },
+          {
+            "id": "gh-210",
+            "title": "#210 [ALISA-114] Windows desktop observation and accessibility adapter",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/210",
+            "source": "issue"
+          },
+          {
+            "id": "gh-209",
+            "title": "#209 [ALISA-113] Cross-platform computer adapter interface",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/209",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 12,
+        "url": "https://github.com/ZenOska/Alisa/milestone/12"
+      },
+      {
+        "name": "M12 - Companion Intelligence",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-224",
+            "title": "#224 [ALISA-128] Context-aware expressions and dialogue adaptation",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/224",
+            "source": "issue"
+          },
+          {
+            "id": "gh-223",
+            "title": "#223 [ALISA-127] Personality and companion state engine",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/223",
+            "source": "issue"
+          },
+          {
+            "id": "gh-222",
+            "title": "#222 [ALISA-126] Automatic memory consolidation and retention engine",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/222",
+            "source": "issue"
+          },
+          {
+            "id": "gh-221",
+            "title": "#221 [ALISA-125] Hybrid relational/vector/graph retrieval ranker",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/221",
+            "source": "issue"
+          },
+          {
+            "id": "gh-220",
+            "title": "#220 [ALISA-124] Entity resolution and contradiction detection",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/220",
+            "source": "issue"
+          },
+          {
+            "id": "gh-219",
+            "title": "#219 [ALISA-123] Knowledge graph entity and relation engine",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/219",
+            "source": "issue"
+          },
+          {
+            "id": "gh-218",
+            "title": "#218 [ALISA-122] Episodic and procedural memory expansion",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/218",
+            "source": "issue"
+          },
+          {
+            "id": "gh-217",
+            "title": "#217 [ALISA-121] Hybrid memory repository abstraction",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/217",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 13,
+        "url": "https://github.com/ZenOska/Alisa/milestone/13"
+      },
+      {
+        "name": "M13 - Ecosystem Expansion",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-232",
+            "title": "#232 [ALISA-136] Connector health, telemetry and recovery manager",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/232",
+            "source": "issue"
+          },
+          {
+            "id": "gh-231",
+            "title": "#231 [ALISA-135] Media and local entertainment integrations",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/231",
+            "source": "issue"
+          },
+          {
+            "id": "gh-230",
+            "title": "#230 [ALISA-134] Development ecosystem integration pack",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/230",
+            "source": "issue"
+          },
+          {
+            "id": "gh-229",
+            "title": "#229 [ALISA-133] Productivity integration framework",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/229",
+            "source": "issue"
+          },
+          {
+            "id": "gh-228",
+            "title": "#228 [ALISA-132] Matter and smart-device abstraction",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/228",
+            "source": "issue"
+          },
+          {
+            "id": "gh-227",
+            "title": "#227 [ALISA-131] Home Assistant integration",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/227",
+            "source": "issue"
+          },
+          {
+            "id": "gh-226",
+            "title": "#226 [ALISA-130] Plugin lifecycle, sandbox and permission manager",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/226",
+            "source": "issue"
+          },
+          {
+            "id": "gh-225",
+            "title": "#225 [ALISA-129] Universal integration SDK and connector manifest",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/225",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 14,
+        "url": "https://github.com/ZenOska/Alisa/milestone/14"
+      },
+      {
+        "name": "M14 - Physical Presence",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-240",
+            "title": "#240 [ALISA-144] Integrated physical ALISA hardware acceptance tests",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/240",
+            "source": "issue"
+          },
+          {
+            "id": "gh-239",
+            "title": "#239 [ALISA-143] Holographic optical calibration and display diagnostics",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/239",
+            "source": "issue"
+          },
+          {
+            "id": "gh-238",
+            "title": "#238 [ALISA-142] Phoneme/viseme-based lip-sync and voice synchronization",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/238",
+            "source": "issue"
+          },
+          {
+            "id": "gh-237",
+            "title": "#237 [ALISA-141] Advanced VRM expression, gaze and gesture engine",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/237",
+            "source": "issue"
+          },
+          {
+            "id": "gh-236",
+            "title": "#236 [ALISA-140] Hardware lighting and physical status controller",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/236",
+            "source": "issue"
+          },
+          {
+            "id": "gh-235",
+            "title": "#235 [ALISA-139] Proximity, touch and ambient-light sensor adapters",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/235",
+            "source": "issue"
+          },
+          {
+            "id": "gh-234",
+            "title": "#234 [ALISA-138] ESP32 firmware foundation and secure pairing",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/234",
+            "source": "issue"
+          },
+          {
+            "id": "gh-233",
+            "title": "#233 [ALISA-137] Physical device communication protocol",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/233",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 15,
+        "url": "https://github.com/ZenOska/Alisa/milestone/15"
+      },
+      {
+        "name": "M15 - Platform Intelligence",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-248",
+            "title": "#248 [ALISA-152] Plugin compatibility and integration test framework",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/248",
+            "source": "issue"
+          },
+          {
+            "id": "gh-247",
+            "title": "#247 [ALISA-151] External developer SDK and extension documentation",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/247",
+            "source": "issue"
+          },
+          {
+            "id": "gh-246",
+            "title": "#246 [ALISA-150] Context-aware proactive recommendation engine",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/246",
+            "source": "issue"
+          },
+          {
+            "id": "gh-245",
+            "title": "#245 [ALISA-149] Cross-project knowledge graph and indexing",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/245",
+            "source": "issue"
+          },
+          {
+            "id": "gh-244",
+            "title": "#244 [ALISA-148] Unified multi-device session synchronization",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/244",
+            "source": "issue"
+          },
+          {
+            "id": "gh-243",
+            "title": "#243 [ALISA-147] Workflow versioning and import/export",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/243",
+            "source": "issue"
+          },
+          {
+            "id": "gh-242",
+            "title": "#242 [ALISA-146] Workflow templates and reusable components",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/242",
+            "source": "issue"
+          },
+          {
+            "id": "gh-241",
+            "title": "#241 [ALISA-145] Visual workflow editor foundation",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/241",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 16,
+        "url": "https://github.com/ZenOska/Alisa/milestone/16"
+      },
+      {
+        "name": "M16 - Stabilization and Release",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-256",
+            "title": "#256 [ALISA-160] ALISA 2.0 release review and signed artifacts",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/256",
+            "source": "issue"
+          },
+          {
+            "id": "gh-255",
+            "title": "#255 [ALISA-159] Full software/hardware integration acceptance suite",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/255",
+            "source": "issue"
+          },
+          {
+            "id": "gh-254",
+            "title": "#254 [ALISA-158] Data lifecycle, export and index reconciliation validation",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/254",
+            "source": "issue"
+          },
+          {
+            "id": "gh-253",
+            "title": "#253 [ALISA-157] Multi-interface failure recovery and offline degradation",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/253",
+            "source": "issue"
+          },
+          {
+            "id": "gh-252",
+            "title": "#252 [ALISA-156] Local observability, tracing and performance dashboard",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/252",
+            "source": "issue"
+          },
+          {
+            "id": "gh-251",
+            "title": "#251 [ALISA-155] End-to-end resource scheduler and model budgets",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/251",
+            "source": "issue"
+          },
+          {
+            "id": "gh-250",
+            "title": "#250 [ALISA-154] Multimodal, GUI and agent adversarial test suite",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/250",
+            "source": "issue"
+          },
+          {
+            "id": "gh-249",
+            "title": "#249 [ALISA-153] Unified security threat model for expanded capabilities",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/249",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 17,
+        "url": "https://github.com/ZenOska/Alisa/milestone/17"
+      },
+      {
+        "name": "M17 - ALISA Reliability & Intelligence Maturity",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-330",
+            "title": "#330 [ALISA-170] Reliability scorecard and SLO monitoring",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/330",
+            "source": "issue"
+          },
+          {
+            "id": "gh-329",
+            "title": "#329 [ALISA-169] Automated diagnostics and failure analysis",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/329",
+            "source": "issue"
+          },
+          {
+            "id": "gh-328",
+            "title": "#328 [ALISA-168] Runtime dependency and compatibility manager",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/328",
+            "source": "issue"
+          },
+          {
+            "id": "gh-327",
+            "title": "#327 [ALISA-167] Cross-module regression testing framework",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/327",
+            "source": "issue"
+          },
+          {
+            "id": "gh-326",
+            "title": "#326 [ALISA-166] Persistent execution checkpoint manager",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/326",
+            "source": "issue"
+          },
+          {
+            "id": "gh-325",
+            "title": "#325 [ALISA-165] Long-running session recovery",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/325",
+            "source": "issue"
+          },
+          {
+            "id": "gh-324",
+            "title": "#324 [ALISA-164] Memory quality and retrieval evaluation",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/324",
+            "source": "issue"
+          },
+          {
+            "id": "gh-323",
+            "title": "#323 [ALISA-163] Agent evaluation and benchmarking framework",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/323",
+            "source": "issue"
+          },
+          {
+            "id": "gh-322",
+            "title": "#322 [ALISA-162] Advanced provider fallback orchestration",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/322",
+            "source": "issue"
+          },
+          {
+            "id": "gh-321",
+            "title": "#321 [ALISA-161] Unified runtime health and fault isolation",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/321",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 18,
+        "url": "https://github.com/ZenOska/Alisa/milestone/18"
+      },
+      {
+        "name": "M18 - Personal Operating System",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-340",
+            "title": "#340 [ALISA-180] Personal OS workflow engine",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/340",
+            "source": "issue"
+          },
+          {
+            "id": "gh-339",
+            "title": "#339 [ALISA-179] Unified notification and attention manager",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/339",
+            "source": "issue"
+          },
+          {
+            "id": "gh-338",
+            "title": "#338 [ALISA-178] Desktop activity context timeline",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/338",
+            "source": "issue"
+          },
+          {
+            "id": "gh-337",
+            "title": "#337 [ALISA-177] Natural-language system administration",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/337",
+            "source": "issue"
+          },
+          {
+            "id": "gh-336",
+            "title": "#336 [ALISA-176] Advanced cross-application automation",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/336",
+            "source": "issue"
+          },
+          {
+            "id": "gh-335",
+            "title": "#335 [ALISA-175] Personal schedule and task intelligence",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/335",
+            "source": "issue"
+          },
+          {
+            "id": "gh-334",
+            "title": "#334 [ALISA-174] Development environment orchestration",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/334",
+            "source": "issue"
+          },
+          {
+            "id": "gh-333",
+            "title": "#333 [ALISA-173] Intelligent project workspace manager",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/333",
+            "source": "issue"
+          },
+          {
+            "id": "gh-332",
+            "title": "#332 [ALISA-172] Application and workspace awareness",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/332",
+            "source": "issue"
+          },
+          {
+            "id": "gh-331",
+            "title": "#331 [ALISA-171] Unified desktop command center",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/331",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 19,
+        "url": "https://github.com/ZenOska/Alisa/milestone/19"
+      },
+      {
+        "name": "M19 - Advanced Autonomous Intelligence",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-350",
+            "title": "#350 [ALISA-190] Autonomous execution performance evaluator",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/350",
+            "source": "issue"
+          },
+          {
+            "id": "gh-349",
+            "title": "#349 [ALISA-189] Mission recovery and escalation framework",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/349",
+            "source": "issue"
+          },
+          {
+            "id": "gh-348",
+            "title": "#348 [ALISA-188] Independent outcome verification",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/348",
+            "source": "issue"
+          },
+          {
+            "id": "gh-347",
+            "title": "#347 [ALISA-187] Long-horizon task dependency manager",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/347",
+            "source": "issue"
+          },
+          {
+            "id": "gh-346",
+            "title": "#346 [ALISA-186] Agent collaboration and negotiation protocol",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/346",
+            "source": "issue"
+          },
+          {
+            "id": "gh-345",
+            "title": "#345 [ALISA-185] Dynamic agent resource allocation",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/345",
+            "source": "issue"
+          },
+          {
+            "id": "gh-344",
+            "title": "#344 [ALISA-184] Adaptive task replanning",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/344",
+            "source": "issue"
+          },
+          {
+            "id": "gh-343",
+            "title": "#343 [ALISA-183] Persistent mission execution engine",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/343",
+            "source": "issue"
+          },
+          {
+            "id": "gh-342",
+            "title": "#342 [ALISA-182] Multi-agent planning and consensus",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/342",
+            "source": "issue"
+          },
+          {
+            "id": "gh-341",
+            "title": "#341 [ALISA-181] Hierarchical agent team architecture",
+            "completed": true,
+            "url": "https://github.com/ZenOska/Alisa/issues/341",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 20,
+        "url": "https://github.com/ZenOska/Alisa/milestone/20"
+      }
+    ],
+    "lastSyncedAt": "2026-11-29T11:44:32.390Z",
+    "lastCommitAt": "2026-11-26T17:53:05Z"
   }
 ]
