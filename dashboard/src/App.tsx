@@ -26,7 +26,12 @@ import {
 import { loadInitialResources } from './services/resourceService';
 import { initGitHubSession, putFileToRepo } from './services/github';
 import {
+  isSupabaseConfigured,
+  upsertProjectsBatchToSupabase
+} from './services/supabase';
+import {
   syncProjectsWithGitHubAccount,
+  syncSingleProjectWithRepo,
   createKickoffRepoForProject,
   fetchUserRepositories,
   GitHubRepoSummary
@@ -196,23 +201,32 @@ export const App: React.FC = () => {
       setProjects(result.updatedProjects);
       setUserRepos(result.repos);
 
-      // Persist updated projects.json back to GitHub catalog
-      const jsonContent = JSON.stringify(result.updatedProjects, null, 2);
-      await putFileToRepo(
-        'data/projects.json',
-        jsonContent,
-        `chore(sync): sync phase-wise MVP progress (${result.syncedCount} linked, ${result.matchedCount} matched)`
-      );
-      await putFileToRepo(
-        'dashboard/public/data/projects.json',
-        jsonContent,
-        `chore(sync): update public projects.json MVP progress`
-      );
+      // Persist updated projects to Supabase (primary) or GitHub catalog (fallback)
+      try {
+        if (isSupabaseConfigured()) {
+          await upsertProjectsBatchToSupabase(result.updatedProjects);
+        } else {
+          const jsonContent = JSON.stringify(result.updatedProjects, null, 2);
+          await putFileToRepo(
+            'data/projects.json',
+            jsonContent,
+            `chore(sync): sync phase-wise MVP progress (${result.syncedCount} linked, ${result.matchedCount} matched)`
+          );
+          await putFileToRepo(
+            'dashboard/public/data/projects.json',
+            jsonContent,
+            `chore(sync): update public projects.json MVP progress`
+          );
+        }
+      } catch (persistErr) {
+        console.warn('[Sync] Updated in memory, but could not persist sync results:', persistErr);
+      }
       setSyncStatusText(`Synced ${result.syncedCount} repos`);
       setTimeout(() => setSyncStatusText(null), 4000);
     } catch (err: any) {
-      setError(err.message || 'Failed to sync GitHub account.');
-      setSyncStatusText(null);
+      console.error('[Sync] Account sync failed:', err);
+      setSyncStatusText(err.message || 'Sync failed');
+      setTimeout(() => setSyncStatusText(null), 5000);
     } finally {
       setIsSyncingAccount(false);
     }
@@ -256,7 +270,40 @@ export const App: React.FC = () => {
 
   // Immediate state update & repository re-sync on Create
   const handleCreateSubmit = async (payload: CreateProjectPayload) => {
-    const { project } = await createProject(payload, projects);
+    let finalPayload = payload;
+    if (payload.linkedRepo && auth.token) {
+      try {
+        const tempProj = {
+          number: payload.number || 1,
+          name: payload.name,
+          folder: `${String(payload.number || 1).padStart(2, '0')}-${payload.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+          category: payload.category,
+          status: payload.status || 'Planned',
+          progress: payload.progress || 0,
+          linkedRepo: payload.linkedRepo,
+          parent: payload.parent || null,
+          description: payload.description,
+          tags: payload.tags,
+          readme: payload.readme || ''
+        };
+        const synced = await syncSingleProjectWithRepo(tempProj, auth.token, payload.linkedRepo);
+        finalPayload = {
+          ...payload,
+          repoUrl: synced.repoUrl,
+          description: payload.description || synced.description,
+          readme: synced.readme || payload.readme,
+          phases: synced.phases,
+          mvpProgress: synced.mvpProgress,
+          progress: synced.progress,
+          status: synced.status,
+          lastSyncedAt: synced.lastSyncedAt,
+          lastCommitAt: synced.lastCommitAt
+        };
+      } catch (syncErr) {
+        console.warn('[Create] Could not auto-sync linked repo:', syncErr);
+      }
+    }
+    const { project } = await createProject(finalPayload, projects);
     setProjects((prev) => [...prev, project].sort((a, b) => a.number - b.number));
     setSelectedProject(project);
     fetchAllData(true);
@@ -437,6 +484,7 @@ export const App: React.FC = () => {
         ecosystems={ecosystems}
         availableCategories={availableCategoryNames}
         auth={auth}
+        userRepos={userRepos}
         onOpenConnectModal={() => {
           setIsCreateOpen(false);
           setIsConnectOpen(true);
