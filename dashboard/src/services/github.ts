@@ -459,7 +459,7 @@ export async function putFileToRepo(
 }
 
 /**
- * Persists a new project to GitHub repository.
+ * Persists a new project metadata entry to GitHub repository (without creating physical folders).
  */
 export async function persistNewProjectToGitHub(newProject: Project, allProjects: Project[]): Promise<void> {
   const session = getGitHubSession();
@@ -470,24 +470,15 @@ export async function persistNewProjectToGitHub(newProject: Project, allProjects
   const updatedProjectsList = [...allProjects, newProject].sort((a, b) => a.number - b.number);
   const projectsJson = JSON.stringify(updatedProjectsList, null, 2);
 
-  // 1. Commit new README.md
-  const readmePath = `${newProject.folder}/README.md`;
-  await putFileToRepo(
-    readmePath,
-    newProject.readme,
-    `docs: initialize Project ${newProject.number} ${newProject.folder}/`
-  );
-
-  // 2. Commit updated projects catalogue
   await putFileToRepo(
     'data/projects.json',
     projectsJson,
-    `docs: add Project ${newProject.number} to project metadata catalogue`
+    `docs: add Project ${newProject.number} (${newProject.name}) to project metadata catalogue`
   );
 }
 
 /**
- * Persists project edits directly to GitHub repository.
+ * Persists project edits directly to data/projects.json (content is fetched from linked GitHub repo).
  */
 export async function persistProjectUpdateToGitHub(updatedProject: Project, allProjects: Project[]): Promise<void> {
   const session = getGitHubSession();
@@ -501,22 +492,11 @@ export async function persistProjectUpdateToGitHub(updatedProject: Project, allP
 
   const projectsJson = JSON.stringify(updatedProjectsList, null, 2);
 
-  // 1. Commit updated data/projects.json
   await putFileToRepo(
     'data/projects.json',
     projectsJson,
     `feat: update Project #${updatedProject.number} (${updatedProject.name}) metadata`
   );
-
-  // 2. Update README.md if content exists
-  if (updatedProject.readme) {
-    const readmePath = `${updatedProject.folder}/README.md`;
-    await putFileToRepo(
-      readmePath,
-      updatedProject.readme,
-      `docs: update Project #${updatedProject.number} description and details`
-    );
-  }
 }
 
 /**

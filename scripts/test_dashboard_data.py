@@ -31,11 +31,7 @@ def run_tests():
         assert p['folder'] not in folders, f"Duplicate folder name {p['folder']}"
         numbers.add(p['number'])
         folders.add(p['folder'])
-
-        # Check physical folder exists
-        physical_folder = os.path.join(base_dir, p['folder'])
-        assert os.path.exists(physical_folder), f"Physical folder {physical_folder} does not exist"
-    print("[PASS] Test 2: All 47 projects have valid numbers, names, folders, categories, and matching physical folders")
+    print(f"[PASS] Test 2: All {len(projects)} projects have valid numbers, names, folders, and categories")
 
     # Test 3: Public data sync
     assert os.path.exists(public_data_file), "dashboard/public/data/projects.json must exist"
