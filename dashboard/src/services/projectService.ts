@@ -21,12 +21,27 @@ import {
   getGitHubSession
 } from './github';
 import { computeMvpProgress } from './mvpParser';
+import {
+  isSupabaseConfigured,
+  fetchProjectsFromSupabase,
+  upsertProjectToSupabase,
+  fetchEcosystemsFromSupabase
+} from './supabase';
 
 /**
  * Loads projects catalogue.
- * Cache-busting headers and timestamps ensure changes on GitHub or local disk are never masked by stale caches.
+ * Uses Supabase when configured; otherwise falls back to GitHub repo or static JSON.
  */
 export async function loadInitialProjects(): Promise<Project[]> {
+  if (isSupabaseConfigured()) {
+    try {
+      const rows = await fetchProjectsFromSupabase();
+      return normalizeProjects(rows);
+    } catch (sbErr) {
+      console.warn('[Supabase] Failed loading projects, falling back:', sbErr);
+    }
+  }
+
   const timestamp = Date.now();
   const session = getGitHubSession();
 
@@ -136,6 +151,15 @@ export function isProjectPending(project: Project): boolean {
  * Loads ecosystems list with cache-busting.
  */
 export async function loadInitialEcosystems(): Promise<Ecosystem[]> {
+  if (isSupabaseConfigured()) {
+    try {
+      const sbEcos = await fetchEcosystemsFromSupabase();
+      if (sbEcos.length > 0) return sbEcos;
+    } catch (sbErr) {
+      console.warn('[Supabase] Failed loading ecosystems, falling back:', sbErr);
+    }
+  }
+
   const timestamp = Date.now();
   const session = getGitHubSession();
 
@@ -440,11 +464,22 @@ export async function createProject(
     category,
     status,
     progress,
+    mvpProgress: payload.mvpProgress,
+    linkedRepo: payload.linkedRepo,
+    repoUrl: payload.repoUrl,
+    lastSyncedAt: payload.lastSyncedAt,
+    lastCommitAt: payload.lastCommitAt,
+    phases: payload.phases,
     parent,
     description,
     tags,
     readme
   };
+
+  if (isSupabaseConfigured()) {
+    await upsertProjectToSupabase(newProject);
+    return { project: newProject, persistedToGitHub: true };
+  }
 
   const session = getGitHubSession();
   let persistedToGitHub = false;
@@ -500,6 +535,11 @@ export async function updateProject(
     tags,
     readme: payload.readme
   };
+
+  if (isSupabaseConfigured()) {
+    await upsertProjectToSupabase(updatedProject);
+    return { project: updatedProject, persistedToGitHub: true };
+  }
 
   const session = getGitHubSession();
   let persistedToGitHub = false;
