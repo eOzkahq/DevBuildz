@@ -20,7 +20,7 @@ import {
   getFileFromRepo,
   getGitHubSession
 } from './github';
-import { computeMvpProgress } from './mvpParser';
+import { computeMvpProgress, computeOverallProgress } from './mvpParser';
 
 /**
  * Loads projects catalogue.
@@ -95,17 +95,20 @@ function normalizeProjects(data: Project[]): Project[] {
       status = 'Planned';
     }
 
+    const overallProgress = p.phases && p.phases.length > 0
+      ? computeOverallProgress(p.phases)
+      : undefined;
     const mvpProgress = p.phases && p.phases.length > 0
       ? computeMvpProgress(p.phases)
       : p.mvpProgress;
 
-    const progress = typeof p.progress === 'number'
-      ? Math.max(0, Math.min(100, Math.round(p.progress)))
-      : (typeof mvpProgress === 'number' ? mvpProgress : 0);
+    const progress = typeof overallProgress === 'number'
+      ? overallProgress
+      : (typeof p.progress === 'number' ? Math.max(0, Math.min(100, Math.round(p.progress))) : 0);
 
-    if (p.phases && p.phases.length > 0 && typeof mvpProgress === 'number') {
-      if (mvpProgress === 100) status = 'Completed';
-      else if (mvpProgress > 0 && status === 'Planned') status = 'In Progress';
+    if (p.phases && p.phases.length > 0 && typeof overallProgress === 'number') {
+      if (overallProgress === 100) status = 'Completed';
+      else if (overallProgress > 0 && status === 'Planned') status = 'In Progress';
     }
 
     return {

@@ -17,7 +17,8 @@ import {
   Circle,
   ExternalLink,
   Rocket,
-  Loader2
+  Loader2,
+  RefreshCw
 } from 'lucide-react';
 
 interface ProjectDetailModalProps {
@@ -26,6 +27,7 @@ interface ProjectDetailModalProps {
   onEdit: (project: Project) => void;
   auth?: GitHubAuth;
   onKickoffRepo?: (project: Project) => Promise<void>;
+  onSyncProject?: (project: Project) => Promise<void>;
 }
 
 export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
@@ -33,18 +35,20 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
   onClose,
   onEdit,
   auth,
-  onKickoffRepo
+  onKickoffRepo,
+  onSyncProject
 }) => {
   const [activeTab, setActiveTab] = useState<'readme' | 'raw'>('readme');
   const [kickingOff, setKickingOff] = useState(false);
+  const [syncingRepo, setSyncingRepo] = useState(false);
   const [kickoffError, setKickoffError] = useState<string | null>(null);
 
   if (!project) return null;
 
   const statusStyle = getStatusBadgeStyle(project.status);
-  const progress = typeof project.mvpProgress === 'number'
-    ? Math.max(0, Math.min(100, project.mvpProgress))
-    : (typeof project.progress === 'number' ? Math.max(0, Math.min(100, project.progress)) : 0);
+  const progress = typeof project.progress === 'number'
+    ? Math.max(0, Math.min(100, project.progress))
+    : (typeof project.mvpProgress === 'number' ? Math.max(0, Math.min(100, project.mvpProgress)) : 0);
 
   const handleKickoff = async () => {
     if (!onKickoffRepo) return;
@@ -56,6 +60,19 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
       setKickoffError(err.message || 'Failed to create repository on GitHub.');
     } finally {
       setKickingOff(false);
+    }
+  };
+
+  const handleSyncSingle = async () => {
+    if (!onSyncProject) return;
+    setSyncingRepo(true);
+    setKickoffError(null);
+    try {
+      await onSyncProject(project);
+    } catch (err: any) {
+      setKickoffError(err.message || 'Failed to sync repository.');
+    } finally {
+      setSyncingRepo(false);
     }
   };
 
@@ -209,6 +226,18 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                 <span style={{ fontSize: '0.8rem', color: '#f59e0b' }}>
                   Pending: No GitHub repository linked yet
                 </span>
+              )}
+
+              {project.linkedRepo && auth?.authenticated && auth?.token && onSyncProject && (
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={handleSyncSingle}
+                  disabled={syncingRepo}
+                >
+                  <RefreshCw size={13} className={syncingRepo ? 'animate-spin' : ''} />
+                  <span>{syncingRepo ? 'Syncing...' : 'Sync Repo'}</span>
+                </button>
               )}
 
               {!project.linkedRepo && auth?.authenticated && auth?.token && onKickoffRepo && (

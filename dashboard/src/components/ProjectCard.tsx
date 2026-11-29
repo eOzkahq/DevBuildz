@@ -52,9 +52,9 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
   onEcosystemClick
 }) => {
   const statusStyle = getStatusBadgeStyle(project.status);
-  const progress = typeof project.mvpProgress === 'number'
-    ? Math.max(0, Math.min(100, project.mvpProgress))
-    : (typeof project.progress === 'number' ? Math.max(0, Math.min(100, project.progress)) : 0);
+  const progress = typeof project.progress === 'number'
+    ? Math.max(0, Math.min(100, project.progress))
+    : (typeof project.mvpProgress === 'number' ? Math.max(0, Math.min(100, project.mvpProgress)) : 0);
   const activePhase = project.phases?.find(p => p.status !== 'completed') || project.phases?.[0];
 
   return (
