@@ -4,17 +4,23 @@
 - **Category:** AI / Developer Tools
 - **Status:** In Progress
 
-### AI / Developer Tools
+### A Zenoska Component
 
 ## Overview
 
-adkjsa
+Project 1 is an exploratory initiative.
 
 ## Current Status
 
 **In Progress**
 
 The exact functionality, technical approach, and scope are defined according to current project phase.
+
+## Project Relationship
+
+- **Parent Project:** Zenoska
+- **Component:** Alisa
+- **Project Type:** Research / Prototype
 
 ## Guiding Principle
 
