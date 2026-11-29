@@ -6,6 +6,15 @@ export interface PhaseTask {
   completed: boolean;
   url?: string;
   source: 'issue' | 'markdown';
+  kind?: 'issue' | 'pr';
+  number?: number;
+  state?: 'open' | 'closed' | 'merged';
+  body?: string;
+  author?: string;
+  labels?: string[];
+  createdAt?: string;
+  updatedAt?: string;
+  linkedPrs?: PhaseTask[];
 }
 
 export interface ProjectPhase {
@@ -15,6 +24,7 @@ export interface ProjectPhase {
   progress: number; // 0 - 100
   doneItems: PhaseTask[];
   pendingItems: PhaseTask[];
+  pullRequests?: PhaseTask[];
   milestoneNumber?: number;
   url?: string;
 }
@@ -107,6 +117,12 @@ export interface CreateProjectPayload {
   parent?: string | null;
   status?: ProjectStatus | string;
   progress?: number;
+  mvpProgress?: number;
+  linkedRepo?: string;
+  repoUrl?: string;
+  lastSyncedAt?: string;
+  lastCommitAt?: string;
+  phases?: ProjectPhase[];
   description: string;
   readme?: string;
 }
