@@ -1,33 +1,16 @@
 [
   {
     "number": 1,
-    "name": "Alisa",
-    "folder": "01-alisa",
+    "name": "Nous-Oska",
+    "folder": "01-nous-oska",
     "category": "AI / Developer Tools",
     "status": "In Progress",
     "progress": 0,
-    "parent": null,
-    "description": "adkjsa",
+    "parent": "Zenoska",
+    "description": "Nous-Oska — AI / Developer Tools",
     "tags": [
-      "ai"
+      "Zenoska"
     ],
-    "readme": "# Project 1 — Alisa\n\n- **Catalog number:** 1\n- **Category:** AI / Developer Tools\n- **Status:** In Progress\n\n### AI / Developer Tools\n\n## Overview\n\nadkjsa\n\n## Current Status\n\n**In Progress**\n\nThe exact functionality, technical approach, and scope are defined according to current project phase.\n\n## Guiding Principle\n\n**Build with purpose. Define meaningful outcomes. Move from concept to execution.**\n\n---\n\n## Project Information\n\nThis folder documents an idea and concept only. No implementation is included here, and this description is not a claim that a working project exists.\n\n[← Back to the master project list](../README.md)",
-    "mvpProgress": 0,
-    "linkedRepo": "Kush05Bhardwaj/alisa",
-    "repoUrl": "https://github.com/Kush05Bhardwaj/alisa",
-    "phases": [
-      {
-        "name": "Phase 1: MVP",
-        "isMvp": true,
-        "status": "pending",
-        "progress": 0,
-        "doneItems": [],
-        "pendingItems": [],
-        "milestoneNumber": 1,
-        "url": "https://github.com/Kush05Bhardwaj/alisa/milestone/1"
-      }
-    ],
-    "lastSyncedAt": "2026-11-28T19:12:34.815Z",
-    "lastCommitAt": "2026-11-28T18:39:04.284Z"
+    "readme": "# Project 1 — Nous-Oska\n\n- **Catalog number:** 1\n- **Category:** AI / Developer Tools\n- **Status:** In Progress\n\n### A Zenoska Component\n\n## Overview\n\nProject 1 is an exploratory initiative.\n\n## Current Status\n\n**In Progress**\n\nThe exact functionality, technical approach, and scope are defined according to current project phase.\n\n## Project Relationship\n\n- **Parent Project:** Zenoska\n- **Component:** Nous-Oska\n- **Project Type:** Research / Prototype\n\n## Guiding Principle\n\n**Build with purpose. Define meaningful outcomes. Move from concept to execution.**\n\n---\n\n## Project Information\n\nThis folder documents an idea and concept only. No implementation is included here, and this description is not a claim that a working project exists.\n\n[← Back to the master project list](../README.md)"
   }
 ]
