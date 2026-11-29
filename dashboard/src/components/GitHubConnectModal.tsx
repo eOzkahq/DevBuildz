@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { X, Key, ShieldCheck, AlertCircle, Loader2, ExternalLink, CheckCircle2, LogOut, Github, ChevronDown, ChevronUp } from 'lucide-react';
-import { verifyAndSetGitHubToken, clearGitHubSession, startGitHubOAuthLogin } from '../services/github';
+import { verifyAndSetGitHubToken, clearGitHubSession, startGitHubOAuthLogin, getRepoFullName } from '../services/github';
 import { GitHubAuth } from '../types/project';
 
 interface GitHubConnectModalProps {
@@ -45,7 +45,7 @@ export const GitHubConnectModal: React.FC<GitHubConnectModalProps> = ({
         avatarUrl: user.avatar_url,
         authenticated: true,
         authMethod: 'pat',
-        repo: 'Inkesk-Dozing/DevBuildz',
+        repo: getRepoFullName(),
         branch: 'main'
       });
       setTokenInput('');
@@ -76,9 +76,9 @@ export const GitHubConnectModal: React.FC<GitHubConnectModalProps> = ({
               <Key size={18} color="#fff" />
             </div>
             <div>
-              <h2 style={{ fontSize: '1.2rem', fontWeight: 800 }}>Connect GitHub Repository</h2>
+              <h2 style={{ fontSize: '1.2rem', fontWeight: 800 }}>Connect GitHub Account</h2>
               <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
-                Inkesk-Dozing / DevBuildz
+                {auth.repo || 'GitHub OAuth & Repository Sync'}
               </span>
             </div>
           </div>
@@ -141,7 +141,11 @@ export const GitHubConnectModal: React.FC<GitHubConnectModalProps> = ({
                     </span>
                   </div>
                   <span style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
-                    Target: <strong style={{ color: '#cbd5e1' }}>Inkesk-Dozing/DevBuildz</strong> (main)
+                    {auth.repo ? (
+                      <>Target: <strong style={{ color: '#cbd5e1' }}>{auth.repo}</strong> ({auth.branch || 'main'})</>
+                    ) : (
+                      <>GitHub Account Connected</>
+                    )}
                   </span>
                   {auth.scopes && auth.scopes.length > 0 && (
                     <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: '4px' }}>
@@ -154,6 +158,34 @@ export const GitHubConnectModal: React.FC<GitHubConnectModalProps> = ({
               <p style={{ fontSize: '0.82rem', color: '#cbd5e1', margin: 0, lineHeight: '1.5' }}>
                 ✓ GitHub connection is active. You can create projects, edit details, update status and progress, and sync directly with the repository.
               </p>
+
+              <div style={{ marginTop: '10px' }}>
+                <a
+                  href="https://github.com/settings/applications"
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{ fontSize: '0.78rem', color: '#38bdf8', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                >
+                  Manage Organization Access / Revoke Grant on GitHub <ExternalLink size={12} />
+                </a>
+              </div>
+
+              {auth.authMethod !== 'oauth' && (
+                <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: '1px solid rgba(16, 185, 129, 0.25)' }}>
+                  <p style={{ fontSize: '0.78rem', color: '#94a3b8', margin: '0 0 10px 0' }}>
+                    Link your personal GitHub account via OAuth to scan your repositories and sync phase-wise MVP progress:
+                  </p>
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={startGitHubOAuthLogin}
+                    style={{ width: '100%', justifyContent: 'center' }}
+                  >
+                    <Github size={15} />
+                    <span>Link Personal Account with GitHub OAuth</span>
+                  </button>
+                </div>
+              )}
             </div>
 
             <div className="modal-footer" style={{ margin: '0 -24px -24px -24px' }}>
