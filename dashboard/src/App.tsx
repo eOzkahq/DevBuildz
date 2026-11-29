@@ -24,9 +24,10 @@ import {
   deleteEcosystem
 } from './services/projectService';
 import { loadInitialResources } from './services/resourceService';
-import { initGitHubSession, putFileToRepo } from './services/github';
+import { initGitHubSession, putFileToRepo, clearGitHubSession, getRepoFullName } from './services/github';
 import {
   syncProjectsWithGitHubAccount,
+  syncSingleProjectWithRepo,
   createKickoffRepoForProject,
   fetchUserRepositories,
   GitHubRepoSummary
@@ -69,7 +70,7 @@ export const App: React.FC = () => {
     token: null,
     username: null,
     authenticated: false,
-    repo: 'Inkesk-Dozing/DevBuildz',
+    repo: getRepoFullName(),
     branch: 'main'
   });
 
@@ -117,7 +118,7 @@ export const App: React.FC = () => {
           authenticated: true,
           authMethod: session.authMethod,
           scopes: session.scopes,
-          repo: 'Inkesk-Dozing/DevBuildz',
+          repo: getRepoFullName(),
           branch: 'main'
         });
         if (session.token) {
@@ -195,26 +196,59 @@ export const App: React.FC = () => {
       });
       setProjects(result.updatedProjects);
       setUserRepos(result.repos);
+      if (selectedProject) {
+        const refreshed = result.updatedProjects.find((p) => p.number === selectedProject.number);
+        if (refreshed) setSelectedProject(refreshed);
+      }
 
-      // Persist updated projects.json back to GitHub catalog
+      // Persist updated projects.json back to GitHub catalog (best-effort)
       const jsonContent = JSON.stringify(result.updatedProjects, null, 2);
+      try {
+        await putFileToRepo(
+          'data/projects.json',
+          jsonContent,
+          `chore(sync): sync phase-wise MVP progress (${result.syncedCount} linked, ${result.matchedCount} matched)`
+        );
+        await putFileToRepo(
+          'dashboard/public/data/projects.json',
+          jsonContent,
+          `chore(sync): update public projects.json MVP progress`
+        );
+      } catch (persistErr) {
+        console.warn('[Sync] Updated in memory, but could not commit projects.json:', persistErr);
+      }
+
+      setSyncStatusText(`Synced ${result.syncedCount} repos`);
+      setTimeout(() => setSyncStatusText(null), 4000);
+    } catch (err: any) {
+      console.error('[Sync] Account sync failed:', err);
+      setSyncStatusText(err.message || 'Sync failed');
+      setTimeout(() => setSyncStatusText(null), 5000);
+    } finally {
+      setIsSyncingAccount(false);
+    }
+  };
+
+  const handleSyncSingleProject = async (project: Project) => {
+    if (!auth.token || !project.linkedRepo) return;
+    const synced = await syncSingleProjectWithRepo(project, auth.token, project.linkedRepo);
+    const updatedList = projects.map((p) => (p.number === synced.number ? synced : p));
+    setProjects(updatedList);
+    setSelectedProject(synced);
+    try {
+      const jsonContent = JSON.stringify(updatedList, null, 2);
       await putFileToRepo(
         'data/projects.json',
         jsonContent,
-        `chore(sync): sync phase-wise MVP progress (${result.syncedCount} linked, ${result.matchedCount} matched)`
+        `chore(sync): sync #${synced.number} (${synced.linkedRepo})`
       );
       await putFileToRepo(
         'dashboard/public/data/projects.json',
         jsonContent,
-        `chore(sync): update public projects.json MVP progress`
+        `chore(sync): update public projects.json`
       );
-      setSyncStatusText(`Synced ${result.syncedCount} repos`);
-      setTimeout(() => setSyncStatusText(null), 4000);
-    } catch (err: any) {
-      setError(err.message || 'Failed to sync GitHub account.');
-      setSyncStatusText(null);
-    } finally {
-      setIsSyncingAccount(false);
+    } catch (persistErr) {
+      console.warn('[Sync] Updated in memory, but could not commit projects.json:', persistErr);
     }
   };
 
@@ -264,7 +298,33 @@ export const App: React.FC = () => {
 
   // Immediate state update & repository re-sync on Edit
   const handleEditSubmit = async (payload: EditProjectPayload) => {
-    const { project } = await updateProject(payload, projects);
+    let finalPayload = payload;
+    if (payload.linkedRepo && auth.token) {
+      const existing = projects.find((p) => p.number === payload.number);
+      if (existing) {
+        try {
+          const synced = await syncSingleProjectWithRepo(
+            { ...existing, ...payload, linkedRepo: payload.linkedRepo },
+            auth.token,
+            payload.linkedRepo
+          );
+          finalPayload = {
+            ...payload,
+            repoUrl: synced.repoUrl,
+            readme: synced.readme || payload.readme,
+            phases: synced.phases,
+            mvpProgress: synced.mvpProgress,
+            progress: synced.progress,
+            status: synced.status,
+            lastSyncedAt: synced.lastSyncedAt,
+            lastCommitAt: synced.lastCommitAt
+          };
+        } catch (syncErr) {
+          console.warn('[Edit] Could not auto-sync linked repo:', syncErr);
+        }
+      }
+    }
+    const { project } = await updateProject(finalPayload, projects);
     setProjects((prev) => prev.map((p) => (p.number === project.number ? project : p)).sort((a, b) => a.number - b.number));
     setSelectedProject(project);
     fetchAllData(true);
@@ -295,11 +355,13 @@ export const App: React.FC = () => {
   };
 
   const handleDisconnect = () => {
+    clearGitHubSession();
+    setUserRepos([]);
     setAuth({
       token: null,
       username: null,
       authenticated: false,
-      repo: 'Inkesk-Dozing/DevBuildz',
+      repo: getRepoFullName(),
       branch: 'main'
     });
     fetchAllData(true);
@@ -426,6 +488,7 @@ export const App: React.FC = () => {
           onEdit={(proj) => setEditingProject(proj)}
           auth={auth}
           onKickoffRepo={handleKickoffRepo}
+          onSyncProject={handleSyncSingleProject}
         />
       )}
 

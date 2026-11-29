@@ -1,6 +1,6 @@
 import { Project, ProjectPhase, PhaseTask } from '../types/project';
-import { base64ToUtf8, utf8ToBase64 } from './github';
-import { parsePhasesFromMarkdown, computeMvpProgress } from './mvpParser';
+import { base64ToUtf8, utf8ToBase64, getRepoFullName } from './github';
+import { parsePhasesFromMarkdown, computeMvpProgress, computeOverallProgress } from './mvpParser';
 
 export interface GitHubRepoSummary {
   nameWithOwner: string;
@@ -146,8 +146,9 @@ export function suggestMatchingRepo(
 
   let best: { repo: GitHubRepoSummary; score: number } | null = null;
 
+  const catalogRepo = getRepoFullName().toLowerCase();
   for (const repo of repos) {
-    if (repo.nameWithOwner.toLowerCase() === 'inkesk-dozing/devbuildz') continue;
+    if (catalogRepo && repo.nameWithOwner.toLowerCase() === catalogRepo) continue;
     const repoSlug = normalizeSlug(repo.name);
     const repoCompact = repoSlug.replace(/\s+/g, '');
 
@@ -192,13 +193,16 @@ export async function fetchRepoPhases(
   // 1. Try GitHub Milestones + Issues
   try {
     const msRes = await fetch(
-      `https://api.github.com/repos/${repoFullName}/milestones?state=all&per_page=20`,
+      `https://api.github.com/repos/${repoFullName}/milestones?state=all&per_page=100`,
       { headers }
     );
 
     if (msRes.ok) {
-      const milestones = await msRes.json();
-      if (Array.isArray(milestones) && milestones.length > 0) {
+      const rawMilestones = await msRes.json();
+      const milestones = Array.isArray(rawMilestones)
+        ? [...rawMilestones].sort((a, b) => a.title.localeCompare(b.title, undefined, { numeric: true }))
+        : [];
+      if (milestones.length > 0) {
         const phases: ProjectPhase[] = [];
 
         for (const ms of milestones) {
@@ -284,8 +288,90 @@ export async function fetchRepoPhases(
 }
 
 /**
+ * Fetches repository metadata and README.md content from GitHub.
+ */
+export async function fetchRepoDetailsAndReadme(
+  token: string,
+  repoFullName: string
+): Promise<{
+  htmlUrl: string;
+  description: string | null;
+  pushedAt: string | null;
+  readme: string | null;
+}> {
+  const headers = {
+    Accept: 'application/vnd.github.v3+json',
+    Authorization: `Bearer ${token}`
+  };
+
+  let htmlUrl = `https://github.com/${repoFullName}`;
+  let description: string | null = null;
+  let pushedAt: string | null = null;
+  let readme: string | null = null;
+
+  try {
+    const repoRes = await fetch(`https://api.github.com/repos/${repoFullName}`, { headers, cache: 'no-store' });
+    if (repoRes.ok) {
+      const repoData = await repoRes.json();
+      htmlUrl = repoData.html_url || htmlUrl;
+      description = repoData.description || null;
+      pushedAt = repoData.pushed_at || null;
+    }
+  } catch {}
+
+  try {
+    const readmeRes = await fetch(`https://api.github.com/repos/${repoFullName}/readme`, { headers, cache: 'no-store' });
+    if (readmeRes.ok) {
+      const readmeData = await readmeRes.json();
+      if (readmeData.content) {
+        readme = base64ToUtf8(readmeData.content.replace(/\n/g, ''));
+      }
+    }
+  } catch {}
+
+  return { htmlUrl, description, pushedAt, readme };
+}
+
+/**
+ * Syncs a single project with its linked GitHub repository (README, metadata, milestones/phases).
+ */
+export async function syncSingleProjectWithRepo(
+  project: Project,
+  token: string,
+  repoFullName: string
+): Promise<Project> {
+  const [details, phases] = await Promise.all([
+    fetchRepoDetailsAndReadme(token, repoFullName),
+    fetchRepoPhases(token, repoFullName)
+  ]);
+
+  const overallProgress = computeOverallProgress(phases);
+  const mvpProgress = computeMvpProgress(phases);
+  const derivedStatus =
+    overallProgress === 100
+      ? 'Completed'
+      : (overallProgress !== undefined && overallProgress > 0) || phases.length > 0
+      ? 'In Progress'
+      : project.status;
+
+  return {
+    ...project,
+    linkedRepo: repoFullName,
+    repoUrl: details.htmlUrl,
+    description: project.description || details.description || project.description,
+    readme: details.readme ?? project.readme,
+    lastSyncedAt: new Date().toISOString(),
+    lastCommitAt: details.pushedAt || project.lastCommitAt,
+    phases: phases.length > 0 ? phases : project.phases,
+    mvpProgress: mvpProgress ?? project.mvpProgress,
+    progress: overallProgress ?? project.progress ?? 0,
+    status: derivedStatus
+  };
+}
+
+/**
  * Scans the authenticated user's GitHub account, matches repos to DevBuildz projects,
- * and computes phase-wise MVP progress for every linked project.
+ * and computes phase-wise MVP progress + README for every linked project.
  */
 export async function syncProjectsWithGitHubAccount(
   projects: Project[],
@@ -298,18 +384,15 @@ export async function syncProjectsWithGitHubAccount(
 
   let matchedCount = 0;
   let syncedCount = 0;
-  const nowIso = new Date().toISOString();
   const updatedProjects: Project[] = [];
 
   for (const project of projects) {
     let linkedRepo = project.linkedRepo;
-    let repoUrl = project.repoUrl;
 
     if (!linkedRepo) {
       const match = suggestMatchingRepo(project, repos);
       if (match && match.score >= 75) {
         linkedRepo = match.repo.nameWithOwner;
-        repoUrl = match.repo.url;
         matchedCount += 1;
       }
     }
@@ -317,28 +400,12 @@ export async function syncProjectsWithGitHubAccount(
     if (linkedRepo) {
       const repoInfo = repoMap.get(linkedRepo.toLowerCase());
       onProgress?.(`Syncing ${linkedRepo}...`);
-      const phases = await fetchRepoPhases(token, linkedRepo);
-      const mvpProgress = computeMvpProgress(phases);
+      const syncedProj = await syncSingleProjectWithRepo(project, token, linkedRepo);
+      if (repoInfo?.pushedAt && !syncedProj.lastCommitAt) {
+        syncedProj.lastCommitAt = repoInfo.pushedAt;
+      }
       syncedCount += 1;
-
-      const derivedStatus =
-        mvpProgress === 100
-          ? 'Completed'
-          : (mvpProgress !== undefined && mvpProgress > 0) || phases.length > 0
-          ? 'In Progress'
-          : project.status;
-
-      updatedProjects.push({
-        ...project,
-        linkedRepo,
-        repoUrl: repoUrl || repoInfo?.url || `https://github.com/${linkedRepo}`,
-        lastSyncedAt: nowIso,
-        lastCommitAt: repoInfo?.pushedAt || project.lastCommitAt,
-        phases: phases.length > 0 ? phases : project.phases,
-        mvpProgress: mvpProgress ?? project.mvpProgress,
-        progress: mvpProgress ?? project.progress ?? 0,
-        status: derivedStatus
-      });
+      updatedProjects.push(syncedProj);
     } else {
       updatedProjects.push(project);
     }
