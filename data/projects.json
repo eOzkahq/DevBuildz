@@ -4,8 +4,8 @@
     "name": "Kelvin",
     "folder": "01-kelvin",
     "category": "AI / Developer Tools",
-    "status": "In Progress",
-    "progress": 0,
+    "status": "Completed",
+    "progress": 100,
     "linkedRepo": "eOzkahq/Kelvin",
     "repoUrl": "https://github.com/eOzkahq/Kelvin",
     "parent": null,
@@ -28,6 +28,2478 @@
       "username": "Kush05Bhardwaj",
       "avatarUrl": "https://avatars.githubusercontent.com/u/179676080?v=4"
     },
-    "createdAt": "2026-12-05T08:22:37.434Z"
+    "createdAt": "2026-12-05T08:22:37.434Z",
+    "mvpProgress": 100,
+    "lastSyncedAt": "2026-12-05T08:28:34.854Z",
+    "lastCommitAt": "2026-12-02T08:26:41Z",
+    "phases": [
+      {
+        "name": "Phase 1 — Foundation & Core Architecture",
+        "isMvp": true,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-62",
+            "title": "#62 Perform Phase 1 Architecture Consistency and Documentation Audit",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/62",
+            "source": "issue"
+          },
+          {
+            "id": "gh-61",
+            "title": "#61 Establish Automated Application Security Testing Baseline",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/61",
+            "source": "issue"
+          },
+          {
+            "id": "gh-60",
+            "title": "#60 Establish Database Backup, Restore, and Recovery Procedures",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/60",
+            "source": "issue"
+          },
+          {
+            "id": "gh-59",
+            "title": "#59 Define Evidence Retention, Redaction, and Data Lifecycle Policies",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/59",
+            "source": "issue"
+          },
+          {
+            "id": "gh-58",
+            "title": "#58 Implement Idempotency and Duplicate Assessment Prevention",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/58",
+            "source": "issue"
+          },
+          {
+            "id": "gh-57",
+            "title": "#57 Implement Assessment Cancellation and Interrupted-Job Recovery",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/57",
+            "source": "issue"
+          },
+          {
+            "id": "gh-56",
+            "title": "#56 Implement Assessment Worker Resource and Network Restrictions",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/56",
+            "source": "issue"
+          },
+          {
+            "id": "gh-55",
+            "title": "#55 Define Secure Assessment Execution Isolation Architecture",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/55",
+            "source": "issue"
+          },
+          {
+            "id": "gh-54",
+            "title": "#54 Establish an API Authentication and Authorization Security Test Suite",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/54",
+            "source": "issue"
+          },
+          {
+            "id": "gh-53",
+            "title": "#53 Implement Tenant Isolation and Data Access Boundaries",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/53",
+            "source": "issue"
+          },
+          {
+            "id": "gh-41",
+            "title": "#41 Issue 26: Harmonize Foundation Specifications and Code (Issues 01-12) with Accepted Architecture Stack",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/41",
+            "source": "issue"
+          },
+          {
+            "id": "gh-25",
+            "title": "#25 Issue 25: Implement Target Validation and Assessment Scope Enforcement",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/25",
+            "source": "issue"
+          },
+          {
+            "id": "gh-24",
+            "title": "#24 Issue 24: Create the Background Job Queue Abstraction",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/24",
+            "source": "issue"
+          },
+          {
+            "id": "gh-23",
+            "title": "#23 Issue 23: Define and Implement the Assessment Job Lifecycle",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/23",
+            "source": "issue"
+          },
+          {
+            "id": "gh-22",
+            "title": "#22 Issue 22: Create API Health, Readiness and Diagnostics Endpoints",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/22",
+            "source": "issue"
+          },
+          {
+            "id": "gh-21",
+            "title": "#21 Issue 21: Implement the Initial Identity and Access-Control Layer",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/21",
+            "source": "issue"
+          },
+          {
+            "id": "gh-20",
+            "title": "#20 Issue 20: Implement Database Migrations and Persistence Foundations",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/20",
+            "source": "issue"
+          },
+          {
+            "id": "gh-19",
+            "title": "#19 Issue 19: Establish Logging, Audit Trails and Observability",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/19",
+            "source": "issue"
+          },
+          {
+            "id": "gh-18",
+            "title": "#18 Issue 18: Add Issue, Pull Request and Contribution Templates",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/18",
+            "source": "issue"
+          },
+          {
+            "id": "gh-17",
+            "title": "#17 Issue 17: Define Testing Strategy and Quality Gates",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/17",
+            "source": "issue"
+          },
+          {
+            "id": "gh-16",
+            "title": "#16 Issue 16: Set Up the Continuous Integration Pipeline",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/16",
+            "source": "issue"
+          },
+          {
+            "id": "gh-15",
+            "title": "#15 Issue 15: Implement Centralized Configuration and Secret Management",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/15",
+            "source": "issue"
+          },
+          {
+            "id": "gh-14",
+            "title": "#14 Issue 14: Build a Reproducible Local Development Environment",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/14",
+            "source": "issue"
+          },
+          {
+            "id": "gh-13",
+            "title": "#13 Issue 13: Create the Initial Application Scaffolding",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/13",
+            "source": "issue"
+          },
+          {
+            "id": "gh-12",
+            "title": "#12 Issue 12: Define Authentication, Authorization and Tenant Isolation",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/12",
+            "source": "issue"
+          },
+          {
+            "id": "gh-11",
+            "title": "#11 Issue 11: Define a Unified Finding and Evidence Schema",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/11",
+            "source": "issue"
+          },
+          {
+            "id": "gh-10",
+            "title": "#10 Issue 10: Design the Core Domain Data Model",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/10",
+            "source": "issue"
+          },
+          {
+            "id": "gh-9",
+            "title": "#9 Issue 09: Define API Standards and Error Handling",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/9",
+            "source": "issue"
+          },
+          {
+            "id": "gh-8",
+            "title": "#8 Issue 08: Establish Repository Structure and Development Conventions",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/8",
+            "source": "issue"
+          },
+          {
+            "id": "gh-7",
+            "title": "#7 Issue 07: Record the Technology Stack and Architecture Decisions",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/7",
+            "source": "issue"
+          },
+          {
+            "id": "gh-6",
+            "title": "#6 Issue 06: Design the High-Level System Architecture",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/6",
+            "source": "issue"
+          },
+          {
+            "id": "gh-5",
+            "title": "#5 Issue 05: Define Scan Profiles and Assessment Modes",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/5",
+            "source": "issue"
+          },
+          {
+            "id": "gh-4",
+            "title": "#4 Issue 04: Establish Authorized Testing and Acceptable-Use Policies",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/4",
+            "source": "issue"
+          },
+          {
+            "id": "gh-3",
+            "title": "#3 Issue 03: Create the Initial Threat Model",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/3",
+            "source": "issue"
+          },
+          {
+            "id": "gh-2",
+            "title": "#2 Issue 02: Define User Personas and Core Workflows",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/2",
+            "source": "issue"
+          },
+          {
+            "id": "gh-1",
+            "title": "#1 Issue 01: Define Product Vision, Scope and Non-Goals",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/1",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 1,
+        "url": "https://github.com/eOzkahq/Kelvin/milestone/1"
+      },
+      {
+        "name": "Phase 5 — Production Hardening, Deployment & Release",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-376",
+            "title": "#376 P5-20 — Complete Production Readiness Review and Controlled KELVIN Release",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/376",
+            "source": "issue"
+          },
+          {
+            "id": "gh-375",
+            "title": "#375 P5-19 — Establish Vulnerability Management, Patch Governance and Third-Party Risk Review",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/375",
+            "source": "issue"
+          },
+          {
+            "id": "gh-374",
+            "title": "#374 P5-18 — Conduct the Final Independent KELVIN Security Assessment",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/374",
+            "source": "issue"
+          },
+          {
+            "id": "gh-373",
+            "title": "#373 P5-17 — Optimize Production Performance and Establish Capacity Baselines",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/373",
+            "source": "issue"
+          },
+          {
+            "id": "gh-372",
+            "title": "#372 P5-16 — Conduct Load, Stress and Soak Testing",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/372",
+            "source": "issue"
+          },
+          {
+            "id": "gh-371",
+            "title": "#371 P5-15 — Validate Restore Procedures and Implement Disaster Recovery",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/371",
+            "source": "issue"
+          },
+          {
+            "id": "gh-370",
+            "title": "#370 P5-14 — Implement Automated Production Backup Policies",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/370",
+            "source": "issue"
+          },
+          {
+            "id": "gh-369",
+            "title": "#369 P5-13 — Create Production Incident Response and Operational Runbooks",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/369",
+            "source": "issue"
+          },
+          {
+            "id": "gh-368",
+            "title": "#368 P5-12 — Define Production SLOs, Dashboards and Alerting Policies",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/368",
+            "source": "issue"
+          },
+          {
+            "id": "gh-367",
+            "title": "#367 P5-11 — Implement Centralized Production Logging, Metrics and Distributed Tracing",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/367",
+            "source": "issue"
+          },
+          {
+            "id": "gh-366",
+            "title": "#366 P5-10 — Implement Safe Database Migration and Release Rollback Procedures",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/366",
+            "source": "issue"
+          },
+          {
+            "id": "gh-365",
+            "title": "#365 P5-09 — Implement Staged Deployment and Environment Promotion",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/365",
+            "source": "issue"
+          },
+          {
+            "id": "gh-364",
+            "title": "#364 P5-08 — Implement Secure Build Artifacts and Software Supply-Chain Verification",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/364",
+            "source": "issue"
+          },
+          {
+            "id": "gh-363",
+            "title": "#363 P5-07 — Establish Production CI Quality and Verification Gates",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/363",
+            "source": "issue"
+          },
+          {
+            "id": "gh-362",
+            "title": "#362 P5-06 — Implement Production Secrets, Key and Cryptographic Material Management",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/362",
+            "source": "issue"
+          },
+          {
+            "id": "gh-361",
+            "title": "#361 P5-05 — Provision and Harden Production Data Services",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/361",
+            "source": "issue"
+          },
+          {
+            "id": "gh-360",
+            "title": "#360 P5-04 — Configure Production DNS, TLS, Ingress and Reverse-Proxy Routing",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/360",
+            "source": "issue"
+          },
+          {
+            "id": "gh-359",
+            "title": "#359 P5-03 — Implement Production Application and Worker Runtime Deployment",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/359",
+            "source": "issue"
+          },
+          {
+            "id": "gh-358",
+            "title": "#358 P5-02 — Implement Production Infrastructure as Code",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/358",
+            "source": "issue"
+          },
+          {
+            "id": "gh-357",
+            "title": "#357 P5-01 — Define the Production Deployment Architecture and Environment Topology",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/357",
+            "source": "issue"
+          },
+          {
+            "id": "gh-356",
+            "title": "#356 Phase 5 — Production Hardening, Deployment & Release",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/356",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 5,
+        "url": "https://github.com/eOzkahq/Kelvin/milestone/5"
+      },
+      {
+        "name": "Scanner Execution Platform",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-519",
+            "title": "#519 EXEC-032 — Complete Kelvin Staging Operational Certification",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/519",
+            "source": "issue"
+          },
+          {
+            "id": "gh-518",
+            "title": "#518 EXEC-031 — Implement Staging Deployment and Rollback Automation",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/518",
+            "source": "issue"
+          },
+          {
+            "id": "gh-517",
+            "title": "#517 EXEC-030 — Create Full Scanner End-to-End Test Suite",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/517",
+            "source": "issue"
+          },
+          {
+            "id": "gh-516",
+            "title": "#516 EXEC-029 — Integrate Additional Approved Scanner Modules",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/516",
+            "source": "issue"
+          },
+          {
+            "id": "gh-515",
+            "title": "#515 EXEC-028 — Integrate Subfinder",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/515",
+            "source": "issue"
+          },
+          {
+            "id": "gh-514",
+            "title": "#514 EXEC-027 — Integrate WhatWeb",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/514",
+            "source": "issue"
+          },
+          {
+            "id": "gh-513",
+            "title": "#513 EXEC-026 — Integrate Nmap",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/513",
+            "source": "issue"
+          },
+          {
+            "id": "gh-512",
+            "title": "#512 EXEC-025 — Integrate SSLScan",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/512",
+            "source": "issue"
+          },
+          {
+            "id": "gh-511",
+            "title": "#511 EXEC-024 — Implement Structured Execution Observability",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/511",
+            "source": "issue"
+          },
+          {
+            "id": "gh-510",
+            "title": "#510 EXEC-023 — Implement Truthful Scanner Readiness Reporting",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/510",
+            "source": "issue"
+          },
+          {
+            "id": "gh-509",
+            "title": "#509 EXEC-022 — Complete Evidence and Report Persistence",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/509",
+            "source": "issue"
+          },
+          {
+            "id": "gh-508",
+            "title": "#508 EXEC-021 — Implement Cancellation, Deadlines and Idempotency",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/508",
+            "source": "issue"
+          },
+          {
+            "id": "gh-507",
+            "title": "#507 EXEC-020 — Complete Worker Queue Lifecycle",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/507",
+            "source": "issue"
+          },
+          {
+            "id": "gh-506",
+            "title": "#506 EXEC-019 — Standardize Scanner Output and Provenance",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/506",
+            "source": "issue"
+          },
+          {
+            "id": "gh-505",
+            "title": "#505 EXEC-018 — Integrate Production OWASP ZAP Baseline Execution",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/505",
+            "source": "issue"
+          },
+          {
+            "id": "gh-504",
+            "title": "#504 EXEC-017 — Integrate Production Nuclei Scanner Execution",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/504",
+            "source": "issue"
+          },
+          {
+            "id": "gh-503",
+            "title": "#503 EXEC-016 — Replace Hardcoded Scanner Runtime Verifiers",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/503",
+            "source": "issue"
+          },
+          {
+            "id": "gh-502",
+            "title": "#502 EXEC-015 — Certify the Nuclei Curated Template Catalog",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/502",
+            "source": "issue"
+          },
+          {
+            "id": "gh-501",
+            "title": "#501 EXEC-014 — Implement Scanner Image Vulnerability and Provenance Checks",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/501",
+            "source": "issue"
+          },
+          {
+            "id": "gh-500",
+            "title": "#500 EXEC-013 — Repair Scanner Image Workflow Gating",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/500",
+            "source": "issue"
+          },
+          {
+            "id": "gh-499",
+            "title": "#499 EXEC-012 — Publish Scanner Images to GHCR",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/499",
+            "source": "issue"
+          },
+          {
+            "id": "gh-498",
+            "title": "#498 EXEC-011 — Rebuild the Scanner Image Pipeline for ARM64",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/498",
+            "source": "issue"
+          },
+          {
+            "id": "gh-497",
+            "title": "#497 EXEC-010 — Add Network Bypass and Isolation Regression Tests",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/497",
+            "source": "issue"
+          },
+          {
+            "id": "gh-496",
+            "title": "#496 EXEC-009 — Enforce Proxy-Only Egress for Nuclei and ZAP",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/496",
+            "source": "issue"
+          },
+          {
+            "id": "gh-495",
+            "title": "#495 EXEC-008 — Fix Egress Proxy Endpoint Accessibility",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/495",
+            "source": "issue"
+          },
+          {
+            "id": "gh-494",
+            "title": "#494 EXEC-007 — Implement Scanner-Only Internal Network Isolation",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/494",
+            "source": "issue"
+          },
+          {
+            "id": "gh-493",
+            "title": "#493 EXEC-006 — Implement Worker Configuration and Certificate Handling",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/493",
+            "source": "issue"
+          },
+          {
+            "id": "gh-492",
+            "title": "#492 EXEC-005 — Implement Scanner Container Lifecycle Management",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/492",
+            "source": "issue"
+          },
+          {
+            "id": "gh-491",
+            "title": "#491 EXEC-004 — Implement the Approved ARM64 OCI Runtime",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/491",
+            "source": "issue"
+          },
+          {
+            "id": "gh-490",
+            "title": "#490 EXEC-003 — Reconcile Scanner Image and Template Release Manifests",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/490",
+            "source": "issue"
+          },
+          {
+            "id": "gh-489",
+            "title": "#489 EXEC-002 — Define Scanner Execution and Security Contracts",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/489",
+            "source": "issue"
+          },
+          {
+            "id": "gh-488",
+            "title": "#488 EXEC-001 — Define the Secure OCI Execution Architecture",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/488",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 10,
+        "url": "https://github.com/eOzkahq/Kelvin/milestone/10"
+      },
+      {
+        "name": "Phase 3–6: Scanner Security & Release Engineering",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-570",
+            "title": "#570 feat(worker): enable certified scanner execution in staging",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/570",
+            "source": "issue"
+          },
+          {
+            "id": "gh-569",
+            "title": "#569 security(worker): enforce scanner certification before execution",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/569",
+            "source": "issue"
+          },
+          {
+            "id": "gh-568",
+            "title": "#568 feat(ci): implement approved scanner image publication workflow",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/568",
+            "source": "issue"
+          },
+          {
+            "id": "gh-567",
+            "title": "#567 feat(ci): implement scanner release readiness gate",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/567",
+            "source": "issue"
+          },
+          {
+            "id": "gh-566",
+            "title": "#566 feat(scanners): enforce certified scanner release manifests",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/566",
+            "source": "issue"
+          },
+          {
+            "id": "gh-565",
+            "title": "#565 security(scanners): enforce image provenance and attestation verification",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/565",
+            "source": "issue"
+          },
+          {
+            "id": "gh-564",
+            "title": "#564 feat(scanners): verify reproducible scanner image builds",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/564",
+            "source": "issue"
+          },
+          {
+            "id": "gh-563",
+            "title": "#563 feat(scanners): add scanner image security scorecard",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/563",
+            "source": "issue"
+          },
+          {
+            "id": "gh-562",
+            "title": "#562 test(scanners): add scanner vulnerability regression suite",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/562",
+            "source": "issue"
+          },
+          {
+            "id": "gh-561",
+            "title": "#561 security(scanners): enforce waiver evidence and advisory verification",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/561",
+            "source": "issue"
+          },
+          {
+            "id": "gh-560",
+            "title": "#560 feat(scanners): implement vulnerability reconciliation engine",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/560",
+            "source": "issue"
+          },
+          {
+            "id": "gh-559",
+            "title": "#559 security(zap): reconcile vulnerability waivers after package remediation",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/559",
+            "source": "issue"
+          },
+          {
+            "id": "gh-558",
+            "title": "#558 test(zap): enforce runtime hardening and container security contracts",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/558",
+            "source": "issue"
+          },
+          {
+            "id": "gh-557",
+            "title": "#557 refactor(zap): minimize scanner runtime package footprint",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/557",
+            "source": "issue"
+          },
+          {
+            "id": "gh-556",
+            "title": "#556 security(zap): remediate vulnerable setuptools dependency",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/556",
+            "source": "issue"
+          },
+          {
+            "id": "gh-555",
+            "title": "#555 security(zap): upgrade vulnerable apt package dependencies",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/555",
+            "source": "issue"
+          },
+          {
+            "id": "gh-554",
+            "title": "#554 security(zap): upgrade vulnerable firefox-esr packages",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/554",
+            "source": "issue"
+          },
+          {
+            "id": "gh-553",
+            "title": "#553 security(zap): audit vulnerable Debian packages and runtime dependencies",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/553",
+            "source": "issue"
+          },
+          {
+            "id": "gh-552",
+            "title": "#552 security(nuclei): reconcile vulnerability waivers after remediation",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/552",
+            "source": "issue"
+          },
+          {
+            "id": "gh-551",
+            "title": "#551 feat(nuclei): generate source-linked SBOM and build provenance",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/551",
+            "source": "issue"
+          },
+          {
+            "id": "gh-550",
+            "title": "#550 test(nuclei): add hermetic build and worker compatibility tests",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/550",
+            "source": "issue"
+          },
+          {
+            "id": "gh-549",
+            "title": "#549 feat(ci): integrate hermetic Nuclei source build pipeline",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/549",
+            "source": "issue"
+          },
+          {
+            "id": "gh-548",
+            "title": "#548 security(nuclei): upgrade vulnerable Go dependencies",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/548",
+            "source": "issue"
+          },
+          {
+            "id": "gh-547",
+            "title": "#547 security(nuclei): remediate go-git RCE vulnerability",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/547",
+            "source": "issue"
+          },
+          {
+            "id": "gh-546",
+            "title": "#546 security(nuclei): upgrade Go toolchain to remediate stdlib vulnerabilities",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/546",
+            "source": "issue"
+          },
+          {
+            "id": "gh-545",
+            "title": "#545 feat(nuclei): implement hermetic multi-stage source build",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/545",
+            "source": "issue"
+          },
+          {
+            "id": "gh-544",
+            "title": "#544 security(nuclei): verify upstream source integrity and pinned Go toolchain",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/544",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 11,
+        "url": "https://github.com/eOzkahq/Kelvin/milestone/11"
+      },
+      {
+        "name": "Milestone 7 — Controlled Staging Promotion & Product Integration",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-622",
+            "title": "#622 feat(m7): M7-08 staging acceptance, deployment runbook, and final report",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/622",
+            "source": "issue"
+          },
+          {
+            "id": "gh-621",
+            "title": "#621 feat(m7): M7-07 security, tenant isolation, and 25-scenario integration test suite",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/621",
+            "source": "issue"
+          },
+          {
+            "id": "gh-620",
+            "title": "#620 feat(m7): M7-06 frontend assessment creation, monitor, and reporting integration",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/620",
+            "source": "issue"
+          },
+          {
+            "id": "gh-619",
+            "title": "#619 feat(m7): M7-05 operational dashboard stats and health endpoints",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/619",
+            "source": "issue"
+          },
+          {
+            "id": "gh-618",
+            "title": "#618 feat(m7): M7-04 report generation and download HTTP API endpoints",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/618",
+            "source": "issue"
+          },
+          {
+            "id": "gh-617",
+            "title": "#617 feat(m7): M7-03 assessment HTTP API endpoints and server wiring",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/617",
+            "source": "issue"
+          },
+          {
+            "id": "gh-616",
+            "title": "#616 feat(m7): M7-02 assessment lifecycle and domain repository implementation",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/616",
+            "source": "issue"
+          },
+          {
+            "id": "gh-615",
+            "title": "#615 feat(m7): M7-01 repository baseline audit and reconciliation",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/615",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 12,
+        "url": "https://github.com/eOzkahq/Kelvin/milestone/12"
+      },
+      {
+        "name": "Milestone 8 — Live Staging Deployment & Operational Verification",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-632",
+            "title": "#632 feat(m8): M8-02 canary assessment execution approval specification",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/632",
+            "source": "issue"
+          },
+          {
+            "id": "gh-631",
+            "title": "#631 feat(m8): M8-01 deployment audit and live staging baseline reconciliation",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/631",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 13,
+        "url": "https://github.com/eOzkahq/Kelvin/milestone/13"
+      },
+      {
+        "name": "M9.1 — Worker Deployment and Redis Connectivity",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-643",
+            "title": "#643 M9.1-04: Worker Systemd Service, Packaging & Staging Deployment Hardening",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/643",
+            "source": "issue"
+          },
+          {
+            "id": "gh-642",
+            "title": "#642 M9.1-03: Worker Daemon Lifecycle, Heartbeats, State Sync & Graceful Shutdown",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/642",
+            "source": "issue"
+          },
+          {
+            "id": "gh-641",
+            "title": "#641 M9.1-02: Authoritative Assessment Job Envelope & Schema Contract",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/641",
+            "source": "issue"
+          },
+          {
+            "id": "gh-640",
+            "title": "#640 M9.1-01: Redis Streams Consumer Group, Claim & Distributed Lease Engine",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/640",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 14,
+        "url": "https://github.com/eOzkahq/Kelvin/milestone/14"
+      },
+      {
+        "name": "M9.2 — Scanner Isolation using Podman/crun",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-651",
+            "title": "#651 M9.2-04: Isolated Network Namespace & Container Teardown Cleanup Reaper",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/651",
+            "source": "issue"
+          },
+          {
+            "id": "gh-650",
+            "title": "#650 M9.2-03: Bounded Output Streaming, Output Cap & Parser Guard Isolation",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/650",
+            "source": "issue"
+          },
+          {
+            "id": "gh-649",
+            "title": "#649 M9.2-02: Cgroups v2 Enforceable Quotas & Process Limits Engine",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/649",
+            "source": "issue"
+          },
+          {
+            "id": "gh-648",
+            "title": "#648 M9.2-01: Rootless Podman/crun Execution Engine & Security Spec Hardening",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/648",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 15,
+        "url": "https://github.com/eOzkahq/Kelvin/milestone/15"
+      },
+      {
+        "name": "M9.3 — Target Authorization, Scope Enforcement and SSRF Protection",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-659",
+            "title": "#659 M9.3-04: Scope Policy Integration with Scanner Adapters & Finding Filtration",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/659",
+            "source": "issue"
+          },
+          {
+            "id": "gh-658",
+            "title": "#658 M9.3-03: Pre-Execution Target Verification & Fail-Closed Guard in Worker Daemon",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/658",
+            "source": "issue"
+          },
+          {
+            "id": "gh-657",
+            "title": "#657 M9.3-02: Target Authorization & Multi-Tenant Scope Matching Engine",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/657",
+            "source": "issue"
+          },
+          {
+            "id": "gh-656",
+            "title": "#656 M9.3-01: Comprehensive SSRF & Cloud Metadata IP Blacklist Hardening",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/656",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 16,
+        "url": "https://github.com/eOzkahq/Kelvin/milestone/16"
+      },
+      {
+        "name": "M9.4 — Controlled Egress Proxy and Network Restrictions",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-667",
+            "title": "#667 M9.4-04: Worker Container Network Namespace Egress Wiring & Integration",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/667",
+            "source": "issue"
+          },
+          {
+            "id": "gh-666",
+            "title": "#666 M9.4-03: Outbound Bypass Prevention, Anti-OAST & Callback Blocking",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/666",
+            "source": "issue"
+          },
+          {
+            "id": "gh-665",
+            "title": "#665 M9.4-02: Target Destination & Port Verification Engine with Strict Protocol Lockdown",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/665",
+            "source": "issue"
+          },
+          {
+            "id": "gh-664",
+            "title": "#664 M9.4-01: Ephemeral Scanner Egress Execution Token & Auth Verification",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/664",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 17,
+        "url": "https://github.com/eOzkahq/Kelvin/milestone/17"
+      },
+      {
+        "name": "M9.5 — Real Scanner Execution",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-675",
+            "title": "#675 M9.5-04: Scanner Readiness Diagnostics & Truthful Capability Matrix",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/675",
+            "source": "issue"
+          },
+          {
+            "id": "gh-674",
+            "title": "#674 M9.5-03: OWASP ZAP Baseline & Active Scanner Adapter Hardening",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/674",
+            "source": "issue"
+          },
+          {
+            "id": "gh-673",
+            "title": "#673 M9.5-02: Nuclei Vulnerability Scanner Container Execution & Profile Controls",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/673",
+            "source": "issue"
+          },
+          {
+            "id": "gh-672",
+            "title": "#672 M9.5-01: Containerized Nmap Port & Service Scanner Adapter Integration",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/672",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 18,
+        "url": "https://github.com/eOzkahq/Kelvin/milestone/18"
+      },
+      {
+        "name": "M9.6 — Finding Normalization and Evidence Collection",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-684",
+            "title": "#684 M9.6-04: Worker Result Persistence, Database Ingestion & Summary Aggregation",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/684",
+            "source": "issue"
+          },
+          {
+            "id": "gh-683",
+            "title": "#683 M9.6-03: Cross-Scanner Finding Correlation & Idempotent Deduplication",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/683",
+            "source": "issue"
+          },
+          {
+            "id": "gh-682",
+            "title": "#682 M9.6-02: Evidence Redaction & Sensitive Data Scrubbing Engine",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/682",
+            "source": "issue"
+          },
+          {
+            "id": "gh-681",
+            "title": "#681 M9.6-01: Canonical Finding Schema Normalization & Deterministic Fingerprinting",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/681",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 19,
+        "url": "https://github.com/eOzkahq/Kelvin/milestone/19"
+      },
+      {
+        "name": "M9.7 — End-to-End Real Scan Validation",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-693",
+            "title": "#693 M9.7-04: Full Finding Ingestion, Evidence Artifact Verification & Assessment Report Generation",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/693",
+            "source": "issue"
+          },
+          {
+            "id": "gh-692",
+            "title": "#692 M9.7-03: Real-Time Assessment Progress, Heartbeats & Distributed Lease Lifecycle Validation",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/692",
+            "source": "issue"
+          },
+          {
+            "id": "gh-691",
+            "title": "#691 M9.7-02: Target Scope Boundary Enforcement & Out-of-Scope Containment Verification",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/691",
+            "source": "issue"
+          },
+          {
+            "id": "gh-690",
+            "title": "#690 M9.7-01: End-to-End Canary Assessment Pipeline Harness & Lab Target Validation",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/690",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 20,
+        "url": "https://github.com/eOzkahq/Kelvin/milestone/20"
+      },
+      {
+        "name": "M9.8 — Production Deployment & Launch",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-710",
+            "title": "#710 M9.8-12: Final Launch Readiness & Production Sign-Off Report",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/710",
+            "source": "issue"
+          },
+          {
+            "id": "gh-709",
+            "title": "#709 M9.8-11: Production Security Qualification & Penetration Defense",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/709",
+            "source": "issue"
+          },
+          {
+            "id": "gh-708",
+            "title": "#708 M9.8-10: Backup, Disaster Recovery & Rollback Verification",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/708",
+            "source": "issue"
+          },
+          {
+            "id": "gh-707",
+            "title": "#707 M9.8-09: Production Observability, Health Diagnostics & Alerting",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/707",
+            "source": "issue"
+          },
+          {
+            "id": "gh-706",
+            "title": "#706 M9.8-08: Scanner Container Images & Runtime Qualification",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/706",
+            "source": "issue"
+          },
+          {
+            "id": "gh-705",
+            "title": "#705 M9.8-07: Worker Daemon Deployment & Service Hardening",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/705",
+            "source": "issue"
+          },
+          {
+            "id": "gh-704",
+            "title": "#704 M9.8-06: Reverse Proxy, Caddy & HTTPS Production Verification",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/704",
+            "source": "issue"
+          },
+          {
+            "id": "gh-703",
+            "title": "#703 M9.8-05: Vercel Frontend Production Deployment & Verification",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/703",
+            "source": "issue"
+          },
+          {
+            "id": "gh-702",
+            "title": "#702 M9.8-04: Oracle Cloud Backend API Production Deployment",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/702",
+            "source": "issue"
+          },
+          {
+            "id": "gh-701",
+            "title": "#701 M9.8-03: Supabase Database & Upstash Redis Production Qualification",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/701",
+            "source": "issue"
+          },
+          {
+            "id": "gh-700",
+            "title": "#700 M9.8-03: Supabase Database & Upstash Redis Production Qualification",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/700",
+            "source": "issue"
+          },
+          {
+            "id": "gh-699",
+            "title": "#699 M9.8-02: Production Environment Configuration Hardening",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/699",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 21,
+        "url": "https://github.com/eOzkahq/Kelvin/milestone/21"
+      },
+      {
+        "name": "M9.9 — Controlled Canary Activation & End-to-End Qualification",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-724",
+            "title": "#724 M9.9-12: Canary Readiness & Final Launch Qualification Report",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/724",
+            "source": "issue"
+          },
+          {
+            "id": "gh-723",
+            "title": "#723 M9.9-11: Security Boundary, Scope Enforcement & Multi-Tenant Isolation",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/723",
+            "source": "issue"
+          },
+          {
+            "id": "gh-722",
+            "title": "#722 M9.9-10: Failure Recovery, Retries, Cancellation & DLQ Testing",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/722",
+            "source": "issue"
+          },
+          {
+            "id": "gh-721",
+            "title": "#721 M9.9-09: Findings Persistence, Evidence Verification & Report Generation",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/721",
+            "source": "issue"
+          },
+          {
+            "id": "gh-720",
+            "title": "#720 M9.9-08: Redis-to-Worker Job Lifecycle & Distributed Lease Handling",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/720",
+            "source": "issue"
+          },
+          {
+            "id": "gh-719",
+            "title": "#719 M9.9-07: Real OWASP ZAP Execution Qualification",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/719",
+            "source": "issue"
+          },
+          {
+            "id": "gh-718",
+            "title": "#718 M9.9-06: Real Nuclei Execution Qualification",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/718",
+            "source": "issue"
+          },
+          {
+            "id": "gh-717",
+            "title": "#717 M9.9-05: Real Nmap Execution Qualification",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/717",
+            "source": "issue"
+          },
+          {
+            "id": "gh-716",
+            "title": "#716 M9.9-04: Lab Target Authorization and Setup",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/716",
+            "source": "issue"
+          },
+          {
+            "id": "gh-715",
+            "title": "#715 M9.9-03: Scanner Runtime and Isolation Verification",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/715",
+            "source": "issue"
+          },
+          {
+            "id": "gh-714",
+            "title": "#714 M9.9-02: Worker Binary and Service Qualification",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/714",
+            "source": "issue"
+          },
+          {
+            "id": "gh-713",
+            "title": "#713 M9.9-01: Independent Deployment and Source Provenance Audit",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/713",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 22,
+        "url": "https://github.com/eOzkahq/Kelvin/milestone/22"
+      },
+      {
+        "name": "M9.10 — MVP Release & Controlled Production Activation",
+        "isMvp": true,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-732",
+            "title": "#732 M9.10-07: Tag, Verify and Publish Kelvin v1.0.0 Release",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/732",
+            "source": "issue"
+          },
+          {
+            "id": "gh-731",
+            "title": "#731 M9.10-06: Verify Rollback Procedures, Service Health & Prometheus Monitoring",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/731",
+            "source": "issue"
+          },
+          {
+            "id": "gh-730",
+            "title": "#730 M9.10-05: Verify Ingested Findings, Evidence Artifacts & Report Generation",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/730",
+            "source": "issue"
+          },
+          {
+            "id": "gh-729",
+            "title": "#729 M9.10-04: Execute Authorized End-to-End Assessment from Vercel",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/729",
+            "source": "issue"
+          },
+          {
+            "id": "gh-728",
+            "title": "#728 M9.10-03: Activate Worker Daemon on Oracle Host under Canary Restrictions",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/728",
+            "source": "issue"
+          },
+          {
+            "id": "gh-727",
+            "title": "#727 M9.10-02: Human Approval Gate Verification for Worker Activation",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/727",
+            "source": "issue"
+          },
+          {
+            "id": "gh-726",
+            "title": "#726 M9.10-01: Review M9.9 Scanner Execution Logs & Evidence",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/726",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 23,
+        "url": "https://github.com/eOzkahq/Kelvin/milestone/23"
+      },
+      {
+        "name": "Phase 2 — Assessment Engine & Scanner Integrations",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-121",
+            "title": "#121 P2-45 — Complete Phase 2 End-to-End Assessment Pipeline and Readiness Review",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/121",
+            "source": "issue"
+          },
+          {
+            "id": "gh-120",
+            "title": "#120 P2-44 — Implement Normalized Result Validation and Completeness Checks",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/120",
+            "source": "issue"
+          },
+          {
+            "id": "gh-119",
+            "title": "#119 P2-43 — Implement Severity and Confidence Mapping",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/119",
+            "source": "issue"
+          },
+          {
+            "id": "gh-118",
+            "title": "#118 P2-42 — Normalize Scanner Results into the Canonical Finding Schema",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/118",
+            "source": "issue"
+          },
+          {
+            "id": "gh-117",
+            "title": "#117 P2-41 — Implement Built-In HTTP and TLS Result Parsers",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/117",
+            "source": "issue"
+          },
+          {
+            "id": "gh-116",
+            "title": "#116 P2-40 — Implement Nuclei Output Parser",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/116",
+            "source": "issue"
+          },
+          {
+            "id": "gh-115",
+            "title": "#115 P2-39 — Implement OWASP ZAP Output Parser",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/115",
+            "source": "issue"
+          },
+          {
+            "id": "gh-114",
+            "title": "#114 P2-38 — Harden Scanner Output Parsing Against Untrusted Data",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/114",
+            "source": "issue"
+          },
+          {
+            "id": "gh-113",
+            "title": "#113 P2-37 — Validate Scanner-Reported Targets Against Assessment Scope",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/113",
+            "source": "issue"
+          },
+          {
+            "id": "gh-112",
+            "title": "#112 P2-36 — Implement Scanner Execution Provenance and Diagnostics",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/112",
+            "source": "issue"
+          },
+          {
+            "id": "gh-111",
+            "title": "#111 P2-35 — Record Immutable Assessment Execution Manifests",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/111",
+            "source": "issue"
+          },
+          {
+            "id": "gh-110",
+            "title": "#110 P2-34 — Implement Raw Scanner Output Staging and Cleanup",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/110",
+            "source": "issue"
+          },
+          {
+            "id": "gh-109",
+            "title": "#109 P2-33 — Implement Bounded Scanner Output Capture",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/109",
+            "source": "issue"
+          },
+          {
+            "id": "gh-108",
+            "title": "#108 P2-32 — Define Partial Assessment Completion Semantics",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/108",
+            "source": "issue"
+          },
+          {
+            "id": "gh-107",
+            "title": "#107 P2-31 — Implement Safe Scanner Retry Policies",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/107",
+            "source": "issue"
+          },
+          {
+            "id": "gh-106",
+            "title": "#106 P2-30 — Define Scanner Failure Classification",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/106",
+            "source": "issue"
+          },
+          {
+            "id": "gh-105",
+            "title": "#105 P2-29 — Implement Per-Target Request Pacing",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/105",
+            "source": "issue"
+          },
+          {
+            "id": "gh-104",
+            "title": "#104 P2-28 — Implement Assessment Concurrency Controls",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/104",
+            "source": "issue"
+          },
+          {
+            "id": "gh-103",
+            "title": "#103 P2-27 — Integrate Scanner Progress Reporting",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/103",
+            "source": "issue"
+          },
+          {
+            "id": "gh-102",
+            "title": "#102 P2-26 — Implement Full Scanner Process Cancellation",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/102",
+            "source": "issue"
+          },
+          {
+            "id": "gh-101",
+            "title": "#101 P2-25 — Enforce Scanner Execution Deadlines",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/101",
+            "source": "issue"
+          },
+          {
+            "id": "gh-100",
+            "title": "#100 P2-24 — Apply Scanner-Specific Resource Limits",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/100",
+            "source": "issue"
+          },
+          {
+            "id": "gh-99",
+            "title": "#99 P2-23 — Apply Scanner-Specific Network Egress Policies",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/99",
+            "source": "issue"
+          },
+          {
+            "id": "gh-98",
+            "title": "#98 P2-22 — Implement Per-Assessment Workspace Management",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/98",
+            "source": "issue"
+          },
+          {
+            "id": "gh-97",
+            "title": "#97 P2-21 — Integrate Scanner Adapters with the Assessment Worker",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/97",
+            "source": "issue"
+          },
+          {
+            "id": "gh-96",
+            "title": "#96 P2-20 — Implement Scanner Availability and Runtime Readiness Checks",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/96",
+            "source": "issue"
+          },
+          {
+            "id": "gh-95",
+            "title": "#95 P2-19 — Implement MVP Assessment Profile Definitions",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/95",
+            "source": "issue"
+          },
+          {
+            "id": "gh-94",
+            "title": "#94 P2-18 — Establish a Curated Nuclei Template Catalog",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/94",
+            "source": "issue"
+          },
+          {
+            "id": "gh-93",
+            "title": "#93 P2-17 — Integrate Nuclei Through a Controlled Adapter",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/93",
+            "source": "issue"
+          },
+          {
+            "id": "gh-92",
+            "title": "#92 P2-16 — Define and Enforce the ZAP Baseline Safety Profile",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/92",
+            "source": "issue"
+          },
+          {
+            "id": "gh-91",
+            "title": "#91 P2-15 — Integrate OWASP ZAP Baseline Scanner",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/91",
+            "source": "issue"
+          },
+          {
+            "id": "gh-90",
+            "title": "#90 P2-14 — Implement HTTP Security Header and Cookie Checks",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/90",
+            "source": "issue"
+          },
+          {
+            "id": "gh-89",
+            "title": "#89 P2-13 — Implement the TLS Configuration Assessment Adapter",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/89",
+            "source": "issue"
+          },
+          {
+            "id": "gh-88",
+            "title": "#88 P2-12 — Implement Safe Redirect Chain Evaluation",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/88",
+            "source": "issue"
+          },
+          {
+            "id": "gh-87",
+            "title": "#87 P2-11 — Implement the HTTP/HTTPS Preflight Assessment Adapter",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/87",
+            "source": "issue"
+          },
+          {
+            "id": "gh-86",
+            "title": "#86 P2-10 — Build the Scanner Adapter Conformance Test Harness",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/86",
+            "source": "issue"
+          },
+          {
+            "id": "gh-85",
+            "title": "#85 P2-09 — Implement Safe Scanner Process Invocation",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/85",
+            "source": "issue"
+          },
+          {
+            "id": "gh-84",
+            "title": "#84 P2-08 — Package Scanners as Controlled Runtime Images",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/84",
+            "source": "issue"
+          },
+          {
+            "id": "gh-83",
+            "title": "#83 P2-07 — Implement Scanner Version and Compatibility Management",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/83",
+            "source": "issue"
+          },
+          {
+            "id": "gh-82",
+            "title": "#82 P2-06 — Implement the Scanner Registry and Capability Discovery",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/82",
+            "source": "issue"
+          },
+          {
+            "id": "gh-81",
+            "title": "#81 P2-05 — Define the Scanner Configuration Schema",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/81",
+            "source": "issue"
+          },
+          {
+            "id": "gh-80",
+            "title": "#80 P2-04 — Define the Scanner Output Envelope",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/80",
+            "source": "issue"
+          },
+          {
+            "id": "gh-79",
+            "title": "#79 P2-03 — Define the Scanner Invocation Input Contract",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/79",
+            "source": "issue"
+          },
+          {
+            "id": "gh-78",
+            "title": "#78 P2-02 — Define the Scanner Adapter Interface",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/78",
+            "source": "issue"
+          },
+          {
+            "id": "gh-77",
+            "title": "#77 P2-01 — Define the MVP Scanner Selection and Capability Matrix",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/77",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 2,
+        "url": "https://github.com/eOzkahq/Kelvin/milestone/2"
+      },
+      {
+        "name": "Phase 3 — Findings Intelligence, Evidence & Reporting",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-198",
+            "title": "#198 P3-45 — Build the Findings Workspace UI and Complete Phase 3 Readiness Review",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/198",
+            "source": "issue"
+          },
+          {
+            "id": "gh-197",
+            "title": "#197 P3-44 — Implement Findings Search, Filtering and Dashboard APIs",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/197",
+            "source": "issue"
+          },
+          {
+            "id": "gh-196",
+            "title": "#196 P3-43 — Implement Secure Report Storage, Export and Download",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/196",
+            "source": "issue"
+          },
+          {
+            "id": "gh-195",
+            "title": "#195 P3-42 — Implement HTML and PDF Assessment Report Generation",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/195",
+            "source": "issue"
+          },
+          {
+            "id": "gh-194",
+            "title": "#194 P3-41 — Implement Report Snapshot and Data Assembly Service",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/194",
+            "source": "issue"
+          },
+          {
+            "id": "gh-193",
+            "title": "#193 P3-40 — Define Assessment Report Structure and Template Contracts",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/193",
+            "source": "issue"
+          },
+          {
+            "id": "gh-192",
+            "title": "#192 P3-39 — Implement Remediation Verification Through Follow-Up Assessments",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/192",
+            "source": "issue"
+          },
+          {
+            "id": "gh-191",
+            "title": "#191 P3-38 — Implement Remediation Assignment, Ownership and Due Dates",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/191",
+            "source": "issue"
+          },
+          {
+            "id": "gh-190",
+            "title": "#190 P3-37 — Implement the Remediation Lifecycle Workflow",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/190",
+            "source": "issue"
+          },
+          {
+            "id": "gh-189",
+            "title": "#189 P3-36 — Define the Remediation Tracking Domain and Data Model",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/189",
+            "source": "issue"
+          },
+          {
+            "id": "gh-188",
+            "title": "#188 P3-35 — Implement Assessment-to-Assessment Comparison",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/188",
+            "source": "issue"
+          },
+          {
+            "id": "gh-187",
+            "title": "#187 P3-34 — Implement Assessment History and Finding Observation Timeline",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/187",
+            "source": "issue"
+          },
+          {
+            "id": "gh-186",
+            "title": "#186 P3-33 — Implement Evidence Access and Lifecycle Audit Events",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/186",
+            "source": "issue"
+          },
+          {
+            "id": "gh-185",
+            "title": "#185 P3-32 — Enforce Evidence Retention, Expiry and Deletion Policies",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/185",
+            "source": "issue"
+          },
+          {
+            "id": "gh-184",
+            "title": "#184 P3-31 — Implement Authorized Evidence Retrieval and Access Controls",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/184",
+            "source": "issue"
+          },
+          {
+            "id": "gh-183",
+            "title": "#183 P3-30 — Implement Evidence Integrity and Provenance Verification",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/183",
+            "source": "issue"
+          },
+          {
+            "id": "gh-182",
+            "title": "#182 P3-29 — Implement Evidence Redaction and Sanitization",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/182",
+            "source": "issue"
+          },
+          {
+            "id": "gh-181",
+            "title": "#181 P3-28 — Implement Secure Evidence Storage Service",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/181",
+            "source": "issue"
+          },
+          {
+            "id": "gh-180",
+            "title": "#180 P3-27 — Implement Evidence Ingestion and Finding Association",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/180",
+            "source": "issue"
+          },
+          {
+            "id": "gh-179",
+            "title": "#179 P3-26 — Define the Evidence Management Domain and Lifecycle",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/179",
+            "source": "issue"
+          },
+          {
+            "id": "gh-178",
+            "title": "#178 P3-25 — Implement Versioned Risk Recalculation and History",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/178",
+            "source": "issue"
+          },
+          {
+            "id": "gh-177",
+            "title": "#177 P3-24 — Implement Risk Score Explainability",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/177",
+            "source": "issue"
+          },
+          {
+            "id": "gh-176",
+            "title": "#176 P3-23 — Implement Confidence and Severity Interpretation Rules",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/176",
+            "source": "issue"
+          },
+          {
+            "id": "gh-175",
+            "title": "#175 P3-22 — Implement Contextual Risk Factors",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/175",
+            "source": "issue"
+          },
+          {
+            "id": "gh-174",
+            "title": "#174 P3-21 — Implement the Deterministic Risk Scoring Engine",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/174",
+            "source": "issue"
+          },
+          {
+            "id": "gh-173",
+            "title": "#173 P3-20 — Define the KELVIN Risk Assessment Model",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/173",
+            "source": "issue"
+          },
+          {
+            "id": "gh-171",
+            "title": "#171 P3-19 — Implement Bulk Finding Triage Operations",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/171",
+            "source": "issue"
+          },
+          {
+            "id": "gh-170",
+            "title": "#170 P3-18 — Implement Finding Suppression Rules with Expiry",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/170",
+            "source": "issue"
+          },
+          {
+            "id": "gh-169",
+            "title": "#169 P3-17 — Implement False-Positive Review and Management",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/169",
+            "source": "issue"
+          },
+          {
+            "id": "gh-168",
+            "title": "#168 P3-16 — Define Finding Triage Decisions and Dispositions",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/168",
+            "source": "issue"
+          },
+          {
+            "id": "gh-167",
+            "title": "#167 P3-15 — Implement Cross-Scanner Finding Correlation Rules",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/167",
+            "source": "issue"
+          },
+          {
+            "id": "gh-166",
+            "title": "#166 P3-14 — Define the Finding Correlation Group Model",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/166",
+            "source": "issue"
+          },
+          {
+            "id": "gh-165",
+            "title": "#165 P3-13 — Implement Cross-Assessment Recurring Finding Detection",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/165",
+            "source": "issue"
+          },
+          {
+            "id": "gh-164",
+            "title": "#164 P3-12 — Implement Same-Assessment Duplicate Detection",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/164",
+            "source": "issue"
+          },
+          {
+            "id": "gh-163",
+            "title": "#163 P3-11 — Implement an Immutable Finding Activity Timeline",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/163",
+            "source": "issue"
+          },
+          {
+            "id": "gh-162",
+            "title": "#162 P3-10 — Implement Finding Status Transition Commands and API",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/162",
+            "source": "issue"
+          },
+          {
+            "id": "gh-161",
+            "title": "#161 P3-09 — Implement the Finding Lifecycle State Machine",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/161",
+            "source": "issue"
+          },
+          {
+            "id": "gh-160",
+            "title": "#160 P3-08 — Implement Finding Detail Retrieval API",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/160",
+            "source": "issue"
+          },
+          {
+            "id": "gh-159",
+            "title": "#159 P3-07 — Enforce Tenant-Scoped Finding Repository Boundaries",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/159",
+            "source": "issue"
+          },
+          {
+            "id": "gh-158",
+            "title": "#158 P3-06 — Enforce Idempotent Finding Ingestion",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/158",
+            "source": "issue"
+          },
+          {
+            "id": "gh-157",
+            "title": "#157 P3-05 — Implement Finding and Observation Persistence",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/157",
+            "source": "issue"
+          },
+          {
+            "id": "gh-156",
+            "title": "#156 P3-04 — Implement the Finding Ingestion Service",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/156",
+            "source": "issue"
+          },
+          {
+            "id": "gh-155",
+            "title": "#155 P3-03 — Implement Deterministic Finding Fingerprinting",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/155",
+            "source": "issue"
+          },
+          {
+            "id": "gh-154",
+            "title": "#154 P3-02 — Define the Finding Identity and Observation Model",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/154",
+            "source": "issue"
+          },
+          {
+            "id": "gh-153",
+            "title": "#153 P3-01 — Define the Finding Management Domain and Lifecycle",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/153",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 3,
+        "url": "https://github.com/eOzkahq/Kelvin/milestone/3"
+      },
+      {
+        "name": "Phase 4 — Enterprise Platform, Security & Scalability",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-244",
+            "title": "#244 P4-45 — Complete Enterprise Feature Integration and Phase 4 Readiness Review",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/244",
+            "source": "issue"
+          },
+          {
+            "id": "gh-243",
+            "title": "#243 P4-44 — Implement Enterprise Workload Isolation and Scalability Controls",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/243",
+            "source": "issue"
+          },
+          {
+            "id": "gh-242",
+            "title": "#242 P4-43 — Implement API Rate Limiting and Fair-Use Controls",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/242",
+            "source": "issue"
+          },
+          {
+            "id": "gh-241",
+            "title": "#241 P4-42 — Implement Tenant Usage Metering and Quota Enforcement",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/241",
+            "source": "issue"
+          },
+          {
+            "id": "gh-240",
+            "title": "#240 P4-41 — Implement Enterprise Data Retention and Deletion Controls",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/240",
+            "source": "issue"
+          },
+          {
+            "id": "gh-239",
+            "title": "#239 P4-40 — Implement Enterprise Data Governance and Export Controls",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/239",
+            "source": "issue"
+          },
+          {
+            "id": "gh-238",
+            "title": "#238 P4-39 — Implement Tamper-Evident Audit Integrity Verification",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/238",
+            "source": "issue"
+          },
+          {
+            "id": "gh-237",
+            "title": "#237 P4-38 — Implement Advanced Audit Search and Filtering",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/237",
+            "source": "issue"
+          },
+          {
+            "id": "gh-236",
+            "title": "#236 P4-37 — Implement Central Notification Preferences and Delivery Management",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/236",
+            "source": "issue"
+          },
+          {
+            "id": "gh-235",
+            "title": "#235 P4-36 — Implement Collaboration Platform Notifications Integration",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/235",
+            "source": "issue"
+          },
+          {
+            "id": "gh-234",
+            "title": "#234 P4-35 — Implement Jira Issue-Tracking Integration",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/234",
+            "source": "issue"
+          },
+          {
+            "id": "gh-233",
+            "title": "#233 P4-34 — Define the External Integration Adapter Framework",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/233",
+            "source": "issue"
+          },
+          {
+            "id": "gh-232",
+            "title": "#232 P4-33 — Implement Signed Webhook Delivery, Retry and Replay Protection",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/232",
+            "source": "issue"
+          },
+          {
+            "id": "gh-231",
+            "title": "#231 P4-32 — Implement Outbound Webhook Subscription Management",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/231",
+            "source": "issue"
+          },
+          {
+            "id": "gh-230",
+            "title": "#230 P4-31 — Implement Secure Integration Connection and Secret Management",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/230",
+            "source": "issue"
+          },
+          {
+            "id": "gh-229",
+            "title": "#229 P4-30 — Implement OAuth 2.0 Client Credentials for Machine-to-Machine Access",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/229",
+            "source": "issue"
+          },
+          {
+            "id": "gh-228",
+            "title": "#228 P4-29 — Implement API Credential and Key Lifecycle Management",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/228",
+            "source": "issue"
+          },
+          {
+            "id": "gh-227",
+            "title": "#227 P4-28 — Define the Machine Identity and Service Account Model",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/227",
+            "source": "issue"
+          },
+          {
+            "id": "gh-226",
+            "title": "#226 P4-27 — Implement Policy Versioning, Simulation and Change Audit",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/226",
+            "source": "issue"
+          },
+          {
+            "id": "gh-225",
+            "title": "#225 P4-26 — Implement Central Policy Enforcement Across Application Boundaries",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/225",
+            "source": "issue"
+          },
+          {
+            "id": "gh-224",
+            "title": "#224 P4-25 — Implement Accepted-Risk Approval and Exception Governance",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/224",
+            "source": "issue"
+          },
+          {
+            "id": "gh-223",
+            "title": "#223 P4-24 — Implement Enterprise Assignment and Escalation Rules",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/223",
+            "source": "issue"
+          },
+          {
+            "id": "gh-222",
+            "title": "#222 P4-23 — Implement Finding SLA and Priority Governance",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/222",
+            "source": "issue"
+          },
+          {
+            "id": "gh-221",
+            "title": "#221 P4-22 — Implement Assessment Scheduling and Maintenance-Window Policies",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/221",
+            "source": "issue"
+          },
+          {
+            "id": "gh-220",
+            "title": "#220 P4-21 — Implement Scan Profile Approval and Governance",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/220",
+            "source": "issue"
+          },
+          {
+            "id": "gh-219",
+            "title": "#219 P4-20 — Implement Organization Assessment Governance Policies",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/219",
+            "source": "issue"
+          },
+          {
+            "id": "gh-218",
+            "title": "#218 P4-19 — Define the Centralized Enterprise Policy Engine Architecture",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/218",
+            "source": "issue"
+          },
+          {
+            "id": "gh-217",
+            "title": "#217 P4-18 — Implement Enterprise Access Review and Certification",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/217",
+            "source": "issue"
+          },
+          {
+            "id": "gh-216",
+            "title": "#216 P4-17 — Implement Enterprise Session and MFA Security Policies",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/216",
+            "source": "issue"
+          },
+          {
+            "id": "gh-215",
+            "title": "#215 P4-16 — Implement SCIM 2.0 User and Group Provisioning",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/215",
+            "source": "issue"
+          },
+          {
+            "id": "gh-214",
+            "title": "#214 P4-15 — Implement Enterprise Domain Verification and JIT Provisioning",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/214",
+            "source": "issue"
+          },
+          {
+            "id": "gh-212",
+            "title": "#212 P4-14 — Implement SAML 2.0 Enterprise SSO",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/212",
+            "source": "issue"
+          },
+          {
+            "id": "gh-211",
+            "title": "#211 P4-13 — Implement OpenID Connect Enterprise SSO",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/211",
+            "source": "issue"
+          },
+          {
+            "id": "gh-210",
+            "title": "#210 P4-12 — Implement Resource-Level and Object-Level Authorization",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/210",
+            "source": "issue"
+          },
+          {
+            "id": "gh-209",
+            "title": "#209 P4-11 — Implement Custom Role Creation and Management",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/209",
+            "source": "issue"
+          },
+          {
+            "id": "gh-208",
+            "title": "#208 P4-10 — Implement the Enterprise RBAC Role Model",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/208",
+            "source": "issue"
+          },
+          {
+            "id": "gh-207",
+            "title": "#207 P4-09 — Define the Enterprise Permission Catalog",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/207",
+            "source": "issue"
+          },
+          {
+            "id": "gh-206",
+            "title": "#206 P4-08 — Implement Delegated Organization and Workspace Administration",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/206",
+            "source": "issue"
+          },
+          {
+            "id": "gh-205",
+            "title": "#205 P4-07 — Implement Organization-Level Settings and Configuration",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/205",
+            "source": "issue"
+          },
+          {
+            "id": "gh-204",
+            "title": "#204 P4-06 — Implement Controlled Resource Sharing Across Teams",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/204",
+            "source": "issue"
+          },
+          {
+            "id": "gh-203",
+            "title": "#203 P4-05 — Implement Organization Membership and Ownership Resolution",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/203",
+            "source": "issue"
+          },
+          {
+            "id": "gh-202",
+            "title": "#202 P4-04 — Implement Organization Membership and Invitation Management",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/202",
+            "source": "issue"
+          },
+          {
+            "id": "gh-201",
+            "title": "#201 P4-03 — Implement Team and Group Management",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/201",
+            "source": "issue"
+          },
+          {
+            "id": "gh-200",
+            "title": "#200 P4-02 — Implement Organization Lifecycle Management",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/200",
+            "source": "issue"
+          },
+          {
+            "id": "gh-199",
+            "title": "#199 P4-01 — Define the Enterprise Organization and Workspace Hierarchy",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/199",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 4,
+        "url": "https://github.com/eOzkahq/Kelvin/milestone/4"
+      },
+      {
+        "name": "Pre-Phase 5 — Final Audit & Phase Transition",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-377",
+            "title": "#377 PRE-P5-01 — Conduct the KELVIN Website Quality Assurance, UX, Accessibility & Functional Audit",
+            "completed": true,
+            "url": "https://github.com/eOzkahq/Kelvin/issues/377",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 6,
+        "url": "https://github.com/eOzkahq/Kelvin/milestone/6"
+      }
+    ]
   }
 ]
