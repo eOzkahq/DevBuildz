@@ -2726,7 +2726,7 @@
     "name": "Alisa",
     "folder": "02-alisa",
     "category": "AI / Developer Tools",
-    "status": "In Progress",
+    "status": "Completed",
     "progress": 0,
     "linkedRepo": "ZenOska/Alisa",
     "repoUrl": "https://github.com/ZenOska/Alisa",
@@ -4416,6 +4416,1403 @@
         "url": "https://github.com/ZenOska/Alisa/milestone/20"
       }
     ],
-    "mvpProgress": 0
+    "mvpProgress": 100
+  },
+  {
+    "number": 3,
+    "name": "codeatlas",
+    "folder": "03-codeatlas",
+    "category": "AI / Developer Tools",
+    "status": "In Progress",
+    "progress": 96,
+    "linkedRepo": "Inkesk-Dozing/CodeAtlas",
+    "repoUrl": "https://github.com/Inkesk-Dozing/CodeAtlas",
+    "parent": null,
+    "description": "Interactive codebase intelligence engine: AST graph visualization, pgvector semantic search & 5-signal issue-to-code mapping for monorepos.",
+    "tags": [
+      "ast",
+      "code-search",
+      "developer-tools",
+      "knowledge-graph",
+      "monorepo",
+      "nextjs",
+      "pgvector",
+      "python",
+      "rag",
+      "react-flow"
+    ],
+    "readme": "# CodeAtlas\n\n<p align=\"center\">\n  <strong>AI-Augmented Monorepo Onboarding Engine</strong><br />\n  <em>Turn any codebase into an interactive living architecture graph, query it with RAG, and map GitHub issues to exact source code locations.</em>\n</p>\n\n<p align=\"center\">\n  <a href=\"https://github.com/Inkesk-Dozing/CodeAtlas/actions/workflows/ci.yml\"><img src=\"https://img.shields.io/badge/CI%2FCD-passing-success?style=flat-square&logo=githubactions\" alt=\"CI/CD\" /></a>\n  <a href=\"https://opensource.org/licenses/Apache-2.0\"><img src=\"https://img.shields.io/badge/License-Apache%202.0-blue.svg?style=flat-square\" alt=\"License: Apache 2.0\" /></a>\n  <a href=\"https://www.python.org/downloads/release/python-3110/\"><img src=\"https://img.shields.io/badge/Python-3.11+-blue?style=flat-square&logo=python&logoColor=white\" alt=\"Python 3.11+\" /></a>\n  <a href=\"https://nextjs.org/\"><img src=\"https://img.shields.io/badge/Next.js-14%20App%20Router-black?style=flat-square&logo=next.js\" alt=\"Next.js 14\" /></a>\n  <a href=\"https://reactflow.dev/\"><img src=\"https://img.shields.io/badge/React%20Flow-Interactive%20Canvas-ff0072?style=flat-square\" alt=\"React Flow\" /></a>\n  <a href=\"https://github.com/pgvector/pgvector\"><img src=\"https://img.shields.io/badge/Postgres-pgvector-336791?style=flat-square&logo=postgresql&logoColor=white\" alt=\"pgvector\" /></a>\n  <a href=\"https://turbo.build/repo\"><img src=\"https://img.shields.io/badge/Turborepo-Monorepo-000000?style=flat-square&logo=turborepo\" alt=\"Turborepo\" /></a>\n  <a href=\"https://github.com/Inkesk-Dozing/CodeAtlas/blob/main/CONTRIBUTING.md\"><img src=\"https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square\" alt=\"PRs Welcome\" /></a>\n  <a href=\"https://github.com/astral-sh/ruff\"><img src=\"https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json\" alt=\"Ruff\" /></a>\n</p>\n\n<p align=\"center\">\n  <a href=\"#quick-start\">Quick Start</a> •\n  <a href=\"#core-features\">Features</a> •\n  <a href=\"#api-surface-29-routes\">API Surface</a> •\n  <a href=\"docs/README.md\">Full Documentation</a> •\n  <a href=\"docs/issues/README.md\">Engineering Issue Backlog (300 Issues across Phases 0–9)</a> •\n  <a href=\"docs/roadmap/unified-platform-roadmap.md\">CodeAtlas Prime Roadmap</a>\n</p>\n\n---\n\n## 🏷️ GitHub Discoverability & Topics\n\n`codebase-visualization` • `architecture-graph` • `monorepo` • `developer-tools` • `react-flow` • `ast-parser` • `tree-sitter` • `rag` • `pgvector` • `fastapi` • `nextjs` • `turborepo` • `code-search` • `issue-mapping` • `onboarding` • `knowledge-graph` • `software-architecture` • `ollama` • `code-intelligence` • `celery`\n\n---\n\n```\n┌──────────────┐   GitHub App    ┌──────────────────┐    pgvector    ┌───────────────┐\n│   GitHub     │ ──────────────▶ │  Ingestion API   │ ─────────────▶ │  PostgreSQL   │\n│  webhooks    │                 │  (FastAPI+Celery)│                │  + pgvector   │\n└──────────────┘                 └────────┬─────────┘                └───────┬───────┘\n                                          │ clone → parse → extract → embed   │\n                                          ▼                                   │\n                                 ┌──────────────────┐                         │\n                                 │  Ollama (LLM +   │◀────────────────────────┘\n                                 │  embeddings)     │        retrieval\n                                 └────────┬─────────┘\n                                          │\n┌──────────────┐    REST/WebSocket  ┌─────▼───────────┐   React Flow   ┌──────────┐\n│   Next.js    │ ◀───────────────── │   API Gateway   │ ◀───────────── │  Graph   │\n│   Frontend   │                   │  rate-limited   │                │  Engine  │\n└──────────────┘                   └─────────────────┘                └──────────┘\n```\n\n## Monorepo layout\n\n```\nCodeAtlas/\n├── apps/\n│   ├── api/                 FastAPI backend (Python 3.11)\n│   │   ├── routers/         auth, repos, graph, chronos, omniquery,\n│   │   │                    search, ingestion, issues, summaries, chat, webhooks\n│   │   ├── services/\n│   │   │   ├── auth.py      JWT (RS256/HS256), GitHub OAuth\n│   │   │   ├── mapping/     5-signal issue → code ranker\n│   │   │   ├── ai/          LLM client, summaries, RAG chat\n│   │   │   └── ingestion/   clone → parse → graph extraction\n│   │   ├── parsers/         regex-based JS/TS + Python parsers\n│   │   ├── tasks/           Celery app + ingestion pipeline\n│   │   ├── migrations/      Alembic (0001_initial, 15 tables)\n│   │   └── tests/           55 unit/integration tests\n│   └── web/                 Next.js 14 + React Flow + Zustand\n├── packages/shared/         shared TS types + design tokens\n├── infra/docker-compose.yml postgres·pgvector, redis, minio, ollama\n├── docs/                    full planning documentation (01–15)\n└── .github/workflows/ci.yml lint → typecheck → test → build → push\n```\n\n## Quick start\n\n```bash\n# 1. Infrastructure\ncp .env.example .env\ndocker compose -f infra/docker-compose.yml up -d\n\n# 2. Backend\ncd apps/api\npython -m venv .venv && source .venv/bin/activate    # Windows: .venv\\Scripts\\activate\npip install -r requirements.txt -r requirements-dev.txt\nalembic upgrade head\nuvicorn main:app --reload                             # http://localhost:8000/docs\n\n# 3. Frontend (new terminal)\npnpm install\npnpm dev                                                # or: pnpm --filter @codeatlas/web dev\n```\n\n> `pnpm dev` runs API + web together via Turborepo (backend deps must be\n> installed in your active Python environment).\n\n## Commands\n\n| Command | Description |\n| --- | --- |\n| `pnpm install` | install all workspace dependencies |\n| `pnpm dev` | start API (`:8000`) + web (`:3000`) together |\n| `pnpm --filter @codeatlas/web dev` | start Next.js dev server only |\n| `pnpm lint` / `pnpm typecheck` / `pnpm test` | run checks across the monorepo |\n| `pnpm build` | production build of web + shared |\n| `pnpm db:migrate` | apply database migrations |\n| `python -m pytest tests/ -q` | backend test suite (in `apps/api`) |\n| `alembic upgrade head` | apply database migrations |\n| `alembic revision --autogenerate -m \"msg\"` | create a new migration |\n\n## Core features\n\n- **Interactive Architecture Graph (CodeAtlas)** — React Flow canvas with BFS layered layout, node/edge\n  filtering, semantic search, subgraph exploration, and minimap.\n- **Software Time Machine (Chronos)** — Interactive commit timeline scrubber, hotspot velocity heatmaps,\n  architectural archaeology (\"Why was this changed?\"), and what-if refactor mutation simulations.\n- **Conversational Database Time Machine (OmniQuery)** — Discovered ORM models (Prisma, SQLAlchemy, Django),\n  natural-language to SQL translation, cross-engine breaking route analysis, and sandboxed transactions with rollback plans.\n- **CodeAtlas Flight Simulator** — In-browser virtual Git shell, automated PR bot reviews, and merge conflict resolution challenges.\n- **Holopin-Style Verifiable Profile Badges** — Dynamic vector SVG badges with Ed25519 tamper-proof digital signatures and public verification portal.\n- **OpenSourceMapper** — AST subgraph isolation scoring for Good First Issues, 3-step contributor blueprints, and prerequisite mental model checklists.\n- **Active Editor Telemetry & CFI** — WakaTime-compatible heartbeat stream mapping focus minutes to AST nodes and detecting Cognitive Friction Index (CFI) hotspots.\n- **GitReverse & AI Context Packager** — Hierarchical token-budgeted prompt optimizer generating `AGENTS.md`, `.cursorrules`, and `llms.txt`.\n- **6-Signal Issue Mapping** — Semantic (pgvector), structural (pg_trgm),\n  topological (1-hop propagation), historical (reviewer feedback), and temporal churn decay\n  → weighted confidence with high/medium/low tiers and suggested actions.\n- **RAG Chat & Summaries** — Question answering grounded in retrieved code with\n  `[path]` citations; node/repo/architecture summaries with hash-based caching.\n- **Ingestion Pipeline** — Clone → parse → extract → embed → persist, with\n  per-stage progress, timings, and incremental mode.\n- **Production Concerns** — Request IDs, sliding-window rate limiting, HMAC\n  webhook verification, CORS, health/ready probes, Prometheus metrics,\n  structured logs, GitHub OAuth, RS256/HS256 JWT.\n\n## API surface (40 routes)\n\nAll routes are under `/api/v1`; interactive docs at `/docs`.\n\n| Area | Endpoints |\n| --- | --- |\n| Auth | `POST /auth/callback`, `POST /auth/refresh`, `GET /auth/me` |\n| Repos | `GET/POST /repos`, `GET/PATCH/DELETE /repos/{id}`, `GET /repos/{id}/stats` |\n| Graph | `GET /repos/{id}/graph`, `POST /repos/{id}/graph/subgraph`, `GET /repos/{id}/nodes/{id}` |\n| Chronos | `GET .../chronos/timeline`, `GET .../chronos/diff`, `POST .../chronos/simulate`, `GET .../chronos/archaeology/{node_id}` |\n| OmniQuery | `GET .../omniquery/models`, `POST .../omniquery/explain`, `POST .../omniquery/simulate`, `POST .../omniquery/execute` |\n| Search | `POST /repos/{id}/search/{semantic,structural,hybrid}` |\n| Ingestion | `POST /repos/{id}/ingest/trigger`, `GET /repos/{id}/ingest/status` |\n| Issues | `GET /repos/{id}/issues`, `POST .../{n}/analyze`, `GET .../{n}/mapping`, `POST .../{n}/feedback` |\n| Summaries | `GET /repos/{id}/summary`, `GET /repos/{id}/architecture`, `GET /repos/{id}/nodes/{id}/summary` |\n| Chat | `POST /repos/{id}/chat`, `GET /repos/{id}/chat/sessions[/{id}]` |\n| Webhooks | `POST /webhooks/github` (HMAC-verified) |\n\n## Verification status\n\n```\nbackend   55 tests passed (pytest, ~14s)\nfrontend  10 tests passed (vitest)\ntypecheck tsc --noEmit clean (web + shared)\nlint      next lint clean (warnings only)\nbuild     next build production build OK\nopenapi   37 paths / 42 schemas generated\n```\n\n## Documentation & Roadmap\n \n\n### 14-Phase Engineering Architecture & Roadmap (500 Production Specifications)\n\n```mermaid\nflowchart LR\n    P0[\"P0: Foundation\"] --> P1[\"P1: Ingestion\"]\n    P1 --> P2[\"P2: Canvas UX\"]\n    P2 --> P3[\"P3: AI & RAG\"]\n    P3 --> P4[\"P4: SaaS Polish\"]\n    P4 --> P5[\"P5: Prime Convergence\"]\n    P5 --> P6[\"P6: Flight Simulator & Badges\"]\n    P6 --> P7[\"P7: IDE Extensions & Sidecars\"]\n    P7 --> P8[\"P8: Autonomous SWE Agents\"]\n    P8 --> P9[\"P9: Enterprise Governance & Air-Gap\"]\n    P9 --> P10[\"P10: Hyperscale Observability\"]\n    P10 --> P11[\"P11: WebGPU Canvas & CRDT\"]\n    P11 --> P12[\"P12: Neural AST & Quantization\"]\n    P12 --> P13[\"P13: Enterprise Federation & Golden Master\"]\n```\n\nFull planning and engineering docs live in [`docs/`](docs/README.md):\n- [Master System Overview](docs/01-project-overview.md)\n- [Chronos Engine Specification](docs/components/chronos-engine.md) — Software Time Machine, timeline scrubber, what-if AST mutation, archaeology\n- [OmniQuery Lens Specification](docs/components/omniquery-lens.md) — Conversational Database Time Machine, NL-to-SQL, multi-stage safety, rollback plan\n- [Flight Simulator Specification](docs/components/flight-simulator.md) — In-browser virtual Git shell, simulated PR bot, merge conflict sandbox\n- [Verifiable Badges Specification](docs/components/verifiable-badges.md) — Dynamic SVG generator, Ed25519 digital signatures, public proof verification\n- [GitHub Achievement Tracker & AI Context API](docs/api/achievements-tracker-ai-spec.md) — Live badge forecasting (Pull Shark, Starstruck, etc.), GitBadgeCheck mirror, token-budgeted AI prompt cards\n- [Active Telemetry Specification](docs/components/active-telemetry.md) — WakaTime heartbeat ingestion, focus time AST mapping, Cognitive Friction Index\n- [GitReverse Engine Specification](docs/components/gitreverse-engine.md) — AST-to-prompt packager, `AGENTS.md`, `.cursorrules`, and `llms.txt`\n- [OpenSourceMapper Specification](docs/components/opensource-mapper.md) — Contributor blueprints, isolation scoring, prerequisite checklists\n- [Component Interaction Map](docs/architecture/component-interaction-map.md) — Asynchronous architecture, sequence diagrams, tri-engine interaction map\n- [Unified Platform Roadmap (CodeAtlas Prime)](docs/roadmap/unified-platform-roadmap.md) — 48-week, 14-phase master convergence specification\n- [Complete Engineering Issue Backlog (500 Issues across Phases 0–13)](docs/.issues/README.md) — 500 granular specifications with Mermaid architecture suites covering foundation through hyperscale federation\n- [Phase Implementation Plan](docs/03-phases.md)\n- [Ingestion Pipeline Engine](docs/04-ingestion-pipeline.md)\n- [6-Signal Issue-to-Code Mapping](docs/05-issue-mapping.md)\n- [REST API Specification (40 Routes)](docs/06-api-spec.md)\n- [Frontend Architecture & Canvas UX](docs/07-frontend-architecture.md)\n- [Database Schema & Migrations](docs/08-database-schema.md)\n- [Security Threat Model & Policies](docs/11-security.md)\n",
+    "addedBy": {
+      "devbuildzId": "DBZ-GH-179676080",
+      "username": "Kush05Bhardwaj",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/179676080?v=4"
+    },
+    "createdAt": "2026-12-05T08:48:53.755Z",
+    "repoFiles": [
+      {
+        "name": ".github",
+        "path": ".github",
+        "type": "dir",
+        "size": 0,
+        "htmlUrl": "https://github.com/Inkesk-Dozing/CodeAtlas/tree/main/.github"
+      },
+      {
+        "name": "apps",
+        "path": "apps",
+        "type": "dir",
+        "size": 0,
+        "htmlUrl": "https://github.com/Inkesk-Dozing/CodeAtlas/tree/main/apps"
+      },
+      {
+        "name": "docs",
+        "path": "docs",
+        "type": "dir",
+        "size": 0,
+        "htmlUrl": "https://github.com/Inkesk-Dozing/CodeAtlas/tree/main/docs"
+      },
+      {
+        "name": "infra",
+        "path": "infra",
+        "type": "dir",
+        "size": 0,
+        "htmlUrl": "https://github.com/Inkesk-Dozing/CodeAtlas/tree/main/infra"
+      },
+      {
+        "name": "packages",
+        "path": "packages",
+        "type": "dir",
+        "size": 0,
+        "htmlUrl": "https://github.com/Inkesk-Dozing/CodeAtlas/tree/main/packages"
+      },
+      {
+        "name": "scripts",
+        "path": "scripts",
+        "type": "dir",
+        "size": 0,
+        "htmlUrl": "https://github.com/Inkesk-Dozing/CodeAtlas/tree/main/scripts"
+      },
+      {
+        "name": ".dockerignore",
+        "path": ".dockerignore",
+        "type": "file",
+        "size": 263,
+        "htmlUrl": "https://github.com/Inkesk-Dozing/CodeAtlas/blob/main/.dockerignore"
+      },
+      {
+        "name": ".env.example",
+        "path": ".env.example",
+        "type": "file",
+        "size": 1136,
+        "htmlUrl": "https://github.com/Inkesk-Dozing/CodeAtlas/blob/main/.env.example"
+      },
+      {
+        "name": ".gitattributes",
+        "path": ".gitattributes",
+        "type": "file",
+        "size": 384,
+        "htmlUrl": "https://github.com/Inkesk-Dozing/CodeAtlas/blob/main/.gitattributes"
+      },
+      {
+        "name": ".gitignore",
+        "path": ".gitignore",
+        "type": "file",
+        "size": 295,
+        "htmlUrl": "https://github.com/Inkesk-Dozing/CodeAtlas/blob/main/.gitignore"
+      },
+      {
+        "name": ".pre-commit-config.yaml",
+        "path": ".pre-commit-config.yaml",
+        "type": "file",
+        "size": 1235,
+        "htmlUrl": "https://github.com/Inkesk-Dozing/CodeAtlas/blob/main/.pre-commit-config.yaml"
+      },
+      {
+        "name": ".prettierignore",
+        "path": ".prettierignore",
+        "type": "file",
+        "size": 396,
+        "htmlUrl": "https://github.com/Inkesk-Dozing/CodeAtlas/blob/main/.prettierignore"
+      },
+      {
+        "name": ".prettierrc",
+        "path": ".prettierrc",
+        "type": "file",
+        "size": 291,
+        "htmlUrl": "https://github.com/Inkesk-Dozing/CodeAtlas/blob/main/.prettierrc"
+      },
+      {
+        "name": "AGENTS.md",
+        "path": "AGENTS.md",
+        "type": "file",
+        "size": 1341,
+        "htmlUrl": "https://github.com/Inkesk-Dozing/CodeAtlas/blob/main/AGENTS.md"
+      },
+      {
+        "name": "CONTRIBUTING.md",
+        "path": "CONTRIBUTING.md",
+        "type": "file",
+        "size": 3310,
+        "htmlUrl": "https://github.com/Inkesk-Dozing/CodeAtlas/blob/main/CONTRIBUTING.md"
+      },
+      {
+        "name": "LICENSE",
+        "path": "LICENSE",
+        "type": "file",
+        "size": 10173,
+        "htmlUrl": "https://github.com/Inkesk-Dozing/CodeAtlas/blob/main/LICENSE"
+      },
+      {
+        "name": "package.json",
+        "path": "package.json",
+        "type": "file",
+        "size": 1616,
+        "htmlUrl": "https://github.com/Inkesk-Dozing/CodeAtlas/blob/main/package.json"
+      },
+      {
+        "name": "pnpm-lock.yaml",
+        "path": "pnpm-lock.yaml",
+        "type": "file",
+        "size": 168941,
+        "htmlUrl": "https://github.com/Inkesk-Dozing/CodeAtlas/blob/main/pnpm-lock.yaml"
+      },
+      {
+        "name": "pnpm-workspace.yaml",
+        "path": "pnpm-workspace.yaml",
+        "type": "file",
+        "size": 40,
+        "htmlUrl": "https://github.com/Inkesk-Dozing/CodeAtlas/blob/main/pnpm-workspace.yaml"
+      },
+      {
+        "name": "README.md",
+        "path": "README.md",
+        "type": "file",
+        "size": 13755,
+        "htmlUrl": "https://github.com/Inkesk-Dozing/CodeAtlas/blob/main/README.md"
+      },
+      {
+        "name": "SECURITY.md",
+        "path": "SECURITY.md",
+        "type": "file",
+        "size": 1848,
+        "htmlUrl": "https://github.com/Inkesk-Dozing/CodeAtlas/blob/main/SECURITY.md"
+      },
+      {
+        "name": "tsconfig.base.json",
+        "path": "tsconfig.base.json",
+        "type": "file",
+        "size": 473,
+        "htmlUrl": "https://github.com/Inkesk-Dozing/CodeAtlas/blob/main/tsconfig.base.json"
+      },
+      {
+        "name": "turbo.json",
+        "path": "turbo.json",
+        "type": "file",
+        "size": 509,
+        "htmlUrl": "https://github.com/Inkesk-Dozing/CodeAtlas/blob/main/turbo.json"
+      }
+    ],
+    "lastSyncedAt": "2026-12-05T08:48:56.910Z",
+    "lastCommitAt": "2026-12-04T15:01:08Z",
+    "phases": [
+      {
+        "name": "M0: Foundation",
+        "isMvp": false,
+        "status": "in_progress",
+        "progress": 67,
+        "doneItems": [
+          {
+            "id": "gh-19",
+            "title": "#19 Build repository explorer card grid and manual ingestion trigger interface",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/19",
+            "source": "issue"
+          },
+          {
+            "id": "gh-18",
+            "title": "#18 Implement client-side authentication context and protected route guards in Next.js",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/18",
+            "source": "issue"
+          },
+          {
+            "id": "gh-17",
+            "title": "#17 Establish code style formatting, contributor guidelines, and pre-commit hooks",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/17",
+            "source": "issue"
+          },
+          {
+            "id": "gh-16",
+            "title": "#16 Establish automated backend pytest and frontend vitest test suites",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/16",
+            "source": "issue"
+          },
+          {
+            "id": "gh-15",
+            "title": "#15 Expose container liveness and readiness health check probes with dependency tests",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/15",
+            "source": "issue"
+          },
+          {
+            "id": "gh-14",
+            "title": "#14 Manage application runtime configuration with strict Pydantic Settings validation",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/14",
+            "source": "issue"
+          },
+          {
+            "id": "gh-13",
+            "title": "#13 Document foundational architectural blueprint, component interactions, and PRD",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/13",
+            "source": "issue"
+          },
+          {
+            "id": "gh-11",
+            "title": "#11 Configure Celery distributed task queue worker with Redis broker and process recycling",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/11",
+            "source": "issue"
+          },
+          {
+            "id": "gh-10",
+            "title": "#10 Automate security scanning with CodeQL static analysis, TruffleHog, and Dependabot",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/10",
+            "source": "issue"
+          },
+          {
+            "id": "gh-9",
+            "title": "#9 Establish CI/CD GitHub Actions workflow for monorepo validation and container builds",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/9",
+            "source": "issue"
+          },
+          {
+            "id": "gh-8",
+            "title": "#8 Define shared TypeScript and Python domain contracts and Data Transfer Objects",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/8",
+            "source": "issue"
+          },
+          {
+            "id": "gh-7",
+            "title": "#7 Create Next.js 14 App Router baseline with Tailwind CSS dark mode design system",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/7",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [
+          {
+            "id": "gh-6",
+            "title": "#6 Build FastAPI application lifecycle, route registry, and exception middleware stack",
+            "completed": false,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/6",
+            "source": "issue"
+          },
+          {
+            "id": "gh-5",
+            "title": "#5 Establish 15-table relational database schema with async Alembic migrations and pgvector",
+            "completed": false,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/5",
+            "source": "issue"
+          },
+          {
+            "id": "gh-4",
+            "title": "#4 Implement GitHub OAuth 2.0 authentication and dual-mode JWT session handling",
+            "completed": false,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/4",
+            "source": "issue"
+          },
+          {
+            "id": "gh-3",
+            "title": "#3 Implement GitHub App webhook receiver with HMAC-SHA256 signature verification",
+            "completed": false,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/3",
+            "source": "issue"
+          },
+          {
+            "id": "gh-2",
+            "title": "#2 Configure multi-service local development stack with Docker Compose",
+            "completed": false,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/2",
+            "source": "issue"
+          },
+          {
+            "id": "gh-1",
+            "title": "#1 Support monorepo orchestration with Turborepo and pnpm workspaces",
+            "completed": false,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/1",
+            "source": "issue"
+          }
+        ],
+        "milestoneNumber": 1,
+        "url": "https://github.com/Inkesk-Dozing/CodeAtlas/milestone/1"
+      },
+      {
+        "name": "M1: Ingestion",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-42",
+            "title": "#42 Synthetic Golden Monorepo Fixture & Parser Test Suite",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/42",
+            "source": "issue"
+          },
+          {
+            "id": "gh-41",
+            "title": "#41 Repository Health Check & Ingestion Failure Rollback Mechanism",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/41",
+            "source": "issue"
+          },
+          {
+            "id": "gh-40",
+            "title": "#40 CodeNode & CodeEdge Composite Index Optimization for Subgraph Traversal",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/40",
+            "source": "issue"
+          },
+          {
+            "id": "gh-39",
+            "title": "#39 Tree-sitter Native Parser Integration (Upgrading from Regex)",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/39",
+            "source": "issue"
+          },
+          {
+            "id": "gh-38",
+            "title": "#38 Monorepo Workspace Package Boundary & Circular Dependency Detector",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/38",
+            "source": "issue"
+          },
+          {
+            "id": "gh-37",
+            "title": "#37 Celery Ingestion Worker Memory Leak Remediation & Process Recycling",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/37",
+            "source": "issue"
+          },
+          {
+            "id": "gh-36",
+            "title": "#36 Real-Time Ingestion Pipeline Progress Tracking via WebSocket & REST API",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/36",
+            "source": "issue"
+          },
+          {
+            "id": "gh-35",
+            "title": "#35 Incremental Git Diff Parser for Push Webhook Re-Indexing",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/35",
+            "source": "issue"
+          },
+          {
+            "id": "gh-34",
+            "title": "#34 pgvector HNSW Index Configuration & Fast Cosine Distance Queries",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/34",
+            "source": "issue"
+          },
+          {
+            "id": "gh-33",
+            "title": "#33 Vector Embeddings Generation Pipeline with Local Ollama Inference",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/33",
+            "source": "issue"
+          },
+          {
+            "id": "gh-32",
+            "title": "#32 Graph Persistence Layer with High-Speed PostgreSQL Batch Upsert",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/32",
+            "source": "issue"
+          },
+          {
+            "id": "gh-31",
+            "title": "#31 Database ORM Model Extraction (Prisma, SQLAlchemy, Django ORM)",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/31",
+            "source": "issue"
+          },
+          {
+            "id": "gh-30",
+            "title": "#30 React/Vue Component & Hook Hierarchy Extraction",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/30",
+            "source": "issue"
+          },
+          {
+            "id": "gh-29",
+            "title": "#29 API Route Extraction Engine for Express, FastAPI, Next.js & Spring",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/29",
+            "source": "issue"
+          },
+          {
+            "id": "gh-28",
+            "title": "#28 Rust Language AST Parser Integration (Crates, Traits & Implementations)",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/28",
+            "source": "issue"
+          },
+          {
+            "id": "gh-27",
+            "title": "#27 Go Language AST Parser Integration (Packages, Structs & Interfaces)",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/27",
+            "source": "issue"
+          },
+          {
+            "id": "gh-26",
+            "title": "#26 Python AST Parser Engine with Decorator & Type Hint Analysis",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/26",
+            "source": "issue"
+          },
+          {
+            "id": "gh-25",
+            "title": "#25 JavaScript & TypeScript AST Parser Engine",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/25",
+            "source": "issue"
+          },
+          {
+            "id": "gh-24",
+            "title": "#24 Base AST Parser Framework & Multi-Language Dispatch Registry",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/24",
+            "source": "issue"
+          },
+          {
+            "id": "gh-23",
+            "title": "#23 Shallow Repository Cloner with GitHub Installation Token & Sparse Checkout",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/23",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 2,
+        "url": "https://github.com/Inkesk-Dozing/CodeAtlas/milestone/2"
+      },
+      {
+        "name": "M2: Issue Mapping",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-43",
+            "title": "#43 React Flow Canvas Initialization with Custom AST Node Renderers",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/43",
+            "source": "issue"
+          },
+          {
+            "id": "gh-62",
+            "title": "#62 Issue Mapping Golden Set Accuracy Evaluation Suite",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/62",
+            "source": "issue"
+          },
+          {
+            "id": "gh-61",
+            "title": "#61 Hybrid Natural Language Search API & Real-Time Query UI",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/61",
+            "source": "issue"
+          },
+          {
+            "id": "gh-60",
+            "title": "#60 Node Detail Inspector Drawer (Source Preview, Relationships & Complexity)",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/60",
+            "source": "issue"
+          },
+          {
+            "id": "gh-59",
+            "title": "#59 Issue Detail Sidebar with Highlighting & Suggested Action Reasoning",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/59",
+            "source": "issue"
+          },
+          {
+            "id": "gh-58",
+            "title": "#58 5-Signal Combined Confidence Calibration & Tier Assignment (High/Med/Low)",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/58",
+            "source": "issue"
+          },
+          {
+            "id": "gh-57",
+            "title": "#57 Signal 5 - Hotspot Degree Centrality Prioritization",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/57",
+            "source": "issue"
+          },
+          {
+            "id": "gh-56",
+            "title": "#56 Signal 4 - Historical Reviewer Feedback Weighting",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/56",
+            "source": "issue"
+          },
+          {
+            "id": "gh-55",
+            "title": "#55 Signal 3 - Topological 1-Hop Graph Neighbor Propagation Algorithm",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/55",
+            "source": "issue"
+          },
+          {
+            "id": "gh-54",
+            "title": "#54 Signal 2 - Structural Heuristic Matcher via Trigram & Exact Symbol Match",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/54",
+            "source": "issue"
+          },
+          {
+            "id": "gh-53",
+            "title": "#53 Signal 1 - Semantic Issue Candidate Retrieval via pgvector Cosine Distance",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/53",
+            "source": "issue"
+          },
+          {
+            "id": "gh-52",
+            "title": "#52 Issue Intent Classifier (Bug, Feature, Refactor, Security, Docs)",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/52",
+            "source": "issue"
+          },
+          {
+            "id": "gh-51",
+            "title": "#51 Issue Text Preprocessor (Code Block Extraction, Stack Traces & Symbols)",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/51",
+            "source": "issue"
+          },
+          {
+            "id": "gh-50",
+            "title": "#50 GitHub Issues Fetcher Service with GraphQL Pagination & Comment Threads",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/50",
+            "source": "issue"
+          },
+          {
+            "id": "gh-49",
+            "title": "#49 Interactive Canvas Navigation Controls, Minimap & Center-on-Node",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/49",
+            "source": "issue"
+          },
+          {
+            "id": "gh-48",
+            "title": "#48 Subgraph Exploration & Neighborhood Extraction API",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/48",
+            "source": "issue"
+          },
+          {
+            "id": "gh-47",
+            "title": "#47 Collapsible Directory & Monorepo Package Clustering",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/47",
+            "source": "issue"
+          },
+          {
+            "id": "gh-46",
+            "title": "#46 Canvas Node Virtualization for 2,000+ Nodes at 60 FPS",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/46",
+            "source": "issue"
+          },
+          {
+            "id": "gh-45",
+            "title": "#45 Dagre Hierarchical Layered Layout & BFS Depth Calculation Engine",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/45",
+            "source": "issue"
+          },
+          {
+            "id": "gh-44",
+            "title": "#44 Typed Edge Rendering with Animated Data Flow & Relationship Colors",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/44",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 3,
+        "url": "https://github.com/Inkesk-Dozing/CodeAtlas/milestone/3"
+      },
+      {
+        "name": "M3: AI & Docs",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-153",
+            "title": "#153 [FEAT]: User Feedback Collector for AI Answer Quality & Citation Accuracy",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/153",
+            "source": "issue"
+          },
+          {
+            "id": "gh-152",
+            "title": "#152 [FEAT]: Contextual Chat Suggestion Chips Based on Canvas Selection",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/152",
+            "source": "issue"
+          },
+          {
+            "id": "gh-151",
+            "title": "#151 [FEAT]: Architectural Changelog Generator Between Git Releases & Tags",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/151",
+            "source": "issue"
+          },
+          {
+            "id": "gh-150",
+            "title": "#150 [FEAT]: Markdown & PDF Living Architecture Documentation Export Service",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/150",
+            "source": "issue"
+          },
+          {
+            "id": "gh-149",
+            "title": "#149 [FEAT]: Scheduled Weekly Repository Full Re-Analysis Celery Beat Task",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/149",
+            "source": "issue"
+          },
+          {
+            "id": "gh-148",
+            "title": "#148 [FEAT]: Automated Architectural Drift Detection on Git Push Webhook",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/148",
+            "source": "issue"
+          },
+          {
+            "id": "gh-147",
+            "title": "#147 [FEAT]: Hallucination Guardrails & Refusal Protocol for Out-of-Domain Queries",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/147",
+            "source": "issue"
+          },
+          {
+            "id": "gh-146",
+            "title": "#146 [FEAT]: Conversational Chat Session Persistence & Multi-Turn History Cache",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/146",
+            "source": "issue"
+          },
+          {
+            "id": "gh-145",
+            "title": "#145 [FEAT]: Grounded Code Citation Linking with Exact [file:line] References",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/145",
+            "source": "issue"
+          },
+          {
+            "id": "gh-144",
+            "title": "#144 [FEAT]: Streaming Server-Sent Events (SSE) Chat API Endpoint",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/144",
+            "source": "issue"
+          },
+          {
+            "id": "gh-143",
+            "title": "#143 [FEAT]: RAG Context Assembly Pipeline with Strict Token Budgeting",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/143",
+            "source": "issue"
+          },
+          {
+            "id": "gh-142",
+            "title": "#142 [FEAT]: \"Good First Issue\" Matcher Based on AST Isolation & Low In-Degree",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/142",
+            "source": "issue"
+          },
+          {
+            "id": "gh-141",
+            "title": "#141 [FEAT]: Automated \"New Contributor Onboarding Guide\" Generator",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/141",
+            "source": "issue"
+          },
+          {
+            "id": "gh-140",
+            "title": "#140 [FEAT]: Living Architecture Documentation Generator (Markdown + Mermaid)",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/140",
+            "source": "issue"
+          },
+          {
+            "id": "gh-139",
+            "title": "#139 [FEAT]: Visual Complexity Heatmap Overlay on React Flow Canvas",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/139",
+            "source": "issue"
+          },
+          {
+            "id": "gh-138",
+            "title": "#138 [FEAT]: Code Complexity Analyzer (Cyclomatic, Cognitive & Halstead Metrics)",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/138",
+            "source": "issue"
+          },
+          {
+            "id": "gh-137",
+            "title": "#137 [PERF]: Content-Hash Summary Cache to Prevent Redundant LLM Inference",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/137",
+            "source": "issue"
+          },
+          {
+            "id": "gh-136",
+            "title": "#136 [FEAT]: Module, Class & Function Behavioral Summarizer",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/136",
+            "source": "issue"
+          },
+          {
+            "id": "gh-135",
+            "title": "#135 [FEAT]: Directory-Level Architectural Purpose Summarizer",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/135",
+            "source": "issue"
+          },
+          {
+            "id": "gh-134",
+            "title": "#134 [FEAT]: Local LLM Client Integration with Ollama, Timeout & Model Fallback",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/134",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 4,
+        "url": "https://github.com/Inkesk-Dozing/CodeAtlas/milestone/4"
+      },
+      {
+        "name": "M4: Beta Launch",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-173",
+            "title": "#173 Automated Incident Response Runbooks & Disaster Recovery Protocols",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/173",
+            "source": "issue"
+          },
+          {
+            "id": "gh-172",
+            "title": "#172 Production Kubernetes Deployment Architecture (EKS/GKE Helm Charts)",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/172",
+            "source": "issue"
+          },
+          {
+            "id": "gh-171",
+            "title": "#171 Marketing Landing Page with Interactive Canvas Demo & Waitlist",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/171",
+            "source": "issue"
+          },
+          {
+            "id": "gh-170",
+            "title": "#170 Public Documentation Site Deployment (Nextra / Mintlify)",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/170",
+            "source": "issue"
+          },
+          {
+            "id": "gh-169",
+            "title": "#169 OWASP Top 10 Security Audit, Penetration Test & Dependency Remediation",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/169",
+            "source": "issue"
+          },
+          {
+            "id": "gh-168",
+            "title": "#168 High-Concurrency Load Testing with Locust (100 Concurrent Ingestions)",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/168",
+            "source": "issue"
+          },
+          {
+            "id": "gh-167",
+            "title": "#167 Playwright End-to-End Test Suite: Issue Mapping & Streaming Chat",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/167",
+            "source": "issue"
+          },
+          {
+            "id": "gh-166",
+            "title": "#166 Playwright End-to-End Test Suite: Authentication & Canvas Workflows",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/166",
+            "source": "issue"
+          },
+          {
+            "id": "gh-165",
+            "title": "#165 Enterprise Audit Logging Service for Compliance (SOC 2 Type II)",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/165",
+            "source": "issue"
+          },
+          {
+            "id": "gh-164",
+            "title": "#164 Tiered API Rate Limiting with Redis Sliding Window Counter",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/164",
+            "source": "issue"
+          },
+          {
+            "id": "gh-163",
+            "title": "#163 Public Developer API: Key Generation, SHA-256 Hashing & Revocation",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/163",
+            "source": "issue"
+          },
+          {
+            "id": "gh-162",
+            "title": "#162 Ingestion Error Log Viewer & Dead-Letter Queue Management",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/162",
+            "source": "issue"
+          },
+          {
+            "id": "gh-161",
+            "title": "#161 Organization Admin Dashboard & System Observability Portal",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/161",
+            "source": "issue"
+          },
+          {
+            "id": "gh-160",
+            "title": "#160 Stripe Webhook Receiver & Subscription Lifecycle State Machine",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/160",
+            "source": "issue"
+          },
+          {
+            "id": "gh-159",
+            "title": "#159 Usage Quota Enforcement & Real-Time Metering Service",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/159",
+            "source": "issue"
+          },
+          {
+            "id": "gh-158",
+            "title": "#158 Stripe Subscription Billing Integration (Free, Pro & Enterprise Tiers)",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/158",
+            "source": "issue"
+          },
+          {
+            "id": "gh-157",
+            "title": "#157 Organization Member Invitation Flow with Cryptographic Signed Tokens",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/157",
+            "source": "issue"
+          },
+          {
+            "id": "gh-156",
+            "title": "#156 Role-Based Access Control (RBAC) Permission Middleware",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/156",
+            "source": "issue"
+          },
+          {
+            "id": "gh-155",
+            "title": "#155 PostgreSQL Row-Level Security (RLS) Tenant Isolation Policies",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/155",
+            "source": "issue"
+          },
+          {
+            "id": "gh-154",
+            "title": "#154 Organization & Workspace Multi-Tenant Relational Data Model",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/154",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 5,
+        "url": "https://github.com/Inkesk-Dozing/CodeAtlas/milestone/5"
+      },
+      {
+        "name": "M5: V2.0 / CodeAtlas Prime",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-193",
+            "title": "#193 Domain-Specific AST Embedding Model Fine-Tuning Pipeline",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/193",
+            "source": "issue"
+          },
+          {
+            "id": "gh-192",
+            "title": "#192 Enterprise Single Sign-On (SSO) with SAML 2.0 & OIDC (Okta, Azure AD)",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/192",
+            "source": "issue"
+          },
+          {
+            "id": "gh-191",
+            "title": "#191 Codebase Technical Debt Prioritization Matrix (Churn vs Complexity)",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/191",
+            "source": "issue"
+          },
+          {
+            "id": "gh-190",
+            "title": "#190 Custom Architectural Rules Engine with AST Query Language (CodeAtlasQL)",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/190",
+            "source": "issue"
+          },
+          {
+            "id": "gh-189",
+            "title": "#189 3D WebGL / Force-Directed AST Diff Visualizer",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/189",
+            "source": "issue"
+          },
+          {
+            "id": "gh-188",
+            "title": "#188 100% Air-Gapped Local Enterprise Distribution & Self-Hosted Package",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/188",
+            "source": "issue"
+          },
+          {
+            "id": "gh-187",
+            "title": "#187 Multi-Repository Cross-Dependency Graph Mapping for Microservices",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/187",
+            "source": "issue"
+          },
+          {
+            "id": "gh-186",
+            "title": "#186 Notion & Confluence Living Architecture Documentation Sync Engine",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/186",
+            "source": "issue"
+          },
+          {
+            "id": "gh-185",
+            "title": "#185 Open-Source License Compliance & Vulnerability Dependency Mapper",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/185",
+            "source": "issue"
+          },
+          {
+            "id": "gh-184",
+            "title": "#184 Auto-Scaffolding PR Patch Generator for Mapped GitHub Issues",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/184",
+            "source": "issue"
+          },
+          {
+            "id": "gh-183",
+            "title": "#183 Slack & Discord Bot: Conversational Codebase Q&A (\"/codeatlas <query>\")",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/183",
+            "source": "issue"
+          },
+          {
+            "id": "gh-182",
+            "title": "#182 JetBrains IDE Plugin for CodeAtlas Graph & Subgraph Exploration",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/182",
+            "source": "issue"
+          },
+          {
+            "id": "gh-181",
+            "title": "#181 CodeAtlas VS Code Extension: In-Editor Graph Navigation & Hover AST Insights",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/181",
+            "source": "issue"
+          },
+          {
+            "id": "gh-180",
+            "title": "#180 Architectural Drift Tracking Between Git Branches & Release Tags",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/180",
+            "source": "issue"
+          },
+          {
+            "id": "gh-179",
+            "title": "#179 GitWatcher (GitPulse) Developer Telemetry Convergence",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/179",
+            "source": "issue"
+          },
+          {
+            "id": "gh-178",
+            "title": "#178 Temporal Commit Churn Heatmap Overlay on Spatial React Flow Nodes",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/178",
+            "source": "issue"
+          },
+          {
+            "id": "gh-177",
+            "title": "#177 Dynamic README SVG Architecture Badge Generator",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/177",
+            "source": "issue"
+          },
+          {
+            "id": "gh-176",
+            "title": "#176 \"Bus Factor\" & Single-Maintainer Knowledge Silo Risk Analysis",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/176",
+            "source": "issue"
+          },
+          {
+            "id": "gh-175",
+            "title": "#175 Architectural Boundary Enforcement Engine (\"The Architecture Linter\")",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/175",
+            "source": "issue"
+          },
+          {
+            "id": "gh-174",
+            "title": "#174 PR \"Blast Radius\" GitHub App Bot with Automated Architectural Impact Comment",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/174",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 6,
+        "url": "https://github.com/Inkesk-Dozing/CodeAtlas/milestone/6"
+      },
+      {
+        "name": "M6: Prime Ecosystem & Credentialing",
+        "isMvp": false,
+        "status": "completed",
+        "progress": 100,
+        "doneItems": [
+          {
+            "id": "gh-225",
+            "title": "#225 Upstream Monorepo Forking Wizard & Subtree Scope Isolator",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/225",
+            "source": "issue"
+          },
+          {
+            "id": "gh-224",
+            "title": "#224 Interactive Git Cherry-Pick & Interactive Rebase Mission Track",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/224",
+            "source": "issue"
+          },
+          {
+            "id": "gh-223",
+            "title": "#223 Multi-Persona AI Code Reviewer Bot (Strict Mentor, Security Auditor, Performance Engineer)",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/223",
+            "source": "issue"
+          },
+          {
+            "id": "gh-222",
+            "title": "#222 In-Browser WebContainer & WASM Virtual Git Filesystem",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/222",
+            "source": "issue"
+          },
+          {
+            "id": "gh-221",
+            "title": "#221 Holopin-Style Contributor Achievement Board & Viral Reputation Matrix",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/221",
+            "source": "issue"
+          },
+          {
+            "id": "gh-220",
+            "title": "#220 Cryptographic Ed25519 Badge Signing & Tamper-Proof Public Verification Portal",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/220",
+            "source": "issue"
+          },
+          {
+            "id": "gh-219",
+            "title": "#219 Dynamic SVG Contributor Badge Generator for GitHub Profile READMEs",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/219",
+            "source": "issue"
+          },
+          {
+            "id": "gh-218",
+            "title": "#218 Simulated PR Bot Review, Automated CI Checks & Conflict Resolution Missions",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/218",
+            "source": "issue"
+          },
+          {
+            "id": "gh-217",
+            "title": "#217 Interactive Git Workflow Training: Fork, Branch, Commits & Rebase",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/217",
+            "source": "issue"
+          },
+          {
+            "id": "gh-216",
+            "title": "#216 In-Browser Git Flight Simulator Engine with Mock Workspaces",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/216",
+            "source": "issue"
+          },
+          {
+            "id": "gh-215",
+            "title": "#215 Architectural Mental Model Reverse-Engineering from Git & Topology (GitReverse)",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/215",
+            "source": "issue"
+          },
+          {
+            "id": "gh-214",
+            "title": "#214 Subgraph \"Prompt-to-Reconstruct\" & Interface Contract Exporter",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/214",
+            "source": "issue"
+          },
+          {
+            "id": "gh-213",
+            "title": "#213 Automated `AGENTS.md`, `.cursorrules` & `llms.txt` Generator",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/213",
+            "source": "issue"
+          },
+          {
+            "id": "gh-212",
+            "title": "#212 Hierarchical AST-Driven LLM Context Packager & Token Optimizer",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/212",
+            "source": "issue"
+          },
+          {
+            "id": "gh-211",
+            "title": "#211 Local Privacy-First Developer Pulse Dashboard & Telemetry Filtering",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/211",
+            "source": "issue"
+          },
+          {
+            "id": "gh-210",
+            "title": "#210 Cognitive Friction Index & Codebase Frustration Hotspot Detection",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/210",
+            "source": "issue"
+          },
+          {
+            "id": "gh-209",
+            "title": "#209 Active Editor Time AST Node Mapping & Flow State Heatmaps",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/209",
+            "source": "issue"
+          },
+          {
+            "id": "gh-208",
+            "title": "#208 WakaTime-Compatible Local Heartbeat Ingestion Endpoint",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/208",
+            "source": "issue"
+          },
+          {
+            "id": "gh-207",
+            "title": "#207 First-Time Contributor Safety Guardrail & Pre-Flight Review Checks",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/207",
+            "source": "issue"
+          },
+          {
+            "id": "gh-206",
+            "title": "#206 Repository Architecture Mental Model & Prerequisite Concept Checklist",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/206",
+            "source": "issue"
+          },
+          {
+            "id": "gh-205",
+            "title": "#205 3-Step Contributor Execution Blueprint Generator",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/205",
+            "source": "issue"
+          },
+          {
+            "id": "gh-204",
+            "title": "#204 Good First Issue Triage by AST Subgraph Isolation & Complexity Scoring",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/204",
+            "source": "issue"
+          },
+          {
+            "id": "gh-203",
+            "title": "#203 Automated Rollback Plan Generator & Emergency Reversal Controller",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/203",
+            "source": "issue"
+          },
+          {
+            "id": "gh-202",
+            "title": "#202 Sandboxed Dry-Run Transaction Runner & Row Preview Table",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/202",
+            "source": "issue"
+          },
+          {
+            "id": "gh-201",
+            "title": "#201 Cross-Engine CodeAtlas API Route & Component Blast Radius Checker",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/201",
+            "source": "issue"
+          },
+          {
+            "id": "gh-200",
+            "title": "#200 Natural Language to SQL Translation Engine with Schema Constraint Validation",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/200",
+            "source": "issue"
+          },
+          {
+            "id": "gh-199",
+            "title": "#199 Database ORM Model Discovery & Schema Lens Inspector",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/199",
+            "source": "issue"
+          },
+          {
+            "id": "gh-198",
+            "title": "#198 Temporal Timeline Playback & Automated Architecture Drift Animator",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/198",
+            "source": "issue"
+          },
+          {
+            "id": "gh-197",
+            "title": "#197 Historical Git AST Checkpoint Diffing & Circular Dependency Detector",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/197",
+            "source": "issue"
+          },
+          {
+            "id": "gh-196",
+            "title": "#196 Architectural Archaeology Provenance & PR Decision Grounding",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/196",
+            "source": "issue"
+          },
+          {
+            "id": "gh-195",
+            "title": "#195 What-If AST Refactor Mutation & Downstream Blast Radius Simulator",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/195",
+            "source": "issue"
+          },
+          {
+            "id": "gh-194",
+            "title": "#194 Chronos Commit Timeline Scrubber & Milestone Progression Ribbon",
+            "completed": true,
+            "url": "https://github.com/Inkesk-Dozing/CodeAtlas/issues/194",
+            "source": "issue"
+          }
+        ],
+        "pendingItems": [],
+        "milestoneNumber": 7,
+        "url": "https://github.com/Inkesk-Dozing/CodeAtlas/milestone/7"
+      },
+      {
+        "name": "M7: IDE Extensions & Federation",
+        "isMvp": false,
+        "status": "pending",
+        "progress": 0,
+        "doneItems": [],
+        "pendingItems": [],
+        "milestoneNumber": 8,
+        "url": "https://github.com/Inkesk-Dozing/CodeAtlas/milestone/8"
+      },
+      {
+        "name": "M8: Autonomous Agents & Benchmarks",
+        "isMvp": false,
+        "status": "pending",
+        "progress": 0,
+        "doneItems": [],
+        "pendingItems": [],
+        "milestoneNumber": 9,
+        "url": "https://github.com/Inkesk-Dozing/CodeAtlas/milestone/9"
+      },
+      {
+        "name": "M9: Enterprise GA & Air-Gap",
+        "isMvp": false,
+        "status": "pending",
+        "progress": 0,
+        "doneItems": [],
+        "pendingItems": [],
+        "milestoneNumber": 10,
+        "url": "https://github.com/Inkesk-Dozing/CodeAtlas/milestone/10"
+      },
+      {
+        "name": "M10: Hyperscale Observability & Resilience",
+        "isMvp": false,
+        "status": "pending",
+        "progress": 0,
+        "doneItems": [],
+        "pendingItems": [],
+        "milestoneNumber": 11,
+        "url": "https://github.com/Inkesk-Dozing/CodeAtlas/milestone/11"
+      },
+      {
+        "name": "M11: WebGPU Canvas & Spatial Collaboration",
+        "isMvp": false,
+        "status": "pending",
+        "progress": 0,
+        "doneItems": [],
+        "pendingItems": [],
+        "milestoneNumber": 12,
+        "url": "https://github.com/Inkesk-Dozing/CodeAtlas/milestone/12"
+      },
+      {
+        "name": "M12: Neural AST & Quantized Intelligence",
+        "isMvp": false,
+        "status": "pending",
+        "progress": 0,
+        "doneItems": [],
+        "pendingItems": [],
+        "milestoneNumber": 13,
+        "url": "https://github.com/Inkesk-Dozing/CodeAtlas/milestone/13"
+      },
+      {
+        "name": "M13: Enterprise Federation & CI/CD Gates",
+        "isMvp": false,
+        "status": "pending",
+        "progress": 0,
+        "doneItems": [],
+        "pendingItems": [],
+        "milestoneNumber": 14,
+        "url": "https://github.com/Inkesk-Dozing/CodeAtlas/milestone/14"
+      }
+    ],
+    "mvpProgress": 96
   }
 ]
