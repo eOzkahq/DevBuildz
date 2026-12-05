@@ -9,11 +9,54 @@ const AUTH_SCOPES_KEY = 'devbuildz_gh_scopes';
 
 // In-memory authentication state
 let activeToken: string | null = null;
-let activeUser: { login: string; avatar_url?: string } | null = null;
+let activeUser: { login: string; avatar_url?: string; id?: number; devbuildzId?: string } | null = null;
 let activeAuthMethod: GitHubAuthMethod | undefined = undefined;
 let activeScopes: string[] = [];
 let activeBackendBaseUrl: string = '';
 let isBackendConnected: boolean = false;
+
+const BACKEND_CANDIDATES = [
+  '', // Relative (/api/github/* on devbuildz.netlify.app or local server)
+  'https://devbuildz.netlify.app' // Fallback for GitHub Pages or external access
+];
+
+async function syncUserWithBackend(token: string): Promise<{
+  devbuildzId?: string;
+  githubId?: number;
+  backendConfigured?: boolean;
+}> {
+  for (const candidate of BACKEND_CANDIDATES) {
+    try {
+      const endpoint = candidate ? `${candidate}/api/github/session` : './api/github/session';
+      const res = await fetch(endpoint, {
+        headers: {
+          Accept: 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        cache: 'no-store'
+      }).catch(() => (candidate ? null : fetch('/api/github/session', {
+        headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+        cache: 'no-store'
+      })));
+
+      if (res && res.ok) {
+        const data = await res.json();
+        if (data.authenticated) {
+          activeBackendBaseUrl = candidate;
+          isBackendConnected = Boolean(data.configured);
+          return {
+            devbuildzId: data.devbuildzId,
+            githubId: data.githubId,
+            backendConfigured: Boolean(data.configured)
+          };
+        }
+      }
+    } catch {
+      // Try next backend candidate
+    }
+  }
+  return {};
+}
 
 // Base64 UTF-8 helpers (browser safe)
 export function utf8ToBase64(str: string): string {
@@ -44,6 +87,8 @@ export async function initGitHubSession(): Promise<{
   authenticated: boolean;
   username: string | null;
   avatarUrl?: string;
+  devbuildzId?: string;
+  githubId?: number;
   token?: string | null;
   authMethod?: GitHubAuthMethod;
   scopes?: string[];
@@ -93,14 +138,24 @@ export async function initGitHubSession(): Promise<{
         const headerScopes = userRes.headers.get('x-oauth-scopes') || localStorage.getItem(AUTH_SCOPES_KEY) || '';
         const parsedScopes = headerScopes.split(/[,\s]+/).map(s => s.trim()).filter(Boolean);
 
+        const backendInfo = await syncUserWithBackend(cleanToken);
+        const devbuildzId = backendInfo.devbuildzId || `DBZ-GH-${userData.id}`;
+
         activeToken = cleanToken;
-        activeUser = { login: userData.login, avatar_url: userData.avatar_url };
+        activeUser = {
+          login: userData.login,
+          avatar_url: userData.avatar_url,
+          id: userData.id,
+          devbuildzId
+        };
         activeAuthMethod = savedMethod;
         activeScopes = parsedScopes;
         return {
           authenticated: true,
           username: userData.login,
           avatarUrl: userData.avatar_url,
+          devbuildzId,
+          githubId: userData.id,
           token: cleanToken,
           authMethod: savedMethod,
           scopes: parsedScopes,
@@ -117,44 +172,6 @@ export async function initGitHubSession(): Promise<{
     // LocalStorage or network error
   }
 
-  // 2. Check Netlify and local serverless backend endpoints
-  const backendCandidates = [
-    '', // Relative (/api/github/session on devbuildz.netlify.app or local server)
-    'https://devbuildz.netlify.app' // Fallback for GitHub Pages or external access
-  ];
-
-  for (const candidate of backendCandidates) {
-    try {
-      const endpoint = candidate ? `${candidate}/api/github/session` : './api/github/session';
-      const res = await fetch(endpoint, {
-        headers: { Accept: 'application/json' },
-        cache: 'no-store'
-      }).catch(() => (candidate ? null : fetch('/api/github/session', { cache: 'no-store' })));
-
-      if (res && res.ok) {
-        const data = await res.json();
-        if (data.authenticated && data.username) {
-          activeUser = { login: data.username, avatar_url: data.avatarUrl };
-          activeAuthMethod = 'shared';
-          activeScopes = [];
-          activeBackendBaseUrl = candidate;
-          isBackendConnected = true;
-          return {
-            authenticated: true,
-            username: data.username,
-            avatarUrl: data.avatarUrl,
-            token: null,
-            authMethod: 'shared',
-            scopes: [],
-            shared: true
-          };
-        }
-      }
-    } catch {
-      // Continue trying next candidate
-    }
-  }
-
   activeToken = null;
   activeUser = null;
   activeAuthMethod = undefined;
@@ -168,12 +185,12 @@ export async function initGitHubSession(): Promise<{
 }
 
 /**
- * Verifies a GitHub Personal Access Token against the GitHub API and stores it.
+ * Verifies a GitHub Personal Access Token against the GitHub API, registers DevBuildz ID, and stores it.
  */
 export async function verifyAndSetGitHubToken(
   token: string,
   remember: boolean = true
-): Promise<{ login: string; avatar_url?: string }> {
+): Promise<{ login: string; avatar_url?: string; id?: number; devbuildzId?: string }> {
   const cleanToken = token.trim();
   if (!cleanToken) {
     throw new Error('Please provide a valid GitHub Personal Access Token.');
@@ -195,22 +212,17 @@ export async function verifyAndSetGitHubToken(
   }
 
   const userData = await userRes.json();
-
-  // 2. Verify repository write access
-  const repoRes = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}`, {
-    headers: {
-      Accept: 'application/vnd.github.v3+json',
-      Authorization: `Bearer ${cleanToken}`
-    }
-  });
-
-  if (!repoRes.ok) {
-    throw new Error(`Access check failed (${repoRes.status}): This token cannot access ${REPO_OWNER}/${REPO_NAME}.`);
-  }
+  const backendInfo = await syncUserWithBackend(cleanToken);
+  const devbuildzId = backendInfo.devbuildzId || `DBZ-GH-${userData.id}`;
 
   // Save token
   activeToken = cleanToken;
-  activeUser = { login: userData.login, avatar_url: userData.avatar_url };
+  activeUser = {
+    login: userData.login,
+    avatar_url: userData.avatar_url,
+    id: userData.id,
+    devbuildzId
+  };
   activeAuthMethod = 'pat';
   const headerScopes = userRes.headers.get('x-oauth-scopes') || '';
   activeScopes = headerScopes.split(/[,\s]+/).map(s => s.trim()).filter(Boolean);
@@ -250,6 +262,8 @@ export function getGitHubSession(): {
   token: string | null;
   username: string | null;
   avatarUrl?: string;
+  devbuildzId?: string;
+  githubId?: number;
   authMethod?: GitHubAuthMethod;
   scopes?: string[];
   shared?: boolean;
@@ -259,6 +273,8 @@ export function getGitHubSession(): {
     token: activeToken,
     username: activeUser?.login || null,
     avatarUrl: activeUser?.avatar_url,
+    devbuildzId: activeUser?.devbuildzId,
+    githubId: activeUser?.id,
     authMethod: activeAuthMethod,
     scopes: activeScopes,
     shared: isBackendConnected
@@ -355,31 +371,34 @@ export async function putFileToRepo(
   commitMessage: string,
   sha?: string
 ): Promise<void> {
-  // 1. If backend is connected or no activeToken, commit via backend endpoint
-  if (isBackendConnected || !activeToken) {
-    const endpointsToTry = [
-      activeBackendBaseUrl ? `${activeBackendBaseUrl}/api/github/file` : null,
-      './api/github/file',
-      '/api/github/file',
-      'https://devbuildz.netlify.app/api/github/file'
-    ].filter(Boolean) as string[];
+  // 1. Prefer backend endpoint so any signed-in DevBuildz user can persist to the shared catalog
+  const endpointsToTry = [
+    activeBackendBaseUrl ? `${activeBackendBaseUrl}/api/github/file` : null,
+    './api/github/file',
+    '/api/github/file',
+    'https://devbuildz.netlify.app/api/github/file'
+  ].filter(Boolean) as string[];
 
-    for (const endpoint of endpointsToTry) {
-      try {
-        const backendRes = await fetch(endpoint, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ path, content, message: commitMessage, sha })
-        });
-        if (backendRes.ok) {
-          return;
-        }
-      } catch {}
-    }
+  const backendHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (activeToken) {
+    backendHeaders['Authorization'] = `Bearer ${activeToken}`;
+  }
 
-    if (!activeToken) {
-      throw new Error('GitHub token not connected. Please ensure GITHUB_TOKEN is configured in Netlify or click "Connect GitHub".');
-    }
+  for (const endpoint of endpointsToTry) {
+    try {
+      const backendRes = await fetch(endpoint, {
+        method: 'PUT',
+        headers: backendHeaders,
+        body: JSON.stringify({ path, content, message: commitMessage, sha })
+      });
+      if (backendRes.ok) {
+        return;
+      }
+    } catch {}
+  }
+
+  if (!activeToken) {
+    throw new Error('Please sign in with GitHub to save changes to the DevBuildz catalog.');
   }
 
   // 2. Direct client-side commit if token is available
