@@ -19,6 +19,23 @@ export interface ProjectPhase {
   url?: string;
 }
 
+export interface ProjectAuthor {
+  devbuildzId: string;
+  username: string;
+  avatarUrl?: string;
+}
+
+export interface DevBuildzUser {
+  id: number;
+  devbuildzId: string;
+  githubId: number;
+  username: string;
+  name?: string;
+  avatarUrl?: string;
+  createdAt: string;
+  lastSeenAt?: string;
+}
+
 export interface Project {
   number: number;
   name: string;
@@ -36,6 +53,8 @@ export interface Project {
   description: string;
   tags: string[];
   readme: string;
+  addedBy?: ProjectAuthor;
+  createdAt?: string;
 }
 
 export interface Ecosystem {
@@ -87,6 +106,8 @@ export interface GitHubAuth {
   token: string | null;
   username: string | null;
   authenticated: boolean;
+  devbuildzId?: string;
+  githubId?: number;
   authMethod?: GitHubAuthMethod;
   scopes?: string[];
   configured?: boolean;
@@ -107,8 +128,11 @@ export interface CreateProjectPayload {
   parent?: string | null;
   status?: ProjectStatus | string;
   progress?: number;
+  linkedRepo?: string;
+  repoUrl?: string;
   description: string;
   readme?: string;
+  addedBy?: ProjectAuthor;
 }
 
 export interface EditProjectPayload {

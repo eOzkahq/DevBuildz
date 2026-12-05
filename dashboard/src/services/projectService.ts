@@ -28,19 +28,16 @@ import { computeMvpProgress } from './mvpParser';
  */
 export async function loadInitialProjects(): Promise<Project[]> {
   const timestamp = Date.now();
-  const session = getGitHubSession();
 
-  // If connected via GitHub, fetch fresh source of truth from repo if available
-  if (session.authenticated) {
-    try {
-      const fileData = await getFileFromRepo('data/projects.json');
-      if (fileData.content) {
-        const parsed: Project[] = JSON.parse(fileData.content);
-        return normalizeProjects(parsed);
-      }
-    } catch (ghErr) {
-      console.warn('[Sync] Could not fetch data/projects.json directly from GitHub API, falling back to HTTP:', ghErr);
+  // Fetch fresh source of truth from central repo (via backend, GitHub API, or raw.githubusercontent.com)
+  try {
+    const fileData = await getFileFromRepo('data/projects.json');
+    if (fileData.content) {
+      const parsed: Project[] = JSON.parse(fileData.content);
+      return normalizeProjects(parsed);
     }
+  } catch (ghErr) {
+    console.warn('[Sync] Could not fetch data/projects.json directly from GitHub API, falling back to HTTP:', ghErr);
   }
 
   // Attempt to load from relative public path with cache-busting
@@ -278,7 +275,10 @@ export function filterProjects(projects: Project[], filter: ProjectFilter): Proj
       const tagMatch = (project.tags || []).some(t => t.toLowerCase().includes(searchLower));
       const folderMatch = project.folder.toLowerCase().includes(searchLower);
       const parentMatch = (project.parent || '').toLowerCase().includes(searchLower);
-      if (!numMatch && !nameMatch && !descMatch && !catMatch && !tagMatch && !folderMatch && !parentMatch) {
+      const authorMatch = (project.addedBy?.username || '').toLowerCase().includes(searchLower) ||
+        (project.addedBy?.devbuildzId || '').toLowerCase().includes(searchLower);
+      const repoMatch = (project.linkedRepo || '').toLowerCase().includes(searchLower);
+      if (!numMatch && !nameMatch && !descMatch && !catMatch && !tagMatch && !folderMatch && !parentMatch && !authorMatch && !repoMatch) {
         return false;
       }
     }
@@ -421,10 +421,12 @@ export async function createProject(
   }
 
   const category = payload.category.trim() || 'General';
-  const description = payload.description.trim() || `${name} — ${category}`;
+  const description = (payload.description || '').trim();
   const parent = payload.parent ? payload.parent.trim() : null;
   const status: ProjectStatus = (payload.status as ProjectStatus) || 'Planned';
   const progress = typeof payload.progress === 'number' ? Math.max(0, Math.min(100, Math.round(payload.progress))) : 0;
+  const linkedRepo = payload.linkedRepo ? payload.linkedRepo.trim() : undefined;
+  const repoUrl = payload.repoUrl ? payload.repoUrl.trim() : (linkedRepo ? `https://github.com/${linkedRepo}` : undefined);
 
   const tags = Array.from(new Set(payload.tags.map(t => t.trim()).filter(Boolean)));
   if (parent && !tags.includes(parent)) {
@@ -433,6 +435,13 @@ export async function createProject(
 
   const readme = payload.readme?.trim() || createDefaultReadme(num, name, category, description, parent, status);
 
+  const session = getGitHubSession();
+  const addedBy = payload.addedBy || (session.authenticated && session.username ? {
+    devbuildzId: session.devbuildzId || `DBZ-GH-${session.githubId || 0}`,
+    username: session.username,
+    avatarUrl: session.avatarUrl
+  } : undefined);
+
   const newProject: Project = {
     number: num,
     name,
@@ -440,13 +449,16 @@ export async function createProject(
     category,
     status,
     progress,
+    linkedRepo,
+    repoUrl,
     parent,
     description,
     tags,
-    readme
+    readme,
+    addedBy,
+    createdAt: new Date().toISOString()
   };
 
-  const session = getGitHubSession();
   let persistedToGitHub = false;
 
   if (session.authenticated) {
