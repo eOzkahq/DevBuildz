@@ -187,17 +187,20 @@ const server = http.createServer(async (req, res) => {
     res.setHeader('Expires', '0');
 
     if (pathname === '/api/github/session') {
-      const { token, owner, repo, envExists, activeEnvPath } = loadEnvConfig();
-      if (!token) {
+      const { token: serverToken, owner, repo, clientId, envExists } = loadEnvConfig();
+      const userToken = (req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
+
+      if (!userToken) {
         res.writeHead(200, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({
           authenticated: false,
-          configured: false,
+          configured: Boolean(serverToken),
+          oauthConfigured: Boolean(clientId),
           envExists,
           owner,
           repo,
-          setupInstruction: "Create .env.local in repository root with:\nGITHUB_TOKEN=your_personal_access_token\nGITHUB_OWNER=Inkesk-Dozing\nGITHUB_REPO=DevBuildz",
-          message: envExists ? 'GITHUB_TOKEN is empty in .env.local' : '.env.local was not found in project root'
+          branch: 'main',
+          message: 'Sign in with GitHub to link your account and get your DevBuildz ID.'
         }));
       }
 
@@ -205,7 +208,7 @@ const server = http.createServer(async (req, res) => {
         const ghRes = await fetch('https://api.github.com/user', {
           headers: {
             Accept: 'application/vnd.github.v3+json',
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${userToken}`,
             'User-Agent': 'DevBuildz-Dashboard'
           }
         });
@@ -214,26 +217,98 @@ const server = http.createServer(async (req, res) => {
           res.writeHead(200, { 'Content-Type': 'application/json' });
           return res.end(JSON.stringify({
             authenticated: false,
-            configured: true,
-            envExists: true,
+            configured: Boolean(serverToken),
+            envExists,
             owner,
             repo,
-            error: `GitHub token verification failed (HTTP ${ghRes.status}). Please check token permissions in .env.local.`
+            error: `GitHub token verification failed (HTTP ${ghRes.status}).`
           }));
         }
 
         const user = await ghRes.json();
+        let devbuildzId = `DBZ-GH-${user.id}`;
+
+        if (serverToken) {
+          const usersPath = 'data/users.json';
+          let users = [];
+          let sha = undefined;
+          try {
+            const uRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${usersPath}?ref=main`, {
+              headers: {
+                Accept: 'application/vnd.github.v3+json',
+                Authorization: `Bearer ${serverToken}`,
+                'User-Agent': 'DevBuildz-Dashboard'
+              }
+            });
+            if (uRes.ok) {
+              const uData = await uRes.json();
+              sha = uData.sha;
+              const parsed = JSON.parse(Buffer.from(uData.content.replace(/\n/g, ''), 'base64').toString('utf-8'));
+              if (Array.isArray(parsed)) users = parsed;
+            }
+          } catch {}
+
+          const now = new Date().toISOString();
+          let existing = users.find(u => u.githubId === user.id || (u.username && u.username.toLowerCase() === user.login.toLowerCase()));
+          let needsCommit = false;
+          if (!existing) {
+            const maxId = users.reduce((max, u) => (typeof u.id === 'number' && u.id > max ? u.id : max), 0);
+            const nextId = maxId + 1;
+            existing = {
+              id: nextId,
+              devbuildzId: `DBZ-${String(nextId).padStart(4, '0')}`,
+              githubId: user.id,
+              username: user.login,
+              name: user.name || user.login,
+              avatarUrl: user.avatar_url,
+              createdAt: now,
+              lastSeenAt: now
+            };
+            users.push(existing);
+            needsCommit = true;
+          } else if (existing.username !== user.login || existing.avatarUrl !== user.avatar_url || existing.githubId !== user.id) {
+            existing.username = user.login;
+            existing.avatarUrl = user.avatar_url;
+            existing.githubId = user.id;
+            existing.name = user.name || user.login;
+            existing.lastSeenAt = now;
+            needsCommit = true;
+          }
+          devbuildzId = existing.devbuildzId;
+
+          if (needsCommit) {
+            const payload = {
+              message: `chore(users): register DevBuildz user ${existing.devbuildzId} (@${existing.username})`,
+              content: Buffer.from(JSON.stringify(users, null, 2), 'utf-8').toString('base64'),
+              branch: 'main'
+            };
+            if (sha) payload.sha = sha;
+            await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${usersPath}`, {
+              method: 'PUT',
+              headers: {
+                Accept: 'application/vnd.github.v3+json',
+                Authorization: `Bearer ${serverToken}`,
+                'Content-Type': 'application/json',
+                'User-Agent': 'DevBuildz-Dashboard'
+              },
+              body: JSON.stringify(payload)
+            }).catch(() => {});
+          }
+        }
+
         res.writeHead(200, { 'Content-Type': 'application/json' });
-        // Secure: GITHUB_TOKEN is NEVER exposed in response or client storage
         return res.end(JSON.stringify({
           authenticated: true,
-          configured: true,
-          envExists: true,
+          configured: Boolean(serverToken),
+          envExists,
           username: user.login,
           avatarUrl: user.avatar_url,
+          githubId: user.id,
+          devbuildzId,
           owner,
           repo,
           branch: 'main',
+          shared: false,
           backendHost: req.headers.host || '127.0.0.1:4173'
         }));
       } catch (err) {
@@ -243,7 +318,9 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (pathname === '/api/github/file') {
-      const { token, owner, repo } = loadEnvConfig();
+      const { token: serverToken, owner, repo } = loadEnvConfig();
+      const userToken = (req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
+      const token = serverToken || userToken;
       if (!token) {
         res.writeHead(401, { 'Content-Type': 'application/json' });
         return res.end(JSON.stringify({ error: 'No GitHub token configured in .env.local on server.' }));
