@@ -1,1 +1,33 @@
-[]
+[
+  {
+    "number": 1,
+    "name": "Kelvin",
+    "folder": "01-kelvin",
+    "category": "AI / Developer Tools",
+    "status": "In Progress",
+    "progress": 0,
+    "linkedRepo": "eOzkahq/Kelvin",
+    "repoUrl": "https://github.com/eOzkahq/Kelvin",
+    "parent": null,
+    "description": "Enterprise security review & vulnerability orchestration platform with policy-enforced scanning, sandbox isolation, and deduplication.",
+    "tags": [
+      "anti-ssrf",
+      "appsec",
+      "cybersecurity",
+      "devsecops",
+      "docker",
+      "golang",
+      "infosec",
+      "orchestration",
+      "penetration-testing",
+      "react"
+    ],
+    "readme": "# Project 1 — Kelvin\n\n- **Catalog number:** 1\n- **Category:** AI / Developer Tools\n- **Status:** In Progress\n\n### AI / Developer Tools\n\n## Overview\n\nEnterprise security review & vulnerability orchestration platform with policy-enforced scanning, sandbox isolation, and deduplication.\n\n## Current Status\n\n**In Progress**\n\nThe exact functionality, technical approach, and scope are defined according to current project phase.\n\n## Guiding Principle\n\n**Build with purpose. Define meaningful outcomes. Move from concept to execution.**\n\n---\n\n## Project Information\n\nThis folder documents an idea and concept only. No implementation is included here, and this description is not a claim that a working project exists.\n\n[← Back to the master project list](../README.md)",
+    "addedBy": {
+      "devbuildzId": "DBZ-GH-179676080",
+      "username": "Kush05Bhardwaj",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/179676080?v=4"
+    },
+    "createdAt": "2026-12-05T08:22:37.434Z"
+  }
+]
