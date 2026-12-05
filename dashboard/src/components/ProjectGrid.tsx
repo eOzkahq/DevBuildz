@@ -53,7 +53,7 @@ export const ProjectGrid: React.FC<ProjectGridProps> = ({
       <div className="project-grid">
         {projects.map((project) => (
           <ProjectCard
-            key={project.number}
+            key={`${project.number}-${project.folder}`}
             project={project}
             onSelect={onSelectProject}
             onEdit={onEditProject}

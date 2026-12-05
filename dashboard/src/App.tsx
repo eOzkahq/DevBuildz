@@ -107,13 +107,15 @@ export const App: React.FC = () => {
   useEffect(() => {
     fetchAllData();
 
-    // Automatically check for saved browser session or local environment
+    // Automatically check for saved browser session or OAuth callback
     initGitHubSession().then((session) => {
       if (session.authenticated && session.username) {
         setAuth({
           token: session.token || null,
           username: session.username,
           avatarUrl: session.avatarUrl,
+          devbuildzId: session.devbuildzId,
+          githubId: session.githubId,
           authenticated: true,
           authMethod: session.authMethod,
           scopes: session.scopes,
@@ -291,6 +293,11 @@ export const App: React.FC = () => {
 
   const handleConnectSuccess = (newAuth: GitHubAuth) => {
     setAuth(newAuth);
+    if (newAuth.token) {
+      fetchUserRepositories(newAuth.token)
+        .then(({ repos }) => setUserRepos(repos))
+        .catch(() => {});
+    }
     fetchAllData(true);
   };
 
@@ -302,6 +309,7 @@ export const App: React.FC = () => {
       repo: 'Inkesk-Dozing/DevBuildz',
       branch: 'main'
     });
+    setUserRepos([]);
     fetchAllData(true);
   };
 
@@ -437,6 +445,7 @@ export const App: React.FC = () => {
         ecosystems={ecosystems}
         availableCategories={availableCategoryNames}
         auth={auth}
+        userRepos={userRepos}
         onOpenConnectModal={() => {
           setIsCreateOpen(false);
           setIsConnectOpen(true);

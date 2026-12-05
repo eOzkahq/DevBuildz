@@ -1,6 +1,6 @@
 import React from 'react';
 import { Project } from '../types/project';
-import { Folder, Edit3, ArrowUpRight, Layers, GitBranch } from 'lucide-react';
+import { Folder, Edit3, ArrowUpRight, Layers, GitBranch, User } from 'lucide-react';
 
 interface ProjectCardProps {
   project: Project;
@@ -194,10 +194,41 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
       )}
 
       <div className="card-footer" onClick={(e) => e.stopPropagation()}>
-        <span className="folder-path" title={`Repository folder: ${project.folder}`}>
-          <Folder size={12} style={{ display: 'inline', marginRight: '4px' }} />
-          {project.folder}
-        </span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, overflow: 'hidden' }}>
+          {project.addedBy?.username ? (
+            <span
+              title={`Added by @${project.addedBy.username} (${project.addedBy.devbuildzId})`}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                fontSize: '0.72rem',
+                color: '#94a3b8',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap'
+              }}
+            >
+              {project.addedBy.avatarUrl ? (
+                <img
+                  src={project.addedBy.avatarUrl}
+                  alt={project.addedBy.username}
+                  style={{ width: '15px', height: '15px', borderRadius: '50%', flexShrink: 0 }}
+                />
+              ) : (
+                <User size={12} style={{ flexShrink: 0 }} />
+              )}
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                Added by <strong style={{ color: '#cbd5e1' }}>@{project.addedBy.username}</strong>
+              </span>
+            </span>
+          ) : (
+            <span className="folder-path" title={`Repository folder: ${project.folder}`}>
+              <Folder size={12} style={{ display: 'inline', marginRight: '4px' }} />
+              {project.folder}
+            </span>
+          )}
+        </div>
 
         <div style={{ display: 'flex', gap: '6px' }}>
           <button

@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Project, ProjectStatus, CreateProjectPayload, GitHubAuth, Ecosystem } from '../types/project';
+import { GitHubRepoSummary } from '../services/githubSync';
 import { getNextAvailableNumber, generateFolderName, createDefaultReadme } from '../services/projectService';
-import { X, Plus, AlertCircle, CheckCircle2, Loader2, Github, Activity, ShieldAlert, Sparkles, Folder } from 'lucide-react';
+import { X, Plus, AlertCircle, CheckCircle2, Loader2, Github, Activity, ShieldAlert, Sparkles, Folder, GitBranch } from 'lucide-react';
 
 interface CreateProjectModalProps {
   isOpen: boolean;
@@ -10,8 +11,19 @@ interface CreateProjectModalProps {
   ecosystems: Ecosystem[];
   availableCategories: string[];
   auth: GitHubAuth;
+  userRepos?: GitHubRepoSummary[];
   onOpenConnectModal: () => void;
   onSubmit: (payload: CreateProjectPayload) => Promise<void>;
+}
+
+function normalizeRepoInput(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  const match = trimmed.match(/github\.com\/([^\/\s]+\/[^\/\s#?]+)/i);
+  if (match && match[1]) {
+    return match[1].replace(/\.git$/i, '');
+  }
+  return trimmed.replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '');
 }
 
 export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
@@ -21,6 +33,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
   ecosystems,
   availableCategories,
   auth,
+  userRepos = [],
   onOpenConnectModal,
   onSubmit
 }) => {
@@ -35,6 +48,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
   const [parent, setParent] = useState('');
   const [status, setStatus] = useState<ProjectStatus>('Planned');
   const [progress, setProgress] = useState<number>(0);
+  const [linkedRepoInput, setLinkedRepoInput] = useState('');
   const [readme, setReadme] = useState('');
   const [isCustomReadme, setIsCustomReadme] = useState(false);
 
@@ -71,6 +85,8 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       ? readme
       : createDefaultReadme(assignedNumber, name, targetCategory, description, parent || null, status);
 
+    const cleanRepo = normalizeRepoInput(linkedRepoInput) || undefined;
+
     setLoading(true);
     try {
       await onSubmit({
@@ -81,6 +97,8 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
         parent: parent.trim() || null,
         status,
         progress: Math.max(0, Math.min(100, progress)),
+        linkedRepo: cleanRepo,
+        repoUrl: cleanRepo ? `https://github.com/${cleanRepo}` : undefined,
         tags,
         readme: initialReadme
       });
@@ -91,6 +109,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
         setName('');
         setDescription('');
         setTagsInput('');
+        setLinkedRepoInput('');
         setReadme('');
         setIsCustomReadme(false);
         setSuccess(null);
@@ -178,7 +197,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <ShieldAlert size={18} />
-                <span>Local mode: Connect GitHub token or paste into <code>.env.local</code> to persist directly.</span>
+                <span>Sign in with GitHub to link your DevBuildz ID and publish this project to the shared catalog.</span>
               </div>
               <button
                 type="button"
@@ -186,8 +205,30 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                 onClick={onOpenConnectModal}
               >
                 <Github size={14} />
-                Connect
+                Sign in
               </button>
+            </div>
+          )}
+
+          {auth.authenticated && auth.username && (
+            <div style={{
+              background: 'rgba(16, 185, 129, 0.08)',
+              border: '1px solid rgba(16, 185, 129, 0.22)',
+              borderRadius: '8px',
+              padding: '8px 14px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              marginBottom: '12px',
+              fontSize: '0.8rem',
+              color: '#6ee7b7'
+            }}>
+              <span>Adding as <strong>@{auth.username}</strong></span>
+              {auth.devbuildzId && (
+                <span style={{ fontFamily: 'monospace', fontWeight: 700, fontSize: '0.75rem', background: 'rgba(16, 185, 129, 0.18)', padding: '2px 8px', borderRadius: '9999px' }}>
+                  {auth.devbuildzId}
+                </span>
+              )}
             </div>
           )}
 
@@ -323,13 +364,52 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
             </div>
           </div>
 
-          {/* Description */}
+          {/* GitHub Repository Link */}
+          <div className="form-group" style={{ background: 'rgba(15, 23, 42, 0.4)', padding: '14px', borderRadius: '8px', border: '1px solid rgba(56, 189, 248, 0.15)' }}>
+            <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <GitBranch size={14} color="#38bdf8" />
+              GitHub Repository (Optional)
+            </label>
+            {userRepos.length > 0 && (
+              <select
+                className="form-select"
+                style={{ marginBottom: '8px' }}
+                value={userRepos.some(r => r.nameWithOwner === linkedRepoInput) ? linkedRepoInput : ''}
+                onChange={(e) => {
+                  const selectedFull = e.target.value;
+                  setLinkedRepoInput(selectedFull);
+                  const found = userRepos.find(r => r.nameWithOwner === selectedFull);
+                  if (found) {
+                    if (!name.trim()) setName(found.name);
+                    if (!description.trim() && found.description) setDescription(found.description);
+                    if (!tagsInput.trim() && found.topics.length > 0) setTagsInput(found.topics.join(', '));
+                  }
+                }}
+              >
+                <option value="">-- Select from your GitHub repositories --</option>
+                {userRepos.map((repo) => (
+                  <option key={repo.nameWithOwner} value={repo.nameWithOwner}>
+                    {repo.nameWithOwner}{repo.isPrivate ? ' (private)' : ''}
+                  </option>
+                ))}
+              </select>
+            )}
+            <input
+              type="text"
+              className="form-input"
+              placeholder="owner/repo or https://github.com/owner/repo"
+              value={linkedRepoInput}
+              onChange={(e) => setLinkedRepoInput(e.target.value)}
+            />
+          </div>
+
+          {/* Custom Description */}
           <div className="form-group">
-            <label className="form-label">Description / Summary</label>
+            <label className="form-label">Custom Description (Optional)</label>
             <textarea
               className="form-textarea"
               style={{ minHeight: '65px' }}
-              placeholder="What is the concept and focus of this project?"
+              placeholder="Add a custom description if you want (or leave blank / auto-filled from repo)..."
               value={description}
               onChange={(e) => setDescription(e.target.value)}
             />
