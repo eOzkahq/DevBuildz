@@ -14,6 +14,7 @@ import {
 import {
   persistNewProjectToGitHub,
   persistProjectUpdateToGitHub,
+  persistProjectDeletionToGitHub,
   persistNewEcosystemToGitHub,
   persistEcosystemUpdateToGitHub,
   persistEcosystemDeletionToGitHub,
@@ -21,6 +22,7 @@ import {
   getGitHubSession
 } from './github';
 import { computeMvpProgress } from './mvpParser';
+import { syncSingleProjectFromRepo } from './githubSync';
 
 /**
  * Loads projects catalogue.
@@ -442,7 +444,7 @@ export async function createProject(
     avatarUrl: session.avatarUrl
   } : undefined);
 
-  const newProject: Project = {
+  let newProject: Project = {
     number: num,
     name,
     folder,
@@ -458,6 +460,16 @@ export async function createProject(
     addedBy,
     createdAt: new Date().toISOString()
   };
+
+  if (newProject.linkedRepo) {
+    try {
+      newProject = await syncSingleProjectFromRepo(newProject, session.token || undefined, {
+        preserveCustomReadme: Boolean(payload.isCustomReadme)
+      });
+    } catch {
+      // Keep initial project if GitHub sync fails
+    }
+  }
 
   let persistedToGitHub = false;
 
@@ -495,7 +507,7 @@ export async function updateProject(
   }
 
   // Preserve existing number and folder name unchanged
-  const updatedProject: Project = {
+  let updatedProject: Project = {
     ...existing,
     name,
     category,
@@ -514,6 +526,20 @@ export async function updateProject(
   };
 
   const session = getGitHubSession();
+
+  if (
+    updatedProject.linkedRepo &&
+    (updatedProject.linkedRepo !== existing.linkedRepo || !updatedProject.phases?.length)
+  ) {
+    try {
+      updatedProject = await syncSingleProjectFromRepo(updatedProject, session.token || undefined, {
+        preserveCustomReadme: true
+      });
+    } catch {
+      // Keep manual fields if GitHub sync fails
+    }
+  }
+
   let persistedToGitHub = false;
 
   if (session.authenticated) {
@@ -649,4 +675,27 @@ export async function deleteEcosystem(
   }
 
   return { deletedId: id, persistedToGitHub };
+}
+
+export async function deleteProject(
+  projectToDelete: Project,
+  allProjects: Project[]
+): Promise<{ remainingProjects: Project[]; persistedToGitHub: boolean }> {
+  const remainingProjects = allProjects.filter(
+    (p) => !(p.number === projectToDelete.number && p.folder === projectToDelete.folder)
+  );
+
+  if (remainingProjects.length === allProjects.length) {
+    throw new Error(`Project #${projectToDelete.number} (${projectToDelete.name}) not found.`);
+  }
+
+  const session = getGitHubSession();
+  let persistedToGitHub = false;
+
+  if (session.authenticated) {
+    await persistProjectDeletionToGitHub(projectToDelete, remainingProjects);
+    persistedToGitHub = true;
+  }
+
+  return { remainingProjects, persistedToGitHub };
 }

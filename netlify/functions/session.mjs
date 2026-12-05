@@ -13,9 +13,9 @@ const CORS_HEADERS = {
 
 function getRepoConfig() {
   const serverToken = (process.env.GITHUB_TOKEN || '').trim();
-  let owner = (process.env.GITHUB_OWNER || 'Inkesk-Dozing').trim();
-  if (owner.toLowerCase() === 'inksk-dozing') {
-    owner = 'Inkesk-Dozing';
+  let owner = (process.env.GITHUB_OWNER || 'eOzkahq').trim();
+  if (owner.toLowerCase() === 'inksk-dozing' || owner.toLowerCase() === 'inkesk-dozing') {
+    owner = 'eOzkahq';
   }
   const repo = (process.env.GITHUB_REPO || 'DevBuildz').trim();
   const branch = (process.env.GITHUB_BRANCH || 'main').trim();

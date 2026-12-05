@@ -8,6 +8,7 @@ interface ProjectGridProps {
   totalCount: number;
   onSelectProject: (project: Project) => void;
   onEditProject: (project: Project) => void;
+  onDeleteProject?: (project: Project) => Promise<void>;
   onTagClick: (tag: string) => void;
   onClearFilters: () => void;
 }
@@ -17,6 +18,7 @@ export const ProjectGrid: React.FC<ProjectGridProps> = ({
   totalCount,
   onSelectProject,
   onEditProject,
+  onDeleteProject,
   onTagClick,
   onClearFilters
 }) => {
@@ -57,6 +59,7 @@ export const ProjectGrid: React.FC<ProjectGridProps> = ({
             project={project}
             onSelect={onSelectProject}
             onEdit={onEditProject}
+            onDelete={onDeleteProject}
             onTagClick={onTagClick}
           />
         ))}

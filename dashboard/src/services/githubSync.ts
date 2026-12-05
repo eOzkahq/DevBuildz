@@ -1,4 +1,4 @@
-import { Project, ProjectPhase, PhaseTask } from '../types/project';
+import { Project, ProjectPhase, PhaseTask, RepoTreeItem } from '../types/project';
 import { base64ToUtf8, utf8ToBase64 } from './github';
 import { parsePhasesFromMarkdown, computeMvpProgress } from './mvpParser';
 
@@ -147,7 +147,7 @@ export function suggestMatchingRepo(
   let best: { repo: GitHubRepoSummary; score: number } | null = null;
 
   for (const repo of repos) {
-    if (repo.nameWithOwner.toLowerCase() === 'inkesk-dozing/devbuildz') continue;
+    if (repo.nameWithOwner.toLowerCase() === 'eozkahq/devbuildz') continue;
     const repoSlug = normalizeSlug(repo.name);
     const repoCompact = repoSlug.replace(/\s+/g, '');
 
@@ -181,74 +181,86 @@ export function suggestMatchingRepo(
  * falling back to MVP.md / ROADMAP.md / README.md checklists.
  */
 export async function fetchRepoPhases(
-  token: string,
+  token: string | undefined,
   repoFullName: string
 ): Promise<ProjectPhase[]> {
-  const headers = {
-    Accept: 'application/vnd.github.v3+json',
-    Authorization: `Bearer ${token}`
+  const headers: Record<string, string> = {
+    Accept: 'application/vnd.github.v3+json'
   };
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
 
   // 1. Try GitHub Milestones + Issues
   try {
     const msRes = await fetch(
-      `https://api.github.com/repos/${repoFullName}/milestones?state=all&per_page=20`,
+      `https://api.github.com/repos/${repoFullName}/milestones?state=all&per_page=100`,
       { headers }
     );
 
     if (msRes.ok) {
       const milestones = await msRes.json();
       if (Array.isArray(milestones) && milestones.length > 0) {
-        const phases: ProjectPhase[] = [];
+        const phases: ProjectPhase[] = await Promise.all(
+          milestones.map(async (ms: any): Promise<ProjectPhase> => {
+            const doneItems: PhaseTask[] = [];
+            const pendingItems: PhaseTask[] = [];
+            const msClosed = typeof ms.closed_issues === 'number' ? ms.closed_issues : 0;
+            const msOpen = typeof ms.open_issues === 'number' ? ms.open_issues : 0;
+            const msTotal = msClosed + msOpen;
 
-        for (const ms of milestones) {
-          const issuesRes = await fetch(
-            `https://api.github.com/repos/${repoFullName}/issues?state=all&milestone=${ms.number}&per_page=100`,
-            { headers }
-          );
-
-          const doneItems: PhaseTask[] = [];
-          const pendingItems: PhaseTask[] = [];
-
-          if (issuesRes.ok) {
-            const issues = await issuesRes.json();
-            for (const iss of issues) {
-              if (iss.pull_request) continue;
-              const task: PhaseTask = {
-                id: `gh-${iss.number}`,
-                title: `#${iss.number} ${iss.title}`,
-                completed: iss.state === 'closed',
-                url: iss.html_url,
-                source: 'issue'
-              };
-              if (task.completed) doneItems.push(task);
-              else pendingItems.push(task);
+            if (msTotal > 0) {
+              try {
+                const issuesRes = await fetch(
+                  `https://api.github.com/repos/${repoFullName}/issues?state=all&milestone=${ms.number}&per_page=100`,
+                  { headers }
+                );
+                if (issuesRes.ok) {
+                  const issues = await issuesRes.json();
+                  for (const iss of issues) {
+                    if (iss.pull_request) continue;
+                    const task: PhaseTask = {
+                      id: `gh-${iss.number}`,
+                      title: `#${iss.number} ${iss.title}`,
+                      completed: iss.state === 'closed',
+                      url: iss.html_url,
+                      source: 'issue'
+                    };
+                    if (task.completed) doneItems.push(task);
+                    else pendingItems.push(task);
+                  }
+                }
+              } catch {
+                // Fall back to milestone counts below
+              }
             }
-          }
 
-          const total = doneItems.length + pendingItems.length;
-          const progress = total > 0
-            ? Math.round((doneItems.length / total) * 100)
-            : ms.state === 'closed' ? 100 : 0;
+            const totalItems = doneItems.length + pendingItems.length;
+            const progress = totalItems > 0
+              ? Math.round((doneItems.length / totalItems) * 100)
+              : msTotal > 0
+              ? Math.round((msClosed / msTotal) * 100)
+              : ms.state === 'closed' ? 100 : 0;
 
-          const status: ProjectPhase['status'] =
-            ms.state === 'closed' || progress === 100
-              ? 'completed'
-              : progress > 0
-              ? 'in_progress'
-              : 'pending';
+            const status: ProjectPhase['status'] =
+              ms.state === 'closed' || (msTotal > 0 && progress === 100)
+                ? 'completed'
+                : progress > 0
+                ? 'in_progress'
+                : 'pending';
 
-          phases.push({
-            name: ms.title,
-            isMvp: /mvp|phase\s*1|milestone\s*1|core/i.test(ms.title),
-            status,
-            progress,
-            doneItems,
-            pendingItems,
-            milestoneNumber: ms.number,
-            url: ms.html_url
-          });
-        }
+            return {
+              name: ms.title,
+              isMvp: /mvp|phase\s*1|milestone\s*1|core/i.test(ms.title),
+              status,
+              progress,
+              doneItems,
+              pendingItems,
+              milestoneNumber: ms.number,
+              url: ms.html_url
+            };
+          })
+        );
 
         if (phases.length > 0) {
           return phases;
@@ -281,6 +293,176 @@ export async function fetchRepoPhases(
   }
 
   return [];
+}
+
+/**
+ * Fetches the README.md content of a GitHub repository.
+ */
+export async function fetchRepoReadme(
+  repoFullName: string,
+  token?: string
+): Promise<string | null> {
+  const headers: Record<string, string> = {
+    Accept: 'application/vnd.github.v3+json'
+  };
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+
+  try {
+    const res = await fetch(`https://api.github.com/repos/${repoFullName}/readme`, { headers });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (data.content) {
+      return base64ToUtf8(data.content.replace(/\n/g, ''));
+    }
+  } catch {
+    // Ignore README fetch error
+  }
+  return null;
+}
+
+/**
+ * Fetches directory contents (files & folders) from a GitHub repository.
+ */
+export async function fetchRepoDirectory(
+  repoFullName: string,
+  dirPath: string = '',
+  token?: string
+): Promise<RepoTreeItem[]> {
+  const headers: Record<string, string> = {
+    Accept: 'application/vnd.github.v3+json'
+  };
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+
+  const cleanPath = dirPath.replace(/^\/+|\/+$/g, '');
+  const url = cleanPath
+    ? `https://api.github.com/repos/${repoFullName}/contents/${cleanPath}`
+    : `https://api.github.com/repos/${repoFullName}/contents`;
+
+  try {
+    const res = await fetch(url, { headers });
+    if (!res.ok) return [];
+    const data = await res.json();
+    if (!Array.isArray(data)) return [];
+
+    return data
+      .map((item: any): RepoTreeItem => ({
+        name: item.name,
+        path: item.path,
+        type: item.type === 'dir' ? 'dir' : 'file',
+        size: typeof item.size === 'number' ? item.size : undefined,
+        htmlUrl: item.html_url
+      }))
+      .sort((a, b) => {
+        if (a.type !== b.type) return a.type === 'dir' ? -1 : 1;
+        return a.name.localeCompare(b.name);
+      });
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Fetches a single text file's content from a GitHub repository.
+ */
+export async function fetchRepoFileContent(
+  repoFullName: string,
+  filePath: string,
+  token?: string
+): Promise<string> {
+  const headers: Record<string, string> = {
+    Accept: 'application/vnd.github.v3+json'
+  };
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+
+  const res = await fetch(`https://api.github.com/repos/${repoFullName}/contents/${filePath}`, { headers });
+  if (!res.ok) {
+    throw new Error(`Failed to load ${filePath} (HTTP ${res.status}).`);
+  }
+  const data = await res.json();
+  if (data.content) {
+    return base64ToUtf8(data.content.replace(/\n/g, ''));
+  }
+  if (data.download_url) {
+    const rawRes = await fetch(data.download_url);
+    if (rawRes.ok) return await rawRes.text();
+  }
+  return '';
+}
+
+/**
+ * Syncs phases, MVP progress, README, root files, and commit timestamp for a single project with a linkedRepo.
+ */
+export async function syncSingleProjectFromRepo(
+  project: Project,
+  token?: string,
+  options?: { preserveCustomReadme?: boolean }
+): Promise<Project> {
+  if (!project.linkedRepo) return project;
+
+  const headers: Record<string, string> = {
+    Accept: 'application/vnd.github.v3+json'
+  };
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+
+  let repoUrl = project.repoUrl || `https://github.com/${project.linkedRepo}`;
+  let lastCommitAt = project.lastCommitAt;
+
+  try {
+    const repoRes = await fetch(`https://api.github.com/repos/${project.linkedRepo}`, { headers });
+    if (repoRes.ok) {
+      const repoData = await repoRes.json();
+      repoUrl = repoData.html_url || repoUrl;
+      lastCommitAt = repoData.pushed_at || lastCommitAt;
+    }
+  } catch {
+    // Ignore repo metadata error
+  }
+
+  const [phases, repoReadme, repoFiles] = await Promise.all([
+    fetchRepoPhases(token, project.linkedRepo),
+    fetchRepoReadme(project.linkedRepo, token),
+    fetchRepoDirectory(project.linkedRepo, '', token)
+  ]);
+
+  const mvpProgress = computeMvpProgress(phases);
+  const nowIso = new Date().toISOString();
+
+  const derivedStatus =
+    mvpProgress === 100
+      ? 'Completed'
+      : (mvpProgress !== undefined && mvpProgress > 0) || phases.length > 0
+      ? 'In Progress'
+      : project.status;
+
+  const isPlaceholderReadme =
+    !project.readme ||
+    project.readme.includes('This folder documents an idea and concept only.');
+
+  const resolvedReadme =
+    options?.preserveCustomReadme && !isPlaceholderReadme
+      ? project.readme
+      : repoReadme || project.readme;
+
+  return {
+    ...project,
+    repoUrl,
+    repoFiles: repoFiles.length > 0 ? repoFiles : project.repoFiles,
+    readme: resolvedReadme,
+    lastSyncedAt: nowIso,
+    lastCommitAt,
+    phases: phases.length > 0 ? phases : project.phases,
+    mvpProgress: mvpProgress ?? project.mvpProgress,
+    progress: mvpProgress ?? project.progress ?? 0,
+    status: derivedStatus
+  };
 }
 
 /**

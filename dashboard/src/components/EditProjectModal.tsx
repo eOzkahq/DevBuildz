@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Project, ProjectStatus, EditProjectPayload, GitHubAuth, Ecosystem } from '../types/project';
 import { GitHubRepoSummary, suggestMatchingRepo } from '../services/githubSync';
-import { X, Save, AlertCircle, CheckCircle2, Loader2, Github, Activity, ShieldAlert, GitBranch } from 'lucide-react';
+import { X, Save, AlertCircle, CheckCircle2, Loader2, Github, Activity, ShieldAlert, GitBranch, Trash2 } from 'lucide-react';
 
 interface EditProjectModalProps {
   project: Project | null;
@@ -12,6 +12,7 @@ interface EditProjectModalProps {
   auth: GitHubAuth;
   userRepos?: GitHubRepoSummary[];
   onOpenConnectModal: () => void;
+  onDelete?: (project: Project) => Promise<void>;
   onSubmit: (payload: EditProjectPayload) => Promise<void>;
 }
 
@@ -24,6 +25,7 @@ export const EditProjectModal: React.FC<EditProjectModalProps> = ({
   auth,
   userRepos = [],
   onOpenConnectModal,
+  onDelete,
   onSubmit
 }) => {
   const [name, setName] = useState('');
@@ -38,6 +40,7 @@ export const EditProjectModal: React.FC<EditProjectModalProps> = ({
   const [readme, setReadme] = useState('');
 
   const [loading, setLoading] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
@@ -52,6 +55,7 @@ export const EditProjectModal: React.FC<EditProjectModalProps> = ({
       setProgress(typeof project.progress === 'number' ? project.progress : 0);
       setLinkedRepo(project.linkedRepo || '');
       setReadme(project.readme || '');
+      setConfirmDelete(false);
       setError(null);
       setSuccess(null);
     }
@@ -377,32 +381,82 @@ export const EditProjectModal: React.FC<EditProjectModalProps> = ({
             />
           </div>
 
-          <div className="modal-footer" style={{ margin: '24px -24px -24px -24px' }}>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={onClose}
-              disabled={loading}
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="btn btn-primary"
-              disabled={loading}
-            >
-              {loading ? (
-                <>
-                  <Loader2 size={16} className="animate-spin" />
-                  <span>Saving to GitHub...</span>
-                </>
-              ) : (
-                <>
-                  <Save size={16} />
-                  <span>Save Changes</span>
-                </>
+          <div className="modal-footer" style={{ margin: '24px -24px -24px -24px', justifyContent: 'space-between' }}>
+            <div>
+              {onDelete && (
+                confirmDelete ? (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <button
+                      type="button"
+                      className="btn btn-sm"
+                      style={{ background: '#ef4444', color: '#fff', border: 'none' }}
+                      disabled={loading}
+                      onClick={async () => {
+                        setError(null);
+                        setLoading(true);
+                        try {
+                          await onDelete(project);
+                          onClose();
+                        } catch (err: any) {
+                          setError(err.message || 'Failed to delete project.');
+                        } finally {
+                          setLoading(false);
+                        }
+                      }}
+                    >
+                      <Trash2 size={14} />
+                      <span>Confirm Delete</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      disabled={loading}
+                      onClick={() => setConfirmDelete(false)}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    style={{ color: '#f87171', borderColor: 'rgba(239, 68, 68, 0.35)' }}
+                    disabled={loading}
+                    onClick={() => setConfirmDelete(true)}
+                  >
+                    <Trash2 size={14} />
+                    <span>Delete Project</span>
+                  </button>
+                )
               )}
-            </button>
+            </div>
+            <div style={{ display: 'flex', gap: '10px' }}>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={onClose}
+                disabled={loading}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={loading}
+              >
+                {loading ? (
+                  <>
+                    <Loader2 size={16} className="animate-spin" />
+                    <span>Saving to GitHub...</span>
+                  </>
+                ) : (
+                  <>
+                    <Save size={16} />
+                    <span>Save Changes</span>
+                  </>
+                )}
+              </button>
+            </div>
           </div>
         </form>
       </div>

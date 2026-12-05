@@ -19,6 +19,7 @@ import {
   filterProjects,
   createProject,
   updateProject,
+  deleteProject,
   createEcosystem,
   updateEcosystem,
   deleteEcosystem
@@ -27,6 +28,7 @@ import { loadInitialResources } from './services/resourceService';
 import { initGitHubSession, putFileToRepo } from './services/github';
 import {
   syncProjectsWithGitHubAccount,
+  syncSingleProjectFromRepo,
   createKickoffRepoForProject,
   fetchUserRepositories,
   GitHubRepoSummary
@@ -69,7 +71,7 @@ export const App: React.FC = () => {
     token: null,
     username: null,
     authenticated: false,
-    repo: 'Inkesk-Dozing/DevBuildz',
+    repo: 'eOzkahq/DevBuildz',
     branch: 'main'
   });
 
@@ -96,6 +98,26 @@ export const App: React.FC = () => {
       setProjects(projData);
       setEcosystems(ecoData);
       setResources(resData);
+
+      // Auto-sync any linkedRepo projects that don't have phases or repoFiles loaded yet
+      const needsSync = projData.filter(
+        (p) => p.linkedRepo && (!p.phases || p.phases.length === 0 || !p.repoFiles || p.repoFiles.length === 0)
+      );
+      if (needsSync.length > 0) {
+        Promise.all(
+          needsSync.map((p) =>
+            syncSingleProjectFromRepo(p, auth.token || undefined, { preserveCustomReadme: true }).catch(() => p)
+          )
+        ).then((syncedList) => {
+          const syncedMap = new Map(syncedList.map((p) => [`${p.number}-${p.folder}`, p]));
+          setProjects((prev) =>
+            prev.map((p) => syncedMap.get(`${p.number}-${p.folder}`) || p)
+          );
+          setSelectedProject((prev) =>
+            prev ? syncedMap.get(`${prev.number}-${prev.folder}`) || prev : null
+          );
+        });
+      }
     } catch (err: any) {
       setError(err.message || 'Failed to load catalogue data.');
     } finally {
@@ -119,7 +141,7 @@ export const App: React.FC = () => {
           authenticated: true,
           authMethod: session.authMethod,
           scopes: session.scopes,
-          repo: 'Inkesk-Dozing/DevBuildz',
+          repo: 'eOzkahq/DevBuildz',
           branch: 'main'
         });
         if (session.token) {
@@ -220,6 +242,41 @@ export const App: React.FC = () => {
     }
   };
 
+  const handleSyncSingleProject = async (project: Project) => {
+    if (!project.linkedRepo) return;
+    const synced = await syncSingleProjectFromRepo(project, auth.token || undefined, {
+      preserveCustomReadme: true
+    });
+    setProjects((prev) =>
+      prev.map((p) =>
+        p.number === project.number && p.folder === project.folder ? synced : p
+      )
+    );
+    setSelectedProject(synced);
+    if (auth.authenticated) {
+      await updateProject(
+        {
+          number: synced.number,
+          name: synced.name,
+          category: synced.category,
+          tags: synced.tags,
+          parent: synced.parent,
+          status: synced.status,
+          progress: synced.progress,
+          mvpProgress: synced.mvpProgress,
+          linkedRepo: synced.linkedRepo,
+          repoUrl: synced.repoUrl,
+          phases: synced.phases,
+          lastSyncedAt: synced.lastSyncedAt,
+          lastCommitAt: synced.lastCommitAt,
+          description: synced.description,
+          readme: synced.readme
+        },
+        projects
+      ).catch(() => {});
+    }
+  };
+
   const handleKickoffRepo = async (project: Project) => {
     if (!auth.token) {
       throw new Error('Connect with GitHub OAuth or PAT first to create a repository.');
@@ -272,6 +329,18 @@ export const App: React.FC = () => {
     fetchAllData(true);
   };
 
+  const handleDeleteProject = async (project: Project) => {
+    const { remainingProjects } = await deleteProject(project, projects);
+    setProjects(remainingProjects);
+    if (selectedProject && selectedProject.number === project.number && selectedProject.folder === project.folder) {
+      setSelectedProject(null);
+    }
+    if (editingProject && editingProject.number === project.number && editingProject.folder === project.folder) {
+      setEditingProject(null);
+    }
+    fetchAllData(true);
+  };
+
   const handleCreateEcosystem = async (payload: CreateEcosystemPayload) => {
     const { ecosystem } = await createEcosystem(payload, ecosystems);
     setEcosystems((prev) => [...prev, ecosystem].sort((a, b) => a.id - b.id));
@@ -306,7 +375,7 @@ export const App: React.FC = () => {
       token: null,
       username: null,
       authenticated: false,
-      repo: 'Inkesk-Dozing/DevBuildz',
+      repo: 'eOzkahq/DevBuildz',
       branch: 'main'
     });
     setUserRepos([]);
@@ -417,6 +486,7 @@ export const App: React.FC = () => {
                   totalCount={projects.length}
                   onSelectProject={(proj) => setSelectedProject(proj)}
                   onEditProject={(proj) => setEditingProject(proj)}
+                  onDeleteProject={handleDeleteProject}
                   onTagClick={handleTagClick}
                   onClearFilters={handleClearFilters}
                 />
@@ -432,8 +502,10 @@ export const App: React.FC = () => {
           project={selectedProject}
           onClose={() => setSelectedProject(null)}
           onEdit={(proj) => setEditingProject(proj)}
+          onDelete={handleDeleteProject}
           auth={auth}
           onKickoffRepo={handleKickoffRepo}
+          onSyncRepo={handleSyncSingleProject}
         />
       )}
 
@@ -466,6 +538,7 @@ export const App: React.FC = () => {
           setEditingProject(null);
           setIsConnectOpen(true);
         }}
+        onDelete={handleDeleteProject}
         onSubmit={handleEditSubmit}
       />
 

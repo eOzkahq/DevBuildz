@@ -1,11 +1,15 @@
-import React, { useState } from 'react';
-import { Project, GitHubAuth } from '../types/project';
+import React, { useState, useEffect } from 'react';
+import { Project, GitHubAuth, RepoTreeItem } from '../types/project';
+import { fetchRepoDirectory, fetchRepoFileContent } from '../services/githubSync';
 import { MarkdownViewer } from './MarkdownViewer';
 import { getStatusBadgeStyle } from './ProjectCard';
 import {
   X,
   Edit3,
   Folder,
+  FolderOpen,
+  File,
+  ChevronRight,
   Layers,
   Tags,
   FileText,
@@ -17,29 +21,86 @@ import {
   Circle,
   ExternalLink,
   Rocket,
-  Loader2
+  Loader2,
+  Trash2,
+  RefreshCw
 } from 'lucide-react';
 
 interface ProjectDetailModalProps {
   project: Project | null;
   onClose: () => void;
   onEdit: (project: Project) => void;
+  onDelete?: (project: Project) => Promise<void>;
   auth?: GitHubAuth;
   onKickoffRepo?: (project: Project) => Promise<void>;
+  onSyncRepo?: (project: Project) => Promise<void>;
 }
 
 export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
   project,
   onClose,
   onEdit,
+  onDelete,
   auth,
-  onKickoffRepo
+  onKickoffRepo,
+  onSyncRepo
 }) => {
-  const [activeTab, setActiveTab] = useState<'readme' | 'raw'>('readme');
+  const [activeTab, setActiveTab] = useState<'readme' | 'raw' | 'files'>('readme');
   const [kickingOff, setKickingOff] = useState(false);
+  const [syncingRepo, setSyncingRepo] = useState(false);
   const [kickoffError, setKickoffError] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  const [currentDir, setCurrentDir] = useState('');
+  const [dirItems, setDirItems] = useState<RepoTreeItem[]>(project?.repoFiles || []);
+  const [loadingFiles, setLoadingFiles] = useState(false);
+  const [selectedFile, setSelectedFile] = useState<{ path: string; content: string } | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setCurrentDir('');
+    setDirItems(project?.repoFiles || []);
+    setSelectedFile(null);
+    setFileError(null);
+    setConfirmDelete(false);
+  }, [project?.number, project?.folder, project?.repoFiles]);
 
   if (!project) return null;
+
+  const openDirectory = async (path: string) => {
+    if (!project.linkedRepo) return;
+    setSelectedFile(null);
+    setFileError(null);
+    setCurrentDir(path);
+    if (!path && project.repoFiles && project.repoFiles.length > 0) {
+      setDirItems(project.repoFiles);
+      return;
+    }
+    setLoadingFiles(true);
+    try {
+      const items = await fetchRepoDirectory(project.linkedRepo, path, auth?.token || undefined);
+      setDirItems(items);
+    } catch (err: any) {
+      setFileError(err.message || 'Failed to load repository directory.');
+    } finally {
+      setLoadingFiles(false);
+    }
+  };
+
+  const openFile = async (item: RepoTreeItem) => {
+    if (!project.linkedRepo) return;
+    setFileError(null);
+    setLoadingFiles(true);
+    try {
+      const content = await fetchRepoFileContent(project.linkedRepo, item.path, auth?.token || undefined);
+      setSelectedFile({ path: item.path, content });
+    } catch (err: any) {
+      setFileError(err.message || `Failed to load ${item.name}.`);
+    } finally {
+      setLoadingFiles(false);
+    }
+  };
 
   const statusStyle = getStatusBadgeStyle(project.status);
   const progress = typeof project.mvpProgress === 'number'
@@ -218,16 +279,40 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
             {/* Linked GitHub Repo & Kickoff Action */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px', marginTop: '12px', paddingTop: '10px', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
               {project.linkedRepo ? (
-                <a
-                  href={project.repoUrl || `https://github.com/${project.linkedRepo}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', color: '#38bdf8', textDecoration: 'none' }}
-                >
-                  <GitBranch size={14} />
-                  <span>Linked Repo: <strong>{project.linkedRepo}</strong></span>
-                  <ExternalLink size={12} />
-                </a>
+                <>
+                  <a
+                    href={project.repoUrl || `https://github.com/${project.linkedRepo}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.8rem', color: '#38bdf8', textDecoration: 'none' }}
+                  >
+                    <GitBranch size={14} />
+                    <span>Linked Repo: <strong>{project.linkedRepo}</strong></span>
+                    <ExternalLink size={12} />
+                  </a>
+                  {onSyncRepo && (
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      disabled={syncingRepo}
+                      onClick={async () => {
+                        setSyncingRepo(true);
+                        setKickoffError(null);
+                        try {
+                          await onSyncRepo(project);
+                        } catch (err: any) {
+                          setKickoffError(err.message || 'Failed to sync repository progress.');
+                        } finally {
+                          setSyncingRepo(false);
+                        }
+                      }}
+                      style={{ fontSize: '0.75rem', padding: '4px 10px' }}
+                    >
+                      <RefreshCw size={13} className={syncingRepo ? 'animate-spin' : ''} />
+                      <span>{syncingRepo ? 'Syncing...' : 'Sync Progress'}</span>
+                    </button>
+                  )}
+                </>
               ) : (
                 <span style={{ fontSize: '0.8rem', color: '#f59e0b' }}>
                   Pending: No GitHub repository linked yet
@@ -370,7 +455,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
               paddingBottom: '10px',
               marginBottom: '16px'
             }}>
-              <div style={{ display: 'flex', gap: '8px' }}>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                 <button
                   className={`btn btn-sm ${activeTab === 'readme' ? 'btn-secondary' : 'btn-ghost'}`}
                   onClick={() => setActiveTab('readme')}
@@ -385,10 +470,26 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                   <Code2 size={14} />
                   Raw Markdown
                 </button>
+                {project.linkedRepo && (
+                  <button
+                    className={`btn btn-sm ${activeTab === 'files' ? 'btn-secondary' : 'btn-ghost'}`}
+                    onClick={() => {
+                      setActiveTab('files');
+                      if (dirItems.length === 0 && !loadingFiles) {
+                        openDirectory('');
+                      }
+                    }}
+                  >
+                    <FolderOpen size={14} />
+                    Repo Files{project.repoFiles?.length ? ` (${project.repoFiles.length})` : ''}
+                  </button>
+                )}
               </div>
 
               <span style={{ fontSize: '0.75rem', color: '#64748b', fontFamily: 'var(--font-mono)' }}>
-                {project.folder}/README.md
+                {activeTab === 'files' && project.linkedRepo
+                  ? `${project.linkedRepo}${currentDir ? `/${currentDir}` : ''}`
+                  : `${project.folder}/README.md`}
               </span>
             </div>
 
@@ -401,7 +502,7 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
               }}>
                 <MarkdownViewer content={project.readme} />
               </div>
-            ) : (
+            ) : activeTab === 'raw' ? (
               <pre style={{
                 background: '#020617',
                 border: '1px solid rgba(255, 255, 255, 0.08)',
@@ -415,19 +516,211 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
               }}>
                 {project.readme}
               </pre>
+            ) : (
+              <div style={{
+                background: 'rgba(7, 11, 20, 0.5)',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
+                borderRadius: '12px',
+                padding: '16px'
+              }}>
+                {/* Breadcrumb */}
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '12px', paddingBottom: '10px', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', fontSize: '0.8rem' }}>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      style={{ padding: '2px 8px', color: '#38bdf8' }}
+                      onClick={() => openDirectory('')}
+                    >
+                      {project.linkedRepo}
+                    </button>
+                    {currentDir.split('/').filter(Boolean).map((seg, idx, arr) => {
+                      const partial = arr.slice(0, idx + 1).join('/');
+                      return (
+                        <React.Fragment key={partial}>
+                          <ChevronRight size={13} color="#64748b" />
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-sm"
+                            style={{ padding: '2px 8px', color: '#cbd5e1' }}
+                            onClick={() => openDirectory(partial)}
+                          >
+                            {seg}
+                          </button>
+                        </React.Fragment>
+                      );
+                    })}
+                    {selectedFile && (
+                      <>
+                        <ChevronRight size={13} color="#64748b" />
+                        <span style={{ color: '#f8fafc', fontWeight: 600 }}>
+                          {selectedFile.path.split('/').pop()}
+                        </span>
+                      </>
+                    )}
+                  </div>
+
+                  {selectedFile && (
+                    <div style={{ display: 'flex', gap: '8px' }}>
+                      <a
+                        href={`https://github.com/${project.linkedRepo}/blob/main/${selectedFile.path}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn btn-ghost btn-sm"
+                        style={{ fontSize: '0.75rem', color: '#38bdf8' }}
+                      >
+                        <span>GitHub</span>
+                        <ExternalLink size={12} />
+                      </a>
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => setSelectedFile(null)}
+                        style={{ fontSize: '0.75rem' }}
+                      >
+                        Back to files
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {fileError && (
+                  <div style={{ color: '#fca5a5', fontSize: '0.82rem', marginBottom: '10px' }}>
+                    {fileError}
+                  </div>
+                )}
+
+                {loadingFiles ? (
+                  <div style={{ textAlign: 'center', padding: '28px', color: '#94a3b8' }}>
+                    <Loader2 size={22} className="animate-spin" style={{ margin: '0 auto 8px auto', color: '#38bdf8' }} />
+                    <span style={{ fontSize: '0.82rem' }}>Loading from GitHub...</span>
+                  </div>
+                ) : selectedFile ? (
+                  /\.(md|markdown)$/i.test(selectedFile.path) ? (
+                    <div style={{ padding: '8px' }}>
+                      <MarkdownViewer content={selectedFile.content} />
+                    </div>
+                  ) : (
+                    <pre style={{
+                      background: '#020617',
+                      border: '1px solid rgba(255, 255, 255, 0.08)',
+                      padding: '14px',
+                      borderRadius: '8px',
+                      overflowX: 'auto',
+                      maxHeight: '420px',
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '0.8rem',
+                      color: '#cbd5e1',
+                      whiteSpace: 'pre-wrap',
+                      margin: 0
+                    }}>
+                      {selectedFile.content}
+                    </pre>
+                  )
+                ) : dirItems.length === 0 ? (
+                  <div style={{ color: '#94a3b8', fontSize: '0.82rem', padding: '16px', textAlign: 'center' }}>
+                    No files found in this directory.
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                    {dirItems.map((item) => (
+                      <button
+                        key={item.path}
+                        type="button"
+                        onClick={() => (item.type === 'dir' ? openDirectory(item.path) : openFile(item))}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          width: '100%',
+                          padding: '8px 12px',
+                          background: 'rgba(15, 23, 42, 0.55)',
+                          border: '1px solid rgba(255, 255, 255, 0.05)',
+                          borderRadius: '8px',
+                          color: '#e2e8f0',
+                          cursor: 'pointer',
+                          textAlign: 'left',
+                          fontSize: '0.82rem'
+                        }}
+                      >
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                          {item.type === 'dir' ? (
+                            <Folder size={15} color="#38bdf8" />
+                          ) : (
+                            <File size={15} color="#94a3b8" />
+                          )}
+                          <span style={{ fontFamily: 'var(--font-mono)' }}>{item.name}{item.type === 'dir' ? '/' : ''}</span>
+                        </span>
+                        <span style={{ fontSize: '0.72rem', color: '#64748b' }}>
+                          {item.type === 'dir'
+                            ? 'Folder'
+                            : item.size !== undefined
+                            ? item.size > 1024
+                              ? `${(item.size / 1024).toFixed(1)} KB`
+                              : `${item.size} B`
+                            : 'File'}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             )}
           </div>
         </div>
 
         {/* Footer */}
-        <div className="modal-footer">
-          <button className="btn btn-secondary" onClick={onClose}>
-            Close
-          </button>
-          <button className="btn btn-primary" onClick={() => { onClose(); onEdit(project); }}>
-            <Edit3 size={15} />
-            Edit Project
-          </button>
+        <div className="modal-footer" style={{ justifyContent: 'space-between' }}>
+          <div>
+            {onDelete && (
+              confirmDelete ? (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <button
+                    className="btn btn-sm"
+                    style={{ background: '#ef4444', color: '#fff', border: 'none' }}
+                    disabled={deleting}
+                    onClick={async () => {
+                      setDeleting(true);
+                      try {
+                        await onDelete(project);
+                        onClose();
+                      } finally {
+                        setDeleting(false);
+                      }
+                    }}
+                  >
+                    {deleting ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
+                    <span>{deleting ? 'Deleting...' : 'Confirm Delete'}</span>
+                  </button>
+                  <button
+                    className="btn btn-ghost btn-sm"
+                    disabled={deleting}
+                    onClick={() => setConfirmDelete(false)}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              ) : (
+                <button
+                  className="btn btn-secondary btn-sm"
+                  style={{ color: '#f87171', borderColor: 'rgba(239, 68, 68, 0.35)' }}
+                  onClick={() => setConfirmDelete(true)}
+                >
+                  <Trash2 size={14} />
+                  <span>Delete Project</span>
+                </button>
+              )
+            )}
+          </div>
+          <div style={{ display: 'flex', gap: '10px' }}>
+            <button className="btn btn-secondary" onClick={onClose}>
+              Close
+            </button>
+            <button className="btn btn-primary" onClick={() => { onClose(); onEdit(project); }}>
+              <Edit3 size={15} />
+              Edit Project
+            </button>
+          </div>
         </div>
       </div>
     </div>

@@ -1,11 +1,12 @@
 import React from 'react';
 import { Project } from '../types/project';
-import { Folder, Edit3, ArrowUpRight, Layers, GitBranch, User } from 'lucide-react';
+import { Folder, Edit3, ArrowUpRight, Layers, GitBranch, User, Trash2 } from 'lucide-react';
 
 interface ProjectCardProps {
   project: Project;
   onSelect: (project: Project) => void;
   onEdit: (project: Project) => void;
+  onDelete?: (project: Project) => Promise<void>;
   onTagClick: (tag: string) => void;
   onEcosystemClick?: (ecosystem: string) => void;
 }
@@ -48,6 +49,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
   project,
   onSelect,
   onEdit,
+  onDelete,
   onTagClick,
   onEcosystemClick
 }) => {
@@ -231,6 +233,20 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
         </div>
 
         <div style={{ display: 'flex', gap: '6px' }}>
+          {onDelete && (
+            <button
+              className="btn btn-ghost btn-sm"
+              onClick={() => {
+                if (window.confirm(`Delete Project #${project.number} (${project.name})?`)) {
+                  onDelete(project);
+                }
+              }}
+              title="Delete Project"
+              style={{ padding: '4px 8px', color: '#f87171' }}
+            >
+              <Trash2 size={14} />
+            </button>
+          )}
           <button
             className="btn btn-ghost btn-sm"
             onClick={() => onEdit(project)}

@@ -47,7 +47,7 @@ export const GitHubConnectModal: React.FC<GitHubConnectModalProps> = ({
         githubId: user.id,
         authenticated: true,
         authMethod: 'pat',
-        repo: 'Inkesk-Dozing/DevBuildz',
+        repo: 'eOzkahq/DevBuildz',
         branch: 'main'
       });
       setTokenInput('');

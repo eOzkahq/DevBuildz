@@ -100,7 +100,8 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
         linkedRepo: cleanRepo,
         repoUrl: cleanRepo ? `https://github.com/${cleanRepo}` : undefined,
         tags,
-        readme: initialReadme
+        readme: initialReadme,
+        isCustomReadme
       });
 
       setSuccess(`Project #${assignedNumber} created successfully!`);

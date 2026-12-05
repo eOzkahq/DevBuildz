@@ -36,6 +36,14 @@ export interface DevBuildzUser {
   lastSeenAt?: string;
 }
 
+export interface RepoTreeItem {
+  name: string;
+  path: string;
+  type: 'file' | 'dir';
+  size?: number;
+  htmlUrl?: string;
+}
+
 export interface Project {
   number: number;
   name: string;
@@ -46,6 +54,7 @@ export interface Project {
   mvpProgress?: number; // 0 - 100 percentage derived from MVP phases
   linkedRepo?: string; // e.g. "owner/repo"
   repoUrl?: string;
+  repoFiles?: RepoTreeItem[];
   lastSyncedAt?: string;
   lastCommitAt?: string;
   phases?: ProjectPhase[];
@@ -132,6 +141,7 @@ export interface CreateProjectPayload {
   repoUrl?: string;
   description: string;
   readme?: string;
+  isCustomReadme?: boolean;
   addedBy?: ProjectAuthor;
 }
 

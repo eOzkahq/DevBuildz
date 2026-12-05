@@ -87,23 +87,24 @@ export function parsePhasesFromMarkdown(markdown: string, repoUrl?: string): Pro
 }
 
 /**
- * Computes aggregate MVP completion percentage (0-100) from phases.
+ * Computes aggregate completion percentage (0-100) from project phases.
  */
 export function computeMvpProgress(phases?: ProjectPhase[]): number | undefined {
   if (!phases || phases.length === 0) return undefined;
+
+  const phasesWithTasks = phases.filter((p) => p.doneItems.length + p.pendingItems.length > 0);
+  if (phasesWithTasks.length > 0) {
+    let totalDone = 0;
+    let totalTasks = 0;
+    for (const phase of phasesWithTasks) {
+      totalDone += phase.doneItems.length;
+      totalTasks += phase.doneItems.length + phase.pendingItems.length;
+    }
+    return totalTasks > 0 ? Math.round((totalDone / totalTasks) * 100) : 0;
+  }
+
   const mvpPhases = phases.filter((p) => p.isMvp);
   const targetPhases = mvpPhases.length > 0 ? mvpPhases : phases;
-
-  let totalDone = 0;
-  let totalTasks = 0;
-  for (const phase of targetPhases) {
-    totalDone += phase.doneItems.length;
-    totalTasks += phase.doneItems.length + phase.pendingItems.length;
-  }
-
-  if (totalTasks === 0) {
-    const avg = targetPhases.reduce((acc, p) => acc + p.progress, 0) / targetPhases.length;
-    return Math.round(avg);
-  }
-  return Math.round((totalDone / totalTasks) * 100);
+  const avg = targetPhases.reduce((acc, p) => acc + p.progress, 0) / targetPhases.length;
+  return Math.round(avg);
 }

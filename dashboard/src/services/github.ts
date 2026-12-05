@@ -1,6 +1,6 @@
 import { Project, Ecosystem, GitHubAuthMethod } from '../types/project';
 
-const REPO_OWNER = 'Inkesk-Dozing';
+const REPO_OWNER = 'eOzkahq';
 const REPO_NAME = 'DevBuildz';
 const DEFAULT_BRANCH = 'main';
 const STORAGE_KEY = 'devbuildz_gh_token';
@@ -71,11 +71,12 @@ export function base64ToUtf8(str: string): string {
  * Initiates 1-click GitHub OAuth login flow via Netlify or local dev server.
  */
 export function startGitHubOAuthLogin(): void {
-  const isLocalOrNetlify =
+  const isLocalOrHostedBackend =
     window.location.hostname === 'localhost' ||
     window.location.hostname === '127.0.0.1' ||
-    window.location.hostname.endsWith('netlify.app');
-  const base = isLocalOrNetlify ? '' : 'https://devbuildz.netlify.app';
+    window.location.hostname.endsWith('netlify.app') ||
+    window.location.hostname.endsWith('vercel.app');
+  const base = isLocalOrHostedBackend ? '' : 'https://devbuildz.netlify.app';
   const returnTo = encodeURIComponent(window.location.origin + window.location.pathname);
   window.location.href = `${base}/api/auth/github/login?return_to=${returnTo}`;
 }
@@ -514,6 +515,28 @@ export async function persistProjectUpdateToGitHub(updatedProject: Project, allP
       `docs: update Project #${updatedProject.number} description and details`
     );
   }
+}
+
+/**
+ * Persists a project deletion directly to GitHub repository.
+ */
+export async function persistProjectDeletionToGitHub(
+  deletedProject: Project,
+  remainingProjects: Project[]
+): Promise<void> {
+  const session = getGitHubSession();
+  if (!session.authenticated) {
+    return;
+  }
+
+  const sorted = [...remainingProjects].sort((a, b) => a.number - b.number);
+  const projectsJson = JSON.stringify(sorted, null, 2);
+
+  await putFileToRepo(
+    'data/projects.json',
+    projectsJson,
+    `feat: delete Project #${deletedProject.number} (${deletedProject.name})`
+  );
 }
 
 /**

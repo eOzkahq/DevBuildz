@@ -58,9 +58,9 @@ export function loadEnvConfig(baseDir: string = currentDir): EnvConfig {
   }
 
   const token = config['GITHUB_TOKEN'] || process.env.GITHUB_TOKEN || '';
-  let owner = config['GITHUB_OWNER'] || process.env.GITHUB_OWNER || 'Inkesk-Dozing';
-  if (owner.toLowerCase() === 'inksk-dozing') {
-    owner = 'Inkesk-Dozing';
+  let owner = config['GITHUB_OWNER'] || process.env.GITHUB_OWNER || 'eOzkahq';
+  if (owner.toLowerCase() === 'inksk-dozing' || owner.toLowerCase() === 'inkesk-dozing') {
+    owner = 'eOzkahq';
   }
   const repo = config['GITHUB_REPO'] || process.env.GITHUB_REPO || 'DevBuildz';
   const clientId = (config['GITHUB_CLIENT_ID'] || process.env.GITHUB_CLIENT_ID || '').trim();
