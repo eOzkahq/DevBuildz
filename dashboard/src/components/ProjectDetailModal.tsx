@@ -157,6 +157,29 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({
                 {progress}%
               </span>
             </div>
+
+            {project.addedBy?.username && (
+              <div>
+                <span style={{ fontSize: '0.72rem', color: '#64748b', textTransform: 'uppercase', fontWeight: 700, display: 'block', marginBottom: '4px' }}>
+                  Added By
+                </span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  {project.addedBy.avatarUrl && (
+                    <img
+                      src={project.addedBy.avatarUrl}
+                      alt={project.addedBy.username}
+                      style={{ width: '18px', height: '18px', borderRadius: '50%' }}
+                    />
+                  )}
+                  <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#f1f5f9' }}>
+                    @{project.addedBy.username}
+                  </span>
+                  <span style={{ fontSize: '0.68rem', fontFamily: 'monospace', color: '#38bdf8', background: 'rgba(56, 189, 248, 0.12)', padding: '1px 6px', borderRadius: '9999px' }}>
+                    {project.addedBy.devbuildzId}
+                  </span>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Minimal Horizontal Progress Bar */}

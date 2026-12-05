@@ -43,6 +43,8 @@ export const GitHubConnectModal: React.FC<GitHubConnectModalProps> = ({
         token,
         username: user.login,
         avatarUrl: user.avatar_url,
+        devbuildzId: user.devbuildzId,
+        githubId: user.id,
         authenticated: true,
         authMethod: 'pat',
         repo: 'Inkesk-Dozing/DevBuildz',
@@ -76,9 +78,9 @@ export const GitHubConnectModal: React.FC<GitHubConnectModalProps> = ({
               <Key size={18} color="#fff" />
             </div>
             <div>
-              <h2 style={{ fontSize: '1.2rem', fontWeight: 800 }}>Connect GitHub Repository</h2>
+              <h2 style={{ fontSize: '1.2rem', fontWeight: 800 }}>GitHub Account & DevBuildz ID</h2>
               <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
-                Inkesk-Dozing / DevBuildz
+                Link your GitHub account to collaborate on DevBuildz
               </span>
             </div>
           </div>
@@ -141,7 +143,7 @@ export const GitHubConnectModal: React.FC<GitHubConnectModalProps> = ({
                     </span>
                   </div>
                   <span style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
-                    Target: <strong style={{ color: '#cbd5e1' }}>Inkesk-Dozing/DevBuildz</strong> (main)
+                    DevBuildz ID: <strong style={{ color: '#38bdf8', fontFamily: 'monospace' }}>{auth.devbuildzId || 'Assigned'}</strong>
                   </span>
                   {auth.scopes && auth.scopes.length > 0 && (
                     <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: '4px' }}>

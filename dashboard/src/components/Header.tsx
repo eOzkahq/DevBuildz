@@ -123,21 +123,23 @@ export const Header: React.FC<HeaderProps> = ({
                 <CheckCircle2 size={16} color="#10b981" />
               )}
               <span style={{ fontSize: '0.8rem', fontWeight: 600, color: '#34d399' }}>
-                {auth.username || 'Connected'}
+                @{auth.username || 'Connected'}
               </span>
-              <span
-                style={{
-                  fontSize: '0.65rem',
-                  fontWeight: 700,
-                  textTransform: 'uppercase',
-                  padding: '1px 6px',
-                  borderRadius: '9999px',
-                  background: 'rgba(56, 189, 248, 0.15)',
-                  color: '#38bdf8'
-                }}
-              >
-                {auth.authMethod === 'oauth' ? 'OAuth' : auth.authMethod === 'shared' ? 'Shared' : 'PAT'}
-              </span>
+              {auth.devbuildzId && (
+                <span
+                  style={{
+                    fontSize: '0.65rem',
+                    fontWeight: 700,
+                    fontFamily: 'monospace',
+                    padding: '1px 6px',
+                    borderRadius: '9999px',
+                    background: 'rgba(56, 189, 248, 0.15)',
+                    color: '#38bdf8'
+                  }}
+                >
+                  {auth.devbuildzId}
+                </span>
+              )}
               <span
                 style={{
                   width: '6px',
@@ -152,10 +154,10 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               className="btn btn-secondary btn-sm"
               onClick={onOpenConnectModal}
-              title="Connect GitHub for write operations"
+              title="Sign in with GitHub to get your DevBuildz ID and add projects"
             >
               <Github size={15} />
-              <span>Connect GitHub</span>
+              <span>Sign in with GitHub</span>
             </button>
           )}
 
