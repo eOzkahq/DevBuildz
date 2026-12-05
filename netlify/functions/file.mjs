@@ -19,8 +19,10 @@ function sanitizePath(rawPath) {
     .replace(/\\/g, '/');
 }
 
-async function handleGet(pathParam) {
-  const token = (process.env.GITHUB_TOKEN || '').trim();
+async function handleGet(pathParam, authHeader) {
+  const serverToken = (process.env.GITHUB_TOKEN || '').trim();
+  const userToken = (authHeader || '').replace(/^Bearer\s+/i, '').trim();
+  const token = serverToken || userToken;
   let owner = (process.env.GITHUB_OWNER || 'Inkesk-Dozing').trim();
   if (owner.toLowerCase() === 'inksk-dozing') owner = 'Inkesk-Dozing';
   const repo = (process.env.GITHUB_REPO || 'DevBuildz').trim();
@@ -79,8 +81,10 @@ async function handleGet(pathParam) {
   }
 }
 
-async function handlePut(payload) {
-  const token = (process.env.GITHUB_TOKEN || '').trim();
+async function handlePut(payload, authHeader) {
+  const serverToken = (process.env.GITHUB_TOKEN || '').trim();
+  const userToken = (authHeader || '').replace(/^Bearer\s+/i, '').trim();
+  const token = serverToken || userToken;
   let owner = (process.env.GITHUB_OWNER || 'Inkesk-Dozing').trim();
   if (owner.toLowerCase() === 'inksk-dozing') owner = 'Inkesk-Dozing';
   const repo = (process.env.GITHUB_REPO || 'DevBuildz').trim();
@@ -91,6 +95,22 @@ async function handlePut(payload) {
       status: 401,
       data: { error: 'GITHUB_TOKEN is not configured on Netlify backend.' }
     };
+  }
+
+  if (userToken) {
+    const verifyRes = await fetch('https://api.github.com/user', {
+      headers: {
+        Accept: 'application/vnd.github.v3+json',
+        Authorization: `Bearer ${userToken}`,
+        'User-Agent': 'DevBuildz-Netlify-Backend'
+      }
+    });
+    if (!verifyRes.ok) {
+      return {
+        status: 401,
+        data: { error: 'Invalid GitHub user session. Please sign in again.' }
+      };
+    }
   }
 
   const { path: rawPath, content, message, sha } = payload || {};
@@ -184,10 +204,11 @@ export default async (req, context) => {
   }
 
   const url = new URL(req.url);
+  const authHeader = req.headers.get('authorization') || '';
 
   if (req.method === 'GET') {
     const pathParam = url.searchParams.get('path');
-    const result = await handleGet(pathParam);
+    const result = await handleGet(pathParam, authHeader);
     return new Response(JSON.stringify(result.data), {
       status: result.status,
       headers: CORS_HEADERS
@@ -205,7 +226,7 @@ export default async (req, context) => {
       });
     }
 
-    const result = await handlePut(payload);
+    const result = await handlePut(payload, authHeader);
     return new Response(JSON.stringify(result.data), {
       status: result.status,
       headers: CORS_HEADERS
@@ -228,9 +249,11 @@ export const handler = async (event, context) => {
     };
   }
 
+  const authHeader = event.headers?.authorization || event.headers?.Authorization || '';
+
   if (event.httpMethod === 'GET') {
     const pathParam = event.queryStringParameters?.path;
-    const result = await handleGet(pathParam);
+    const result = await handleGet(pathParam, authHeader);
     return {
       statusCode: result.status,
       headers: CORS_HEADERS,
@@ -250,7 +273,7 @@ export const handler = async (event, context) => {
       };
     }
 
-    const result = await handlePut(payload);
+    const result = await handlePut(payload, authHeader);
     return {
       statusCode: result.status,
       headers: CORS_HEADERS,
